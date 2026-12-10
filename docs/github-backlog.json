@@ -1,0 +1,256 @@
+{
+  "milestones": [
+    {
+      "title": "M1 \u00b7 Product and foundations",
+      "description": "Confirm the product rules and scaffold the application. Placeholder decisions must be resolved before real data or payments go live.",
+      "number": 1,
+      "url": "https://github.com/alphasigmatech/nomi/milestone/1"
+    },
+    {
+      "title": "M2 \u00b7 Public screener and watcher",
+      "description": "Ship licensed market data, a public directional screener, and saved watchlists for the selected launch market.",
+      "number": 2,
+      "url": "https://github.com/alphasigmatech/nomi/milestone/2"
+    },
+    {
+      "title": "M3 \u00b7 Membership and eligibility",
+      "description": "Require active subscription AND approved introducing-broker registration for premium access.",
+      "number": 3,
+      "url": "https://github.com/alphasigmatech/nomi/milestone/3"
+    },
+    {
+      "title": "M4 \u00b7 Premium research and publishing",
+      "description": "Publish traceable signals, chart mapping, and analysis through an admin workflow.",
+      "number": 4,
+      "url": "https://github.com/alphasigmatech/nomi/milestone/4"
+    },
+    {
+      "title": "M5 \u00b7 Private beta and operations",
+      "description": "Prove access protection, failure handling, accessibility, and operational readiness before launch.",
+      "number": 5,
+      "url": "https://github.com/alphasigmatech/nomi/milestone/5"
+    }
+  ],
+  "issues": [
+    {
+      "id": "I01",
+      "title": "Resolve launch market and commercial placeholders",
+      "milestone": "M1 \u00b7 Product and foundations",
+      "labels": [
+        "product",
+        "mvp"
+      ],
+      "dependencies": [],
+      "body_file": "docs/issues/I01.md",
+      "github_number": 1,
+      "github_url": "https://github.com/alphasigmatech/nomi/issues/1"
+    },
+    {
+      "id": "I02",
+      "title": "Define trend methodology and entitlement policy",
+      "milestone": "M1 \u00b7 Product and foundations",
+      "labels": [
+        "product",
+        "mvp"
+      ],
+      "dependencies": [
+        "I01"
+      ],
+      "body_file": "docs/issues/I02.md",
+      "github_number": 2,
+      "github_url": "https://github.com/alphasigmatech/nomi/issues/2"
+    },
+    {
+      "id": "I03",
+      "title": "Scaffold application, schema and CI",
+      "milestone": "M1 \u00b7 Product and foundations",
+      "labels": [
+        "platform",
+        "mvp"
+      ],
+      "dependencies": [
+        "I02"
+      ],
+      "body_file": "docs/issues/I03.md",
+      "github_number": 3,
+      "github_url": "https://github.com/alphasigmatech/nomi/issues/3"
+    },
+    {
+      "id": "I04",
+      "title": "Build market-data adapter and scheduled ingestion",
+      "milestone": "M2 \u00b7 Public screener and watcher",
+      "labels": [
+        "market-data",
+        "mvp"
+      ],
+      "dependencies": [
+        "I01",
+        "I03"
+      ],
+      "body_file": "docs/issues/I04.md",
+      "github_number": 4,
+      "github_url": "https://github.com/alphasigmatech/nomi/issues/4"
+    },
+    {
+      "id": "I05",
+      "title": "Calculate versioned public trend snapshots",
+      "milestone": "M2 \u00b7 Public screener and watcher",
+      "labels": [
+        "screener",
+        "mvp"
+      ],
+      "dependencies": [
+        "I02",
+        "I04"
+      ],
+      "body_file": "docs/issues/I05.md",
+      "github_number": 5,
+      "github_url": "https://github.com/alphasigmatech/nomi/issues/5"
+    },
+    {
+      "id": "I06",
+      "title": "Build category screener and public instrument detail",
+      "milestone": "M2 \u00b7 Public screener and watcher",
+      "labels": [
+        "screener",
+        "mvp"
+      ],
+      "dependencies": [
+        "I05"
+      ],
+      "body_file": "docs/issues/I06.md",
+      "github_number": 6,
+      "github_url": "https://github.com/alphasigmatech/nomi/issues/6"
+    },
+    {
+      "id": "I07",
+      "title": "Build accounts and saved watcher",
+      "milestone": "M2 \u00b7 Public screener and watcher",
+      "labels": [
+        "watcher",
+        "mvp"
+      ],
+      "dependencies": [
+        "I03",
+        "I06"
+      ],
+      "body_file": "docs/issues/I07.md",
+      "github_number": 7,
+      "github_url": "https://github.com/alphasigmatech/nomi/issues/7"
+    },
+    {
+      "id": "I08",
+      "title": "Implement introducing-broker verification",
+      "milestone": "M3 \u00b7 Membership and eligibility",
+      "labels": [
+        "ib-verification",
+        "mvp"
+      ],
+      "dependencies": [
+        "I01",
+        "I03"
+      ],
+      "body_file": "docs/issues/I08.md",
+      "github_number": 8,
+      "github_url": "https://github.com/alphasigmatech/nomi/issues/8"
+    },
+    {
+      "id": "I09",
+      "title": "Implement subscriptions and verified billing webhooks",
+      "milestone": "M3 \u00b7 Membership and eligibility",
+      "labels": [
+        "billing",
+        "mvp"
+      ],
+      "dependencies": [
+        "I02",
+        "I03",
+        "I08"
+      ],
+      "body_file": "docs/issues/I09.md",
+      "github_number": 9,
+      "github_url": "https://github.com/alphasigmatech/nomi/issues/9"
+    },
+    {
+      "id": "I10",
+      "title": "Enforce central premium access and member checklist",
+      "milestone": "M3 \u00b7 Membership and eligibility",
+      "labels": [
+        "access",
+        "mvp"
+      ],
+      "dependencies": [
+        "I08",
+        "I09"
+      ],
+      "body_file": "docs/issues/I10.md",
+      "github_number": 10,
+      "github_url": "https://github.com/alphasigmatech/nomi/issues/10"
+    },
+    {
+      "id": "I11",
+      "title": "Build admin research editor and publication workflow",
+      "milestone": "M4 \u00b7 Premium research and publishing",
+      "labels": [
+        "research",
+        "mvp"
+      ],
+      "dependencies": [
+        "I03",
+        "I10"
+      ],
+      "body_file": "docs/issues/I11.md",
+      "github_number": 11,
+      "github_url": "https://github.com/alphasigmatech/nomi/issues/11"
+    },
+    {
+      "id": "I12",
+      "title": "Build premium chart mappings and research pages",
+      "milestone": "M4 \u00b7 Premium research and publishing",
+      "labels": [
+        "research",
+        "mvp"
+      ],
+      "dependencies": [
+        "I06",
+        "I10",
+        "I11"
+      ],
+      "body_file": "docs/issues/I12.md",
+      "github_number": 12,
+      "github_url": "https://github.com/alphasigmatech/nomi/issues/12"
+    },
+    {
+      "id": "I13",
+      "title": "Validate security, billing and data-failure journeys",
+      "milestone": "M5 \u00b7 Private beta and operations",
+      "labels": [
+        "quality",
+        "mvp"
+      ],
+      "dependencies": [
+        "I07",
+        "I10",
+        "I12"
+      ],
+      "body_file": "docs/issues/I13.md",
+      "github_number": 13,
+      "github_url": "https://github.com/alphasigmatech/nomi/issues/13"
+    },
+    {
+      "id": "I14",
+      "title": "Prepare operations, disclosures and private beta",
+      "milestone": "M5 \u00b7 Private beta and operations",
+      "labels": [
+        "operations",
+        "mvp"
+      ],
+      "dependencies": [
+        "I13"
+      ],
+      "body_file": "docs/issues/I14.md",
+      "github_number": 14,
+      "github_url": "https://github.com/alphasigmatech/nomi/issues/14"
+    }
+  ]
+}
