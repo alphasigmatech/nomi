@@ -95,7 +95,7 @@ tests/{integration,e2e}/
 
 ## Visual design
 
-The prototype uses four category tabs, search and direction filters, saved stars, grouped watchlists, instrument previews and a membership explanation.
+The prototype follows a dense, dark market-terminal layout: compact top navigation, four side-by-side market panels (Forex, Commodities, Stocks and Crypto), sparklines, direction distributions, world clocks, a saved-watcher summary and an instrument monitor. Category/search/direction filters, persistent stars and the two-requirement membership explanation are interactive. Panels reflow for tablet and mobile. World clocks use the current time; all quotes and direction remain fixed demo data.
 
 ![Screener desktop](prototype/screener-desktop.png)
 
