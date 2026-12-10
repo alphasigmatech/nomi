@@ -51,7 +51,9 @@ export function WorldClock() {
           <small>{city.country}</small>
         </div>
       ))}
-      <div className="panel-foot">Clock is current. Quotes are samples.</div>
+      <div className="panel-foot">
+        Current local times. Market data is supplied in TradingView embeds.
+      </div>
     </section>
   );
 }
