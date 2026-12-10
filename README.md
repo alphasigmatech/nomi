@@ -113,6 +113,12 @@ python -m http.server 3000 --bind 0.0.0.0 --directory prototype
 
 Open your local `http://localhost:3000`. Filter categories/direction, search tickers, star instruments, switch to Watcher and inspect member requirements. Saved stars persist only in this browser's local storage, with an in-memory fallback if storage is unavailable. The chart is an illustrative SVG, not TradingView. No live quotes, payments, login or broker submissions take place.
 
+## Deploy to Vercel
+
+Import `alphasigmatech/nomi` with **Root Directory** set to the repository root (`./`) and **Framework Preset** set to **Other**. The committed `vercel.json` disables build/install commands and publishes `prototype/` as the static output directory. No environment variables or dependencies are needed for this prototype.
+
+After deployment, `/` serves the terminal, with `/styles.css` and `/app.js` alongside it. If an existing deployment returns 404 at `/` but works at `/prototype/`, redeploy the latest `main` commit containing `vercel.json`. Leave Root Directory at `./`; setting it to `prototype` while also using an output directory of `prototype` would resolve the wrong directory.
+
 ## Milestones and issues
 
 See the [complete backlog](docs/github-issues.md), with **14 issues across five milestones**:
