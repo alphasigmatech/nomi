@@ -1,0 +1,39 @@
+{
+  "name": "nomi",
+  "version": "0.3.0",
+  "description": "A community-first market screener: public ticker discovery and general market direction, with signals, chart mapping and analysis available only to members who have **both an active subscription and verified introducing-broker (IB) registration**.",
+  "scripts": {
+    "dev": "next dev --hostname 0.0.0.0",
+    "build": "next build",
+    "start": "next start --hostname 0.0.0.0",
+    "typecheck": "tsc --noEmit",
+    "test:e2e": "node scripts/verify-prototype.cjs"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/alphasigmatech/nomi.git"
+  },
+  "keywords": [],
+  "author": "",
+  "bugs": {
+    "url": "https://github.com/alphasigmatech/nomi/issues"
+  },
+  "homepage": "https://github.com/alphasigmatech/nomi#readme",
+  "dependencies": {
+    "next": "^16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "playwright": "^1.65.2",
+    "prettier": "^3.10.2",
+    "typescript": "^7.0.2"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -2,7 +2,7 @@
 
 A community-first market screener: public ticker discovery and general market direction, with signals, chart mapping and analysis available only to members who have **both an active subscription and verified introducing-broker (IB) registration**.
 
-**Status:** planning pack and interactive visual prototype. Production authentication, billing, data ingestion, broker verification and TradingView integration are not implemented. The prototype contains fabricated demo data and no investment recommendations. Branding is provisional. The GitHub repository is public; no credentials, broker references or restricted vendor assets are included.
+**Status:** Next.js App Router application with React and TypeScript, plus an MVP planning pack. Production authentication, billing, data ingestion, broker verification and TradingView integration are not implemented. The prototype contains fabricated demo data and no investment recommendations. Branding is provisional. The GitHub repository is public; no credentials, broker references or restricted vendor assets are included.
 
 ## Project decisions
 
@@ -62,62 +62,76 @@ flowchart LR
   Admin[Admin IB verification and publishing] --> API
 ```
 
-Recommended: Next.js + TypeScript, Supabase Postgres/Auth/private storage, a suitable billing provider, and Vercel for the web application. Worker hosting depends on the selected data workload. Use one repository with feature modules; no microservices required initially.
+Implemented: Next.js + TypeScript. Planned: Supabase Postgres/Auth/private storage, a suitable billing provider, and Vercel for the web application. Worker hosting depends on the selected data workload. Use one repository with feature modules; no microservices required initially.
 
 Core records: profiles, subscriptions, IB verifications, instruments (including venue/type), market bars where licensed, trend snapshots, watchlists/items, research posts, signals, chart mappings, audit events and processed webhook events. Retain original published signals and traceable revisions.
 
 ## Repository layout
 
 ```text
-README.md
-.github/ISSUE_TEMPLATE/task.md
-.github/pull_request_template.md
-docs/github-issues.md          # Milestone-organised backlog
-docs/issues/I01.md … I14.md   # Published issue snapshots
-docs/github-backlog.json     # Structured milestone and issue manifest
-prototype/index.html          # Standalone interactive design
-prototype/styles.css
-prototype/app.js
+src/app/layout.tsx             # Metadata and root layout
+src/app/page.tsx               # Terminal route
+src/app/globals.css            # Responsive terminal styles
+src/features/terminal/
+  terminal.tsx                # Client state, filters and membership dialog
+  market-panels.tsx           # Market tables, charts and instrument details
+  world-clock.tsx             # Hydration-safe clocks with timer cleanup
+  demo-data.ts                # Typed sample instruments and categories
+package.json / package-lock.json
+vercel.json                   # Next.js build and output settings
+.github/workflows/ci.yml       # Production build and type checks
 scripts/verify-prototype.cjs   # Browser smoke checks + screenshots
+docs/design/                  # Desktop/mobile captures
+docs/github-issues.md          # Milestone-organised backlog
+docs/issues/                  # Published issue snapshots
 ```
 
-Planned application directories when implementation begins:
-
-```text
-src/app/{(public),(account),(premium),admin,api}
-src/components/{charts,screener,ui}
-src/features/{access,billing,ib-verification,market-data,trends,watchlists,research}
-src/jobs/
-src/lib/
-supabase/migrations/
-tests/{integration,e2e}/
-```
+Future backend modules for access, billing, IB verification, market data, trends and research remain tracked in the backlog. The old standalone HTML/JavaScript application has been removed; React components are the single source of UI behaviour.
 
 ## Visual design
 
 The prototype follows a dense, dark market-terminal layout: compact top navigation, four side-by-side market panels (Forex, Commodities, Stocks and Crypto), sparklines, direction distributions, world clocks, a saved-watcher summary and an instrument monitor. Category/search/direction filters, persistent stars and the two-requirement membership explanation are interactive. Panels reflow for tablet and mobile. World clocks use the current time; all quotes and direction remain fixed demo data.
 
-![Screener desktop](prototype/screener-desktop.png)
+![Screener desktop](docs/design/screener-desktop.png)
 
-![Watcher desktop](prototype/watcher-desktop.png)
+![Watcher desktop](docs/design/watcher-desktop.png)
 
-[Mobile design](prototype/screener-mobile.png)
+[Mobile design](docs/design/screener-mobile.png)
 
-## Run the prototype
+## Run locally
 
-No build step or external assets are required. With Python 3 installed, from the repository root:
+Use Node.js 22 or later and npm. From the repository root:
 
 ```sh
-python -m http.server 3000 --bind 0.0.0.0 --directory prototype
+npm ci
+npm run dev
 ```
 
-Open your local `http://localhost:3000`. Filter categories/direction, search tickers, star instruments, switch to Watcher and inspect member requirements. Saved stars persist only in this browser's local storage, with an in-memory fallback if storage is unavailable. The chart is an illustrative SVG, not TradingView. No live quotes, payments, login or broker submissions take place.
+Open `http://localhost:3000`. To run the production build:
+
+```sh
+npm run build
+npm start
+```
+
+Filter categories/direction, search tickers, star instruments, switch to Watcher and inspect member requirements. Saved stars retain the original `nomi-watchlist` local-storage key, so existing browser watchlists survive migration. Storage is read only after hydration, with an in-memory fallback if unavailable. The chart is an illustrative SVG, not TradingView. No live quotes, payments, login or broker submissions take place.
 
 ## Deploy to Vercel
 
-Import `alphasigmatech/nomi` with **Root Directory** set to the repository root (`./`) and **Framework Preset** set to **Other**. The committed `vercel.json` disables build/install commands and publishes `prototype/` as the static output directory. No environment variables or dependencies are needed for this prototype.
+Import `alphasigmatech/nomi` with **Root Directory** set to `./` and **Framework Preset** set to **Next.js**. The committed `vercel.json` explicitly selects Next.js, runs `npm ci` and `npm run build`, and uses `.next` output. These settings replace the previous static `prototype/` output. No environment variables are required for the demo.
 
-After deployment, `/` serves the terminal, with `/styles.css` and `/app.js` alongside it. If an existing deployment returns 404 at `/` but works at `/prototype/`, redeploy the latest `main` commit containing `vercel.json`. Leave Root Directory at `./`; setting it to `prototype` while also using an output directory of `prototype` would resolve the wrong directory.
+The App Router serves the terminal at `/`; Next.js manages its JavaScript and CSS assets. Deploy the latest `main` commit. Do not set Root Directory or Output Directory to `prototype`.
+
+## Checks
+
+```sh
+npm run build
+npm run typecheck
+# With a server running at http://localhost:3000:
+npm run test:e2e
+```
+
+The browser checks use Chromium from `/usr/bin/chromium` when available. Otherwise install Playwright Chromium with `npx playwright install chromium`, or set `CHROMIUM_PATH` to a Chromium executable. Set `BASE_URL` to check another running server. Screenshots are written to `docs/design/`.
 
 ## Milestones and issues
 
@@ -135,6 +149,6 @@ Suggested project board: Backlog → Ready → In progress → In review → Don
 
 ## Validation and definition of done
 
-Prototype smoke checks cover category filters, search/empty results, direction filters, instrument selection, persistent stars, grouped watcher, membership explanation, keyboard dialog dismissal and mobile overflow. With Playwright available, run `node scripts/verify-prototype.cjs` against the server above.
+Prototype smoke checks cover category filters, search/empty results, direction filters, instrument selection, persistent stars, grouped watcher, membership explanation, keyboard dialog dismissal and mobile overflow. Run `npm run test:e2e` against the server above. Checks also fail on browser console errors, including React hydration failures.
 
 Production completion requires meaningful checks for entitlement combinations, disabled accounts, direct premium API/storage requests, cross-member watchlists, replayed/out-of-order webhooks, expired subscription, revoked IB approval, stale feeds and retries. Also require accessible mobile flows, reviewed data licences, applicable referral/privacy/subscription disclosures, monitoring and a tested backup restore.
