@@ -1,3 +1,4 @@
+import { TradingViewChart } from "./tradingview-chart";
 import {
   categoryNotes,
   formatChange,
@@ -177,18 +178,13 @@ export function InstrumentDetail({
         <span className={`pill ${d.trend}`}>{d.trend}</span>
       </h2>
       <div className="detail-name">{d.name}</div>
-      <div className="price">
+      <div className="price" aria-label="Sample price">
         {d.price} <small>{d.currency}</small>
       </div>
       <div className={`change ${d.change >= 0 ? "up" : "down"}`}>
         {formatChange(d)} <span className="muted">past 24h · demo</span>
       </div>
-      <Sparkline instrument={d} large />
-      <div className="chart-labels">
-        <span>04 DEC</span>
-        <span>7D · ILLUSTRATIVE</span>
-        <span>10 DEC</span>
-      </div>
+      <TradingViewChart symbol={d.symbol} />
       <div className="detail-note">
         <strong>Direction is context, not a signal.</strong>
         <br />

@@ -2,7 +2,7 @@
 
 A community-first market screener: public ticker discovery and general market direction, with signals, chart mapping and analysis available only to members who have **both an active subscription and verified introducing-broker (IB) registration**.
 
-**Status:** Next.js App Router application with React and TypeScript, plus an MVP planning pack. Production authentication, billing, data ingestion, broker verification and TradingView integration are not implemented. The prototype contains fabricated demo data and no investment recommendations. Branding is provisional. The GitHub repository is public; no credentials, broker references or restricted vendor assets are included.
+**Status:** Next.js App Router application with React and TypeScript, plus an MVP planning pack. Production authentication, billing, data ingestion, broker verification and the licensed Advanced Charts integration are not implemented. The instrument monitor now embeds TradingView’s hosted Advanced Chart widget. The prototype contains fabricated demo data and no investment recommendations. Branding is provisional. The GitHub repository is public; no credentials, broker references or restricted vendor assets are included.
 
 ## Project decisions
 
@@ -90,7 +90,7 @@ Future backend modules for access, billing, IB verification, market data, trends
 
 ## Visual design
 
-The prototype follows a dense, dark market-terminal layout: compact top navigation, four side-by-side market panels (Forex, Commodities, Stocks and Crypto), sparklines, direction distributions, world clocks, a saved-watcher summary and an instrument monitor. Category/search/direction filters, persistent stars and the two-requirement membership explanation are interactive. Panels reflow for tablet and mobile. World clocks use the current time; all quotes and direction remain fixed demo data.
+The prototype follows a dense, dark market-terminal layout: compact top navigation, four side-by-side market panels (Forex, Commodities, Stocks and Crypto), sparklines, direction distributions, world clocks, a saved-watcher summary and an instrument monitor. Category/search/direction filters, persistent stars and the two-requirement membership explanation are interactive. Panels reflow for tablet and mobile. World clocks use the current time; screener quotes and direction remain fixed demo data. The instrument monitor uses a separate TradingView chart feed.
 
 ![Screener desktop](docs/design/screener-desktop.png)
 
@@ -114,7 +114,17 @@ npm run build
 npm start
 ```
 
-Filter categories/direction, search tickers, star instruments, switch to Watcher and inspect member requirements. Saved stars retain the original `nomi-watchlist` local-storage key, so existing browser watchlists survive migration. Storage is read only after hydration, with an in-memory fallback if unavailable. The chart is an illustrative SVG, not TradingView. No live quotes, payments, login or broker submissions take place.
+Filter categories/direction, search tickers, star instruments, switch to Watcher and inspect member requirements. Saved stars retain the original `nomi-watchlist` local-storage key, so existing browser watchlists survive migration. Storage is read only after hydration, with an in-memory fallback if unavailable. Selecting a ticker loads its interactive TradingView chart. Screener prices, directions and small sparklines remain fabricated samples; they are not sourced from the widget. No payments, login or broker submissions take place.
+
+## TradingView instrument monitor
+
+The hosted Advanced Chart widget loads from TradingView when an instrument is selected. `src/features/terminal/tradingview-chart.tsx` contains explicit venue mappings for all 16 sample instruments: FX forex pairs, OANDA metals, TVC oil/gas, NASDAQ stocks and Coinbase crypto. These feed choices are provisional. Commodity CFDs/reference feeds do not establish a futures contract specification or a broker connection.
+
+The widget uses a daily interval and dark theme. Switching tickers removes the previous widget. A loading message, failure timeout, retry button and direct TradingView chart link are provided. The chart frame may also display provider-specific availability messages. TradingView branding and attribution remain visible. Chart data availability/delay depends on the provider; it does not update the demo screener or grant a market-data redistribution licence.
+
+This is the **hosted widget**, not the separately licensed **Advanced Charts library** with a custom Datafeed API. Premium annotations and signals are not supplied to the public widget. Loading the chart connects the visitor’s browser to TradingView.
+
+`npm run test:charts` checks all symbol mappings, ticker switching, cleanup, retry and links using a deterministic widget stub. The general browser smoke test also stubs the widget, so network/provider failures do not make UI regression checks flaky. Real embed loading is verified separately.
 
 ## Deploy to Vercel
 
@@ -131,7 +141,7 @@ npm run typecheck
 npm run test:e2e
 ```
 
-The browser checks use Chromium from `/usr/bin/chromium` when available. Otherwise install Playwright Chromium with `npx playwright install chromium`, or set `CHROMIUM_PATH` to a Chromium executable. Set `BASE_URL` to check another running server. Screenshots are written to `docs/design/`.
+The browser checks use Chromium from `/usr/bin/chromium` when available. Otherwise install Playwright Chromium with `npx playwright install chromium`, or set `CHROMIUM_PATH` to a Chromium executable. Set `BASE_URL` to check another running server. Reference screenshots are in `docs/design/`. Set `UPDATE_SCREENSHOTS=1` only when intentionally regenerating browser-test captures (which use a stubbed chart).
 
 ## Milestones and issues
 

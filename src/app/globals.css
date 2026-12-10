@@ -934,3 +934,67 @@ dialog p {
     font-size: 7px;
   }
 }
+
+.tv-chart {
+  margin-top: 18px;
+}
+.chart-source {
+  color: var(--muted);
+  font-size: 9px;
+  overflow-wrap: anywhere;
+  margin-bottom: 10px;
+}
+.tv-embed {
+  height: 420px;
+  width: 100%;
+}
+.tv-embed > .tradingview-widget-container__widget {
+  height: 100%;
+  width: 100%;
+}
+.tradingview-widget-copyright {
+  font-size: 10px;
+  line-height: 1.6;
+  padding: 10px 0;
+}
+.tradingview-widget-copyright a {
+  color: var(--green);
+  text-decoration: underline;
+}
+.chart-status {
+  color: var(--amber);
+  font-size: 10px;
+  line-height: 1.7;
+}
+.chart-status button {
+  margin-top: 8px;
+  display: block;
+}
+.chart-disclaimer {
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.8;
+}
+@media (min-width: 1351px) {
+  .terminal {
+    grid-template-columns: 190px minmax(0, 1fr) 390px;
+  }
+}
+@media (min-width: 1351px) and (max-width: 1599px) {
+  .market-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (min-width: 851px) and (max-width: 1350px) {
+  .terminal {
+    grid-template-columns: 170px minmax(0, 1fr) 350px;
+  }
+  .market-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.tv-frame {
+  height: 420px;
+  width: 100%;
+}

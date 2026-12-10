@@ -15,6 +15,14 @@ const path = require("node:path");
     viewport: { width: 1600, height: 1000 },
     deviceScaleFactor: 1,
   });
+  await page.route(
+    "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js",
+    (route) =>
+      route.fulfill({
+        contentType: "application/javascript",
+        body: require("./tradingview-stub.cjs"),
+      }),
+  );
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (message) => {
@@ -57,10 +65,11 @@ const path = require("node:path");
       document.querySelector("#toast").textContent === "" &&
       getComputedStyle(document.querySelector("#toast")).opacity === "0",
   );
-  await page.screenshot({
-    path: path.join(__dirname, "../docs/design/watcher-desktop.png"),
-    fullPage: true,
-  });
+  if (process.env.UPDATE_SCREENSHOTS === "1")
+    await page.screenshot({
+      path: path.join(__dirname, "../docs/design/watcher-desktop.png"),
+      fullPage: true,
+    });
   await page.locator("#unlock").click();
   assert.equal(await page.locator("dialog").isVisible(), true);
   assert.match(
@@ -70,10 +79,11 @@ const path = require("node:path");
   await page.keyboard.press("Escape");
   assert.equal(await page.locator("dialog").isVisible(), false);
   await page.locator('.nav[data-view="screener"]').click();
-  await page.screenshot({
-    path: path.join(__dirname, "../docs/design/screener-desktop.png"),
-    fullPage: true,
-  });
+  if (process.env.UPDATE_SCREENSHOTS === "1")
+    await page.screenshot({
+      path: path.join(__dirname, "../docs/design/screener-desktop.png"),
+      fullPage: true,
+    });
   await page.setViewportSize({ width: 390, height: 844 });
   assert.equal(
     await page.evaluate(
@@ -81,10 +91,11 @@ const path = require("node:path");
     ),
     true,
   );
-  await page.screenshot({
-    path: path.join(__dirname, "../docs/design/screener-mobile.png"),
-    fullPage: true,
-  });
+  if (process.env.UPDATE_SCREENSHOTS === "1")
+    await page.screenshot({
+      path: path.join(__dirname, "../docs/design/screener-mobile.png"),
+      fullPage: true,
+    });
   await page.locator('.nav[data-view="watcher"]').click();
   assert.equal(
     await page.evaluate(

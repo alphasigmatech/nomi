@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start --hostname 0.0.0.0",
     "typecheck": "tsc --noEmit",
-    "test:e2e": "node scripts/verify-prototype.cjs"
+    "test:e2e": "node scripts/verify-prototype.cjs",
+    "test:charts": "node scripts/verify-charts.cjs"
   },
   "repository": {
     "type": "git",

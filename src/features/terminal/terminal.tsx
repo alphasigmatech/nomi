@@ -222,12 +222,12 @@ export default function Terminal() {
               </div>
               <div>
                 <span>Chart</span>
-                <b>ILLUSTRATIVE SVG</b>
+                <b>TRADINGVIEW WIDGET</b>
               </div>
             </div>
             <p className="note">
-              Fabricated quotes and direction. TradingView and licensed data
-              integration are pending.
+              Screener quotes and direction are fabricated. The instrument
+              monitor uses a separate TradingView chart feed.
             </p>
           </section>
         </aside>
@@ -263,7 +263,7 @@ export default function Terminal() {
         <aside className="detail-column">
           <section className="panel">
             <h2>
-              INSTRUMENT MONITOR <span className="hint">7D DEMO</span>
+              INSTRUMENT MONITOR <span className="hint">TRADINGVIEW</span>
             </h2>
             <InstrumentDetail instrument={current} />
           </section>
@@ -318,7 +318,9 @@ export default function Terminal() {
         <span>
           <i></i> NOMI WORKSPACE <b id="breadcrumb">{view}</b>
         </span>
-        <span>Demo only · No live quotes or trading recommendations</span>
+        <span>
+          Sample screener · TradingView charts · No trading recommendations
+        </span>
         <span>
           LOCAL WATCHLIST / <span id="footer-count">{saved.length}</span> SAVED
         </span>
