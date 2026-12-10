@@ -9,6 +9,8 @@ Status: preparing an application; no approval or endorsement claimed.
 
 ## Demonstrable workflows
 
+The default Overview page provides TradingView market snapshot tabs, a sector-grouped S&P 500 heatmap, an economic calendar, and shortcuts to Nomi stars. Each widget retains attribution and operates independently; Nomi does not derive signals from its displayed data.
+
 1. Browse Forex, Stocks and Crypto via TradingView-hosted screening widgets.
 2. View a selected spot-metal and energy CFD list, with a link to broader TradingView coverage. This is a quotes widget, not an all-commodity screener.
 3. Manually add a qualified symbol and category to the separate Nomi Watcher. Adding stars it; unstarring removes it.

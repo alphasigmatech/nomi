@@ -12,9 +12,12 @@ import {
 import { TradingViewChart } from "./tradingview-chart";
 import { WorldClock } from "./world-clock";
 import { Screener } from "./screener";
+import { Overview } from "./overview";
 
 export default function Terminal() {
-  const [view, setView] = useState<"screener" | "watcher">("screener");
+  const [view, setView] = useState<"overview" | "screener" | "watcher">(
+    "overview",
+  );
   const [category, setCategory] = useState<Category>("Forex");
   const [items, setItems] = useState<WatchItem[]>([]);
   const [loaded, setLoaded] = useState(false);
@@ -106,12 +109,12 @@ export default function Terminal() {
           href="#"
           onClick={(event) => {
             event.preventDefault();
-            setView("screener");
+            setView("overview");
           }}
         >
           NOMI<span> / TERMINAL</span>
         </a>
-        <span className="version">v0.4 · WIDGET PROTOTYPE</span>
+        <span className="version">v0.5 · WIDGET PROTOTYPE</span>
         <div className="demo">
           <i /> TRADINGVIEW FEEDS
         </div>
@@ -123,7 +126,14 @@ export default function Terminal() {
         </button>
       </header>
       <div className="toolbar">
-        <nav>
+        <nav aria-label="Workspace views">
+          <button
+            className={`nav ${view === "overview" ? "active" : ""}`}
+            data-view="overview"
+            onClick={() => setView("overview")}
+          >
+            Overview
+          </button>
           <button
             className={`nav ${view === "screener" ? "active" : ""}`}
             data-view="screener"
@@ -155,18 +165,26 @@ export default function Terminal() {
           </div>
         ) : (
           <span className="muted">
-            YOUR STARRED SYMBOLS · SAVED IN THIS BROWSER
+            {view === "overview"
+              ? "MARKET CONTEXT · YOUR WATCHER"
+              : "YOUR STARRED SYMBOLS · SAVED IN THIS BROWSER"}
           </span>
         )}
       </div>
       <div className="statusline">
         <strong>
-          {view === "screener" ? "TRADINGVIEW MARKET EXPLORER" : "NOMI WATCHER"}
+          {view === "overview"
+            ? "MARKET OVERVIEW"
+            : view === "screener"
+              ? "TRADINGVIEW MARKET EXPLORER"
+              : "NOMI WATCHER"}
         </strong>
         <span>
-          {view === "screener"
-            ? "Embedded market data · independent of Nomi Watcher"
-            : `${items.length} starred symbols · no automatic imports`}
+          {view === "overview"
+            ? "Snapshot · Sectors · Events · Starred symbols"
+            : view === "screener"
+              ? "Embedded market data · independent of Nomi Watcher"
+              : `${items.length} starred symbols · no automatic imports`}
         </span>
         <span>PROTOTYPE / LICENSING APPLICATION</span>
       </div>
@@ -206,7 +224,19 @@ export default function Terminal() {
           </section>
         </aside>
         <div className="workspace-content">
-          {view === "screener" ? (
+          {view === "overview" ? (
+            <Overview
+              items={items}
+              loaded={loaded}
+              onOpenWatcher={() => setView("watcher")}
+              onSelect={(symbol) => {
+                setSelected(symbol);
+                setWatchCategory("All");
+                setFilter("");
+                setView("watcher");
+              }}
+            />
+          ) : view === "screener" ? (
             <Screener category={category} />
           ) : (
             <section className="panel">

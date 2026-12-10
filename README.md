@@ -2,7 +2,7 @@
 
 A Next.js App Router prototype for a public market-discovery community. TradingView embeds provide market browsing and charts; a separate Nomi Watcher stores manually added, starred symbols.
 
-**Live prototype:** https://nomi-pied.vercel.app
+**Live prototype:** https://nomi-pied.vercel.app/overview
 
 **Status:** hosted TradingView widgets, not an approved Advanced Charts integration. Authentication, billing, introducing-broker verification, premium research and a licensed custom market-data feed are not implemented. No payments or broker references are collected.
 
@@ -10,6 +10,7 @@ A Next.js App Router prototype for a public market-discovery community. TradingV
 
 | Area | Behaviour |
 |---|---|
+| Overview | TradingView market snapshot, S&P 500 sector heatmap and economic calendar, plus Nomi Watcher shortcuts |
 | Forex | TradingView Forex screener, with its own supported universe and filters |
 | Stocks | TradingView stock screener, initially US equities; use its market selector for supported exchanges |
 | Crypto | TradingView cryptocurrency market screener |
@@ -20,6 +21,12 @@ A Next.js App Router prototype for a public market-discovery community. TradingV
 TradingView handles the data inside its embeds. Nomi does not scrape, extract or redistribute those values. There are no fabricated prices or calculated direction badges in the active UI. Availability and delays depend on TradingView and its data providers.
 
 Embedded TradingView filters, selections and watchlists do **not** synchronise with Nomi. Users must manually enter a symbol in Nomi Watcher. Stock/forex/crypto widgets expose the symbol universes available to those particular widgets; this is not a promise of universal coverage across all exchanges.
+
+### Overview
+
+Overview is the default landing view at `/` and is also available at `/overview`. Its market snapshot has tabs for selected index CFDs, forex pairs, spot-metal/energy feeds and crypto. The sector heatmap starts with S&P 500 constituents, grouped by sector, sized by market capitalisation and coloured by daily price change. The economic calendar exposes TradingView’s event details and controls; consult the widget’s dates/times and importance indicators.
+
+Watcher shortcuts show up to eight existing Nomi stars. Clicking one opens Watcher with that symbol selected and clears any Watcher filters that could hide it. Empty Watchers offer an add-symbol action. Widget clicks do not create Nomi stars or sync selection across embeds. Each Overview widget has an independent loading state, retry option and direct source link. Coverage and data delays depend on TradingView; no Nomi stress/sentiment scores are calculated.
 
 ### Starred-only Watcher
 
@@ -86,7 +93,7 @@ No API keys are required for the widgets. They need network access to TradingVie
 
 ## Deployment
 
-Vercel Root Directory: `./`. Framework: **Next.js**. `vercel.json` selects `npm ci`, `npm run build` and `.next` output. The terminal is served at `/`. Do not use the former `prototype/` directory.
+Vercel Root Directory: `./`. Framework: **Next.js**. `vercel.json` selects `npm ci`, `npm run build` and `.next` output. Overview is served at `/` and `/overview`. Do not use the former `prototype/` directory.
 
 ## Structure
 
@@ -94,6 +101,7 @@ Vercel Root Directory: `./`. Framework: **Next.js**. `vercel.json` selects `npm 
 src/app/                       # App Router, metadata, styles and icon
 src/features/terminal/
   terminal.tsx                 # Views, manual Watcher and membership dialog
+  overview.tsx                 # Snapshot, sector heatmap, calendar and Watcher shortcuts
   screener.tsx                 # Category-specific TradingView embeds
   tradingview-chart.tsx        # Selected symbol chart and recovery
   watcher-model.ts             # Categories, validation and legacy migrations
@@ -114,6 +122,7 @@ npm run typecheck
 # With a server running:
 npm run test:e2e
 npm run test:charts
+npm run test:overview
 ```
 
 Set `BASE_URL` to test a different running server. Tests use `/usr/bin/chromium` where available, or Playwright's Chromium (`npx playwright install chromium`). `CHROMIUM_PATH` overrides the executable.
@@ -121,6 +130,10 @@ Set `BASE_URL` to test a different running server. Tests use `/usr/bin/chromium`
 Automated browser tests stub TradingView so provider outages do not hide application regressions. They check category switching, empty/default Watcher, qualified symbols, duplicate handling, starred-only rows, unstar, filtering, chart selection, reload persistence, legacy migration, responsive layouts and retry controls. Real widget loading is verified separately; iframe load events do not guarantee every market or symbol is available.
 
 ## Visual reference
+
+![Overview dashboard](docs/design/overview-desktop.png)
+
+[Mobile Overview](docs/design/overview-mobile.png)
 
 ![TradingView screener](docs/design/screener-desktop.png)
 

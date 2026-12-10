@@ -1147,3 +1147,91 @@ header #member {
     line-height: 1.8;
   }
 }
+
+.overview-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: 6px;
+  align-items: start;
+}
+.overview-widget-frame {
+  height: 470px;
+  width: 100%;
+}
+.overview-widget-frame > div,
+.overview-widget-frame .tradingview-widget-container__widget {
+  height: 100%;
+  width: 100%;
+}
+.overview-calendar .overview-widget-frame {
+  height: 500px;
+}
+.overview-grid .note {
+  min-height: 57px;
+}
+.widget-status {
+  color: var(--amber);
+  padding: 8px 12px;
+  font-size: 10px;
+  line-height: 1.8;
+}
+.widget-status button {
+  padding: 4px 8px;
+}
+.shortcut-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  padding: 14px;
+}
+.watcher-shortcut {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 10px;
+  text-align: left;
+  background: #151d19;
+  min-width: 0;
+}
+.watcher-shortcut > span:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+}
+.watcher-shortcut strong {
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.watcher-shortcut small {
+  display: block;
+  font-size: 9px;
+  color: var(--muted);
+  margin-top: 8px;
+}
+.shortcut-star {
+  color: var(--amber);
+}
+.overview-shortcuts .empty {
+  padding: 45px 18px;
+}
+@media (max-width: 1100px) {
+  .overview-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .overview-grid .note {
+    min-height: 0;
+  }
+}
+@media (max-width: 500px) {
+  .shortcut-list {
+    grid-template-columns: 1fr;
+  }
+  .overview-widget-frame {
+    height: 430px;
+  }
+  .overview-grid .note {
+    font-size: 10px;
+  }
+  .toolbar > nav {
+    flex-wrap: wrap;
+  }
+}
