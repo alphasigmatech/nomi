@@ -5,6 +5,7 @@ import {
   legacySymbols,
   parseWatchlist,
   validSymbol,
+  knownSymbol,
   watcherKey,
   type Category,
   type WatchItem,
@@ -70,7 +71,8 @@ export default function Terminal() {
   }
   function add(event: FormEvent) {
     event.preventDefault();
-    const symbol = entry.trim().toUpperCase();
+    const match = knownSymbol(entry);
+    const symbol = match?.symbol ?? entry.trim().toUpperCase();
     if (!validSymbol(symbol)) {
       setNotice(
         "Use an exchange-qualified symbol, for example NASDAQ:AAPL, FX:EURUSD or COINBASE:BTCUSD.",
@@ -82,7 +84,7 @@ export default function Terminal() {
       setSelected(symbol);
       return;
     }
-    save([...items, { symbol, category: entryCategory }]);
+    save([...items, { symbol, category: match?.category ?? entryCategory }]);
     setSelected(symbol);
     setWatchCategory("All");
     setFilter("");
@@ -90,6 +92,12 @@ export default function Terminal() {
     setNotice(
       `${symbol} added and starred. TradingView will confirm chart availability.`,
     );
+  }
+  function updateEntry(value: string) {
+    setEntry(value);
+    setNotice("");
+    const match = knownSymbol(value);
+    if (match) setEntryCategory(match.category);
   }
   function remove(symbol: string) {
     save(items.filter((item) => item.symbol !== symbol));
@@ -109,7 +117,7 @@ export default function Terminal() {
       loaded={loaded}
       notice={notice}
       storageNotice={storageNotice}
-      onSymbolChange={setEntry}
+      onSymbolChange={updateEntry}
       onCategoryChange={setEntryCategory}
       onSubmit={add}
     />

@@ -1,5 +1,10 @@
 import type { FormEvent } from "react";
-import { categories, type Category } from "./watcher-model";
+import {
+  categories,
+  knownSymbol,
+  symbolSuggestions,
+  type Category,
+} from "./watcher-model";
 
 export function SymbolEntry({
   symbol,
@@ -20,6 +25,19 @@ export function SymbolEntry({
   onCategoryChange: (category: Category) => void;
   onSubmit: (event: FormEvent) => void;
 }) {
+  const query = symbol.trim().toUpperCase();
+  const match = knownSymbol(query);
+  const suggestions = query
+    ? symbolSuggestions
+        .filter(
+          (item) =>
+            item.symbol !== query &&
+            (item.alias.includes(query) ||
+              item.symbol.includes(query) ||
+              item.name.toUpperCase().includes(query)),
+        )
+        .slice(0, 5)
+    : [];
   return (
     <div className="symbol-entry">
       <form
@@ -33,7 +51,7 @@ export function SymbolEntry({
             id="symbol-input"
             value={symbol}
             onChange={(event) => onSymbolChange(event.target.value)}
-            placeholder="NASDAQ:AAPL"
+            placeholder="XAUUSD, AAPL or exchange:symbol"
             maxLength={80}
             autoCapitalize="characters"
             autoComplete="off"
@@ -59,9 +77,41 @@ export function SymbolEntry({
           Add & star
         </button>
       </form>
+      {suggestions.length > 0 && (
+        <div className="symbol-suggestions" aria-label="Symbol suggestions">
+          {suggestions.map((item) => (
+            <button
+              key={item.symbol}
+              type="button"
+              onClick={() => {
+                onSymbolChange(item.symbol);
+                onCategoryChange(item.category);
+              }}
+            >
+              <span>
+                <strong>{item.name}</strong>
+                <small>{item.symbol}</small>
+              </span>
+              <span>{item.category}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      {query && (
+        <p className="note symbol-match" role="status">
+          {match
+            ? `Using ${match.symbol} · ${match.category}`
+            : suggestions.length
+              ? "Choose a suggested symbol, then Add & star."
+              : query.includes(":")
+                ? "Custom symbol: chart availability will be checked by TradingView."
+                : "No saved match. Enter an exchange-qualified symbol such as NASDAQ:GOOGL."}
+        </p>
+      )}
       <p id="symbol-help" className="note symbol-help">
-        Enter exchange:symbol, such as NASDAQ:AAPL, FX:EURUSD or
-        COINBASE:BTCUSD.
+        Type a common ticker such as XAUUSD or AAPL, or enter exchange:symbol.
+        Suggestions use preset feeds; choose a qualified symbol for a different
+        provider.
       </p>
       <p className="note symbol-notice" role="status">
         {notice}

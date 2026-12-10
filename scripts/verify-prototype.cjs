@@ -44,7 +44,7 @@ const stub = require("./tradingview-stub.cjs");
         .getByRole("button", { name: "Add & star", exact: true })
         .click();
     };
-    await add("aapl", "Stocks");
+    await add("UNKNOWN", "Stocks");
     assert.match(await page.locator("main").innerText(), /exchange-qualified/);
     assert.equal(await page.locator(".watcher-row").count(), 0);
     await add(" nasdaq:aapl ", "Stocks");

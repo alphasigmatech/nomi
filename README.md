@@ -31,8 +31,9 @@ Watcher shortcuts include an always-visible Add & star form, so symbols can be a
 ### Starred-only Watcher
 
 - Starts empty for a new browser.
+- Offers preset suggestions for common tickers such as `XAUUSD` (Gold / US Dollar → `OANDA:XAUUSD`), `AAPL` and `EURUSD`. Suggestions are a small local catalogue, not a TradingView symbol-search API. Select a suggestion or submit a recognised shorthand directly.
 - Accepts qualified symbols such as `NASDAQ:AAPL`, `FX:EURUSD`, `COINBASE:BTCUSD` or `COMEX:GC1!`.
-- Category is assigned by the user; the prototype does not infer instrument classification.
+- Recognised preset symbols select their known category automatically. For other qualified symbols, the user assigns the category.
 - Normalises case, validates format and prevents duplicate starred symbols.
 - **Add & star** places the symbol in the Watcher; unstarring removes it.
 - Supports category and text filters. Clicking a symbol opens its chart.
@@ -123,6 +124,7 @@ npm run typecheck
 npm run test:e2e
 npm run test:charts
 npm run test:overview
+npm run test:symbols
 ```
 
 Set `BASE_URL` to test a different running server. Tests use `/usr/bin/chromium` where available, or Playwright's Chromium (`npx playwright install chromium`). `CHROMIUM_PATH` overrides the executable.

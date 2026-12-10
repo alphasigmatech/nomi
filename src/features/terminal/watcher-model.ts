@@ -48,3 +48,23 @@ export function parseWatchlist(value: unknown): WatchItem[] {
     })
     .map(({ symbol, category }) => ({ symbol, category }));
 }
+
+// Curated suggestions only; this is not a query of TradingView's symbol catalogue.
+export const symbolSuggestions = Object.entries(legacySymbols).map(
+  ([alias, item]) => ({
+    ...item,
+    alias,
+    name:
+      alias === "XAUUSD"
+        ? "Gold / US Dollar"
+        : alias === "XAGUSD"
+          ? "Silver / US Dollar"
+          : alias,
+  }),
+);
+export function knownSymbol(input: string) {
+  const query = input.trim().toUpperCase();
+  return symbolSuggestions.find(
+    (item) => item.alias === query || item.symbol === query,
+  );
+}

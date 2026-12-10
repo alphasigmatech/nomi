@@ -1252,3 +1252,35 @@ header #member {
 .overview-shortcuts .watcher-form label:first-child {
   flex-basis: 100%;
 }
+
+.symbol-suggestions {
+  padding: 8px 18px;
+  display: grid;
+  gap: 5px;
+}
+.symbol-suggestions button {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  text-align: left;
+  padding: 10px 12px;
+}
+.symbol-suggestions strong {
+  font-size: 11px;
+  color: var(--ink);
+}
+.symbol-suggestions small {
+  display: block;
+  color: var(--green);
+  margin-top: 5px;
+}
+.symbol-suggestions button > span:last-child {
+  color: var(--muted);
+  font-size: 9px;
+}
+.symbol-entry .symbol-match {
+  color: var(--green);
+  padding-block: 6px;
+  min-height: 0;
+}
