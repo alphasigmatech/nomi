@@ -1235,3 +1235,20 @@ header #member {
     flex-wrap: wrap;
   }
 }
+
+.overview-shortcuts .symbol-entry .note {
+  min-height: 0;
+}
+.symbol-entry .symbol-notice:empty {
+  display: none;
+}
+.symbol-entry .symbol-help {
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+.overview-shortcuts .watcher-form {
+  flex-wrap: wrap;
+}
+.overview-shortcuts .watcher-form label:first-child {
+  flex-basis: 100%;
+}

@@ -38,6 +38,44 @@ const stub = require("./tradingview-stub.cjs");
       3,
     );
     await page.getByText("No starred symbols yet.", { exact: true }).waitFor();
+    // Add directly from Overview, both with no stars and with existing stars.
+    await page.locator("#symbol-input").fill("INVALID");
+    await page.getByRole("button", { name: "Add & star", exact: true }).click();
+    assert.match(
+      await page.locator(".overview-shortcuts").innerText(),
+      /exchange-qualified/,
+    );
+    for (const [symbol, category] of [
+      ["FX:EURUSD", "Forex"],
+      ["COINBASE:BTCUSD", "Crypto"],
+    ]) {
+      await page.locator("#symbol-input").fill(symbol);
+      await page.locator("#symbol-category").selectOption(category);
+      await page
+        .getByRole("button", { name: "Add & star", exact: true })
+        .click();
+      await page.locator(`[data-shortcut="${symbol}"]`).waitFor();
+      assert.equal(
+        await page.locator('.nav[data-view="overview"]').getAttribute("class"),
+        "nav active",
+      );
+    }
+    await page.locator("#symbol-input").fill("COINBASE:BTCUSD");
+    await page.getByRole("button", { name: "Add & star", exact: true }).click();
+    assert.equal(await page.locator("[data-shortcut]").count(), 2);
+    assert.match(
+      await page.locator(".overview-shortcuts").innerText(),
+      /already starred/,
+    );
+    await page.reload();
+    await page.locator('[data-shortcut="FX:EURUSD"]').waitFor();
+    assert.equal(await page.locator("[data-shortcut]").count(), 2);
+    await page.locator('.nav[data-view="watcher"]').click();
+    for (const symbol of ["FX:EURUSD", "COINBASE:BTCUSD"])
+      await page
+        .getByRole("button", { name: `Unstar ${symbol}`, exact: true })
+        .click();
+    await page.locator('.nav[data-view="overview"]').click();
     await page.getByRole("button", { name: "Add symbols to Watcher" }).click();
     await page.locator("#symbol-input").fill("NASDAQ:AAPL");
     await page.locator("#symbol-category").selectOption("Stocks");

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { WatchItem } from "./watcher-model";
 
 type WidgetDefinition = {
@@ -198,7 +198,9 @@ export function Overview({
   loaded,
   onOpenWatcher,
   onSelect,
+  symbolEntry,
 }: {
+  symbolEntry: ReactNode;
   items: WatchItem[];
   loaded: boolean;
   onOpenWatcher: () => void;
@@ -217,6 +219,7 @@ export function Overview({
           Your Nomi stars, saved in this browser. Select a symbol to open its
           chart in Watcher.
         </p>
+        {symbolEntry}
         {!loaded ? (
           <p className="empty">Loading saved symbols…</p>
         ) : !items.length ? (

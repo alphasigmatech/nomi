@@ -13,6 +13,7 @@ import { TradingViewChart } from "./tradingview-chart";
 import { WorldClock } from "./world-clock";
 import { Screener } from "./screener";
 import { Overview } from "./overview";
+import { SymbolEntry } from "./symbol-entry";
 
 export default function Terminal() {
   const [view, setView] = useState<"overview" | "screener" | "watcher">(
@@ -101,6 +102,18 @@ export default function Terminal() {
       item.symbol.toLowerCase().includes(filter.toLowerCase().trim()),
   );
   const openMembership = () => dialog.current?.showModal();
+  const symbolEntry = (
+    <SymbolEntry
+      symbol={entry}
+      category={entryCategory}
+      loaded={loaded}
+      notice={notice}
+      storageNotice={storageNotice}
+      onSymbolChange={setEntry}
+      onCategoryChange={setEntryCategory}
+      onSubmit={add}
+    />
+  );
   return (
     <>
       <header>
@@ -227,6 +240,7 @@ export default function Terminal() {
           {view === "overview" ? (
             <Overview
               items={items}
+              symbolEntry={symbolEntry}
               loaded={loaded}
               onOpenWatcher={() => setView("watcher")}
               onSelect={(symbol) => {
@@ -248,38 +262,7 @@ export default function Terminal() {
                 symbols appear here. Unstarring removes it. Symbols are not
                 verified until you open their TradingView chart.
               </p>
-              <form className="watcher-form" onSubmit={add}>
-                <label>
-                  Symbol
-                  <input
-                    id="symbol-input"
-                    value={entry}
-                    onChange={(e) => setEntry(e.target.value)}
-                    placeholder="NASDAQ:AAPL"
-                    maxLength={80}
-                    autoCapitalize="characters"
-                    autoComplete="off"
-                    required
-                  />
-                </label>
-                <label>
-                  Category
-                  <select
-                    id="symbol-category"
-                    value={entryCategory}
-                    onChange={(e) =>
-                      setEntryCategory(e.target.value as Category)
-                    }
-                  >
-                    {categories.map((c) => (
-                      <option key={c}>{c}</option>
-                    ))}
-                  </select>
-                </label>
-                <button className="add-star" disabled={!loaded} type="submit">
-                  Add & star
-                </button>
-              </form>
+              {symbolEntry}
               <div className="watcher-filters">
                 <label>
                   Find starred symbols
@@ -306,14 +289,6 @@ export default function Terminal() {
                   </select>
                 </label>
               </div>
-              <p className="note" role="status">
-                {notice}
-              </p>
-              {storageNotice && (
-                <p className="note amber" role="status">
-                  {storageNotice}
-                </p>
-              )}
               {!loaded ? (
                 <p className="empty">Loading your Watcher…</p>
               ) : !visible.length ? (
