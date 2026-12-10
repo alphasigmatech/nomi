@@ -2,30 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 
-// Explicit venues keep ambiguous demo ticker names out of the widget API.
-// These chart feeds are illustrative choices, not the eventual broker/data provider.
-export const chartSymbols: Record<string, string> = {
-  EURUSD: "FX:EURUSD",
-  GBPUSD: "FX:GBPUSD",
-  USDJPY: "FX:USDJPY",
-  AUDUSD: "FX:AUDUSD",
-  XAUUSD: "OANDA:XAUUSD",
-  XAGUSD: "OANDA:XAGUSD",
-  WTI: "TVC:USOIL",
-  NATGAS: "TVC:NATGAS",
-  AAPL: "NASDAQ:AAPL",
-  MSFT: "NASDAQ:MSFT",
-  NVDA: "NASDAQ:NVDA",
-  TSLA: "NASDAQ:TSLA",
-  BTCUSD: "COINBASE:BTCUSD",
-  ETHUSD: "COINBASE:ETHUSD",
-  SOLUSD: "COINBASE:SOLUSD",
-  LINKUSD: "COINBASE:LINKUSD",
-};
+import { legacySymbols, validSymbol } from "./watcher-model";
 
 export function TradingViewChart({ symbol }: { symbol: string }) {
   // Remount the integration when selecting a ticker, including clearing its status.
-  const mapped = chartSymbols[symbol];
+  const mapped = validSymbol(symbol) ? symbol : legacySymbols[symbol]?.symbol;
   return mapped ? (
     <ChartEmbed key={mapped} symbol={mapped} />
   ) : (
@@ -135,9 +116,8 @@ function ChartEmbed({ symbol }: { symbol: string }) {
         </a>
       </div>
       <p className="chart-disclaimer">
-        Chart data is supplied by TradingView and may be delayed. The screener
-        prices and directions are sample data and will differ. Chart venues are
-        provisional.
+        Chart data is supplied by TradingView and may be delayed or unavailable
+        for this venue. Nomi does not import or redistribute these prices.
       </p>
     </section>
   );

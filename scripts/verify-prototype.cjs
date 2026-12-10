@@ -1,6 +1,6 @@
 const { chromium } = require("playwright");
 const assert = require("node:assert/strict");
-const path = require("node:path");
+const stub = require("./tradingview-stub.cjs");
 (async () => {
   const browser = await chromium.launch({
     headless: true,
@@ -11,120 +11,121 @@ const path = require("node:path");
         : undefined),
     args: ["--no-sandbox"],
   });
-  const page = await browser.newPage({
-    viewport: { width: 1600, height: 1000 },
-    deviceScaleFactor: 1,
-  });
-  await page.route(
-    "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js",
-    (route) =>
-      route.fulfill({
-        contentType: "application/javascript",
-        body: require("./tradingview-stub.cjs"),
-      }),
-  );
-  const errors = [];
-  page.on("pageerror", (e) => errors.push(e.message));
-  page.on("console", (message) => {
-    if (message.type() === "error") errors.push(message.text());
-  });
-  await page.goto(process.env.BASE_URL || "http://127.0.0.1:3000");
-  await page.locator("tbody tr").first().waitFor();
-  assert.equal(await page.locator("tbody tr").count(), 16);
-  for (const c of ["Forex", "Commodities", "Stocks", "Crypto"]) {
-    await page.locator(`.tab[data-category="${c}"]`).click();
-    assert.equal(await page.locator("tbody tr").count(), 4);
-  }
-  await page.locator('.tab[data-category="All"]').click();
-  await page.locator("#search").fill("gold");
-  assert.equal(await page.locator("tbody tr").count(), 1);
-  assert.match(await page.locator("#detail").innerText(), /XAUUSD/);
-  await page.locator("#search").fill("no such instrument");
-  assert.match(await page.locator("#results").innerText(), /No instruments/);
-  await page.locator("#search").fill("");
-  await page.locator("#direction").selectOption("Bearish");
-  assert.equal(await page.locator("tbody tr").count(), 4);
-  await page.locator("#direction").selectOption("All");
-  await page.locator('[data-symbol="GBPUSD"]').click();
-  assert.match(await page.locator("#detail").innerText(), /GBPUSD/);
-  await page.getByRole("button", { name: "Save GBPUSD", exact: true }).click();
-  await page.reload();
-  await page.waitForFunction(
-    () => document.querySelector("#saved-count")?.textContent === "5",
-  );
-  assert.equal(await page.locator("#saved-count").innerText(), "5");
-  await page.locator('.nav[data-view="watcher"]').click();
-  assert.equal(await page.locator(".group-title").count(), 4);
-  assert.equal(await page.locator("tbody tr").count(), 5);
-  await page
-    .getByRole("button", { name: "Remove GBPUSD", exact: true })
-    .click();
-  assert.equal(await page.locator("tbody tr").count(), 4);
-  await page.waitForFunction(
-    () =>
-      document.querySelector("#toast").textContent === "" &&
-      getComputedStyle(document.querySelector("#toast")).opacity === "0",
-  );
-  if (process.env.UPDATE_SCREENSHOTS === "1")
-    await page.screenshot({
-      path: path.join(__dirname, "../docs/design/watcher-desktop.png"),
-      fullPage: true,
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 1600, height: 1000 },
     });
-  await page.locator("#unlock").click();
-  assert.equal(await page.locator("dialog").isVisible(), true);
-  assert.match(
-    await page.locator("dialog").innerText(),
-    /both verified introducing-broker/,
-  );
-  await page.keyboard.press("Escape");
-  assert.equal(await page.locator("dialog").isVisible(), false);
-  await page.locator('.nav[data-view="screener"]').click();
-  if (process.env.UPDATE_SCREENSHOTS === "1")
-    await page.screenshot({
-      path: path.join(__dirname, "../docs/design/screener-desktop.png"),
-      fullPage: true,
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    page.on("console", (m) => {
+      if (m.type() === "error") errors.push(m.text());
     });
-  await page.setViewportSize({ width: 390, height: 844 });
-  assert.equal(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth,
-    ),
-    true,
-  );
-  if (process.env.UPDATE_SCREENSHOTS === "1")
-    await page.screenshot({
-      path: path.join(__dirname, "../docs/design/screener-mobile.png"),
-      fullPage: true,
-    });
-  await page.locator('.nav[data-view="watcher"]').click();
-  assert.equal(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth,
-    ),
-    true,
-  );
-  for (const s of ["EURUSD", "XAUUSD", "AAPL", "BTCUSD"])
-    await page
-      .getByRole("button", { name: `Remove ${s}`, exact: true })
-      .click();
-  assert.match(await page.locator("#results").innerText(), /Save a ticker/);
-  await page.locator('.nav[data-view="screener"]').click();
-  for (const width of [1920, 1440, 1024, 768, 390]) {
-    await page.setViewportSize({ width, height: 900 });
-    assert.equal(
-      await page.evaluate(
-        () => document.documentElement.scrollWidth <= innerWidth,
-      ),
-      true,
-      `Page overflow at ${width}px`,
+    await page.route("https://s3.tradingview.com/external-embedding/*", (r) =>
+      r.fulfill({ contentType: "application/javascript", body: stub }),
     );
+    const url = process.env.BASE_URL || "http://localhost:3000";
+    await page.goto(url);
+    for (const c of ["Forex", "Stocks", "Crypto", "Commodities"]) {
+      await page.locator(`[data-category="${c}"]`).click();
+      await page.locator(`[data-screener="${c}"] iframe`).waitFor();
+      assert.equal(await page.locator(".screener-frame iframe").count(), 1);
+    }
+    assert.match(
+      await page.locator(".screener-panel").innerText(),
+      /not an exhaustive/,
+    );
+    await page.locator('.nav[data-view="watcher"]').click();
+    await page.getByText("Your Watcher is empty.", { exact: true }).waitFor();
+    const add = async (s, c) => {
+      await page.locator("#symbol-input").fill(s);
+      await page.locator("#symbol-category").selectOption(c);
+      await page
+        .getByRole("button", { name: "Add & star", exact: true })
+        .click();
+    };
+    await add("aapl", "Stocks");
+    assert.match(await page.locator("main").innerText(), /exchange-qualified/);
+    assert.equal(await page.locator(".watcher-row").count(), 0);
+    await add(" nasdaq:aapl ", "Stocks");
+    await page.locator('button[data-symbol="NASDAQ:AAPL"]').waitFor();
+    assert.equal(await page.locator(".watcher-row").count(), 1);
+    await add("NASDAQ:AAPL", "Stocks");
+    assert.equal(await page.locator(".watcher-row").count(), 1);
+    assert.match(await page.locator("main").innerText(), /already starred/);
+    await add("FX:EURUSD", "Forex");
+    await add("COINBASE:BTCUSD", "Crypto");
+    await add("COMEX:GC1!", "Commodities");
+    assert.equal(await page.locator(".watcher-group").count(), 4);
+    await page.reload();
+    await page.waitForFunction(
+      () => document.querySelector("#saved-count").textContent === "4",
+    );
+    await page.locator('.nav[data-view="watcher"]').click();
+    assert.equal(await page.locator(".watcher-row").count(), 4);
+    await page.getByLabel("Find starred symbols").fill("btc");
+    assert.equal(await page.locator(".watcher-row").count(), 1);
+    await page.getByLabel("Find starred symbols").fill("");
+    await page.getByLabel("Filter Watcher category").selectOption("Stocks");
+    assert.equal(await page.locator(".watcher-row").count(), 1);
+    await page.getByLabel("Filter Watcher category").selectOption("All");
+    await page.locator('button[data-symbol="COINBASE:BTCUSD"]').click();
+    await page.locator('iframe[data-symbol="COINBASE:BTCUSD"]').waitFor();
+    await page
+      .getByRole("button", { name: "Unstar COINBASE:BTCUSD", exact: true })
+      .click();
+    assert.equal(await page.locator(".watcher-row").count(), 3);
+    assert.equal(await page.locator(".tv-embed iframe").count(), 0);
+    await page.locator("#unlock").click();
+    assert.equal(await page.locator("dialog").isVisible(), true);
+    await page.keyboard.press("Escape");
+    assert.equal(await page.locator("dialog").isVisible(), false);
+    for (const width of [1920, 1440, 1024, 768, 390]) {
+      await page.setViewportSize({ width, height: 900 });
+      assert.equal(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        true,
+        `Watcher overflow ${width}`,
+      );
+      await page.locator('.nav[data-view="screener"]').click();
+      assert.equal(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        true,
+        `Screener overflow ${width}`,
+      );
+      await page.locator('.nav[data-view="watcher"]').click();
+    }
+    // Existing stars migrate once; deliberately empty new lists must not resurrect them.
+    await page.evaluate(() => {
+      localStorage.removeItem("nomi-watcher-v2");
+      localStorage.setItem(
+        "nomi-watchlist",
+        JSON.stringify(["AAPL", "BTCUSD"]),
+      );
+    });
+    await page.reload();
+    await page.waitForFunction(
+      () => document.querySelector("#saved-count").textContent === "2",
+    );
+    await page.locator('.nav[data-view="watcher"]').click();
+    for (const symbol of ["NASDAQ:AAPL", "COINBASE:BTCUSD"])
+      await page
+        .getByRole("button", { name: `Unstar ${symbol}`, exact: true })
+        .click();
+    await page.reload();
+    await page.locator('.nav[data-view="watcher"]').click();
+    await page.getByText("Your Watcher is empty.", { exact: true }).waitFor();
+    assert.deepEqual(errors, []);
+    console.log(
+      "PASS: screener categories, empty Watcher, manual symbols, validation, duplicate handling, category/search filters, chart selection, unstar, persistence, legacy migration, membership and responsive layouts.",
+    );
+  } finally {
+    await browser.close();
   }
-  assert.deepEqual(errors, []);
-  await browser.close();
-  console.log(
-    "PASS: categories, search, direction, detail, saved persistence, grouped watcher, empty states, membership dialog, mobile overflow; no page errors.",
-  );
 })().catch((e) => {
   console.error(e);
-  process.exit(1);
+  process.exitCode = 1;
 });

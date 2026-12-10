@@ -1,164 +1,135 @@
-# Nomi — Community Screener & Watcher
+# Nomi — Community Market Workspace
 
-A community-first market screener: public ticker discovery and general market direction, with signals, chart mapping and analysis available only to members who have **both an active subscription and verified introducing-broker (IB) registration**.
+A Next.js App Router prototype for a public market-discovery community. TradingView embeds provide market browsing and charts; a separate Nomi Watcher stores manually added, starred symbols.
 
-**Status:** Next.js App Router application with React and TypeScript, plus an MVP planning pack. Production authentication, billing, data ingestion, broker verification and the licensed Advanced Charts integration are not implemented. The instrument monitor now embeds TradingView’s hosted Advanced Chart widget. The prototype contains fabricated demo data and no investment recommendations. Branding is provisional. The GitHub repository is public; no credentials, broker references or restricted vendor assets are included.
+**Live prototype:** https://nomi-pied.vercel.app
 
-## Project decisions
+**Status:** hosted TradingView widgets, not an approved Advanced Charts integration. Authentication, billing, introducing-broker verification, premium research and a licensed custom market-data feed are not implemented. No payments or broker references are collected.
 
-| Decision | Placeholder |
+## Current experience
+
+| Area | Behaviour |
 |---|---|
-| Launch market / ticker universe | [LAUNCH_MARKET] / [TICKER_UNIVERSE] |
-| Data provider / freshness / update schedule | [DATA_PROVIDER] / [DATA_FRESHNESS] / [UPDATE_SCHEDULE] |
-| Introducing broker / programme | [BROKER_NAME] / [IB_PROGRAM] |
-| Verification method / ongoing eligibility | [BROKER_VERIFICATION_METHOD] / [IB_REVALIDATION_POLICY] |
-| Billing provider / price / currency | [PAYMENT_PROVIDER] / [SUBSCRIPTION_PRICE] / [BILLING_CURRENCY] |
-| Target jurisdictions / GitHub destination | [TARGET_JURISDICTIONS] / alphasigmatech/nomi |
+| Forex | TradingView Forex screener, with its own supported universe and filters |
+| Stocks | TradingView stock screener, initially US equities; use its market selector for supported exchanges |
+| Crypto | TradingView cryptocurrency market screener |
+| Commodities | TradingView market-quotes widget showing selected spot metals and energy CFDs; **not an exhaustive commodity screener** |
+| Nomi Watcher | Manually enter an exchange-qualified symbol, choose a category, then **Add & star** |
+| Instrument monitor | Select a starred Watcher symbol to load its TradingView chart |
 
-The design demonstrates Forex, Commodities, Stocks and Crypto. Launch with one selected market and enable other categories only when data rights and operational support are confirmed. Demo symbols are illustrative and do not decide the launch universe.
+TradingView handles the data inside its embeds. Nomi does not scrape, extract or redistribute those values. There are no fabricated prices or calculated direction badges in the active UI. Availability and delays depend on TradingView and its data providers.
 
-## MVP
+Embedded TradingView filters, selections and watchlists do **not** synchronise with Nomi. Users must manually enter a symbol in Nomi Watcher. Stock/forex/crypto widgets expose the symbol universes available to those particular widgets; this is not a promise of universal coverage across all exchanges.
 
-- Public: searchable category screener, bullish/neutral/bearish direction, timeframe, explicit freshness, and instrument chart.
-- Registered: saved watcher grouped by category, account management, IB status and subscription status.
-- Premium: published signals, chart mappings and written research.
-- Admin: broker verification, research publishing, corrections and audit history.
+### Starred-only Watcher
 
-Watcher means saved watchlists in this MVP. Automated alerts, automated signals, trade execution, broker-account connections, backtesting and community chat are deferred.
+- Starts empty for a new browser.
+- Accepts qualified symbols such as `NASDAQ:AAPL`, `FX:EURUSD`, `COINBASE:BTCUSD` or `COMEX:GC1!`.
+- Category is assigned by the user; the prototype does not infer instrument classification.
+- Normalises case, validates format and prevents duplicate starred symbols.
+- **Add & star** places the symbol in the Watcher; unstarring removes it.
+- Supports category and text filters. Clicking a symbol opens its chart.
+- Format validation does not verify symbol existence. TradingView displays any unsupported-symbol message.
+- Stores only symbol/category pairs in browser local storage (`nomi-watcher-v2`). Existing legacy `nomi-watchlist` stars are migrated once. An empty Watcher stays empty.
+- If storage fails, the UI explains that changes are session-only.
 
-## Premium access policy
+Member accounts and cross-device saving are planned. This prototype has no server-side Watcher database.
+
+## TradingView licensing application
+
+See [application notes](docs/tradingview-application.md) for the demonstrable product scope, integration boundaries and outstanding commercial decisions. Use this prototype as a product reference; it does not imply that a TradingView licence has been approved.
+
+The hosted widgets and the **Advanced Charts library** are different products. Advanced Charts requires access approval and a separate licensed market-data feed. A library licence alone does not provide market data or public redistribution rights. Future private signals and annotations require server-side entitlement checks and must not be sent to public widgets.
+
+TradingView branding and attribution links remain visible. Embeds connect visitors' browsers to TradingView. No widget data is used to calculate Nomi signals.
+
+## Membership model
+
+Public screening and public charts support discovery. Premium signals, chart mapping and analysis will require **both** an active subscription and approved introducing-broker registration:
 
 ```text
 premium = account_enabled AND subscription_entitlement_active AND ib_verification_approved
 ```
 
-| Account | Subscription | IB | Premium |
-|---|---|---|---|
-| Enabled | Active | Approved | Allow |
-| Enabled | Active | Any other state | Deny |
-| Enabled | Inactive or expired | Any state | Deny |
-| Disabled | Any | Any | Deny |
+Preferred onboarding: register → submit IB reference → staff verifies with broker → subscribe → access premium research. Never collect broker passwords. Billing replay protection, entitlement expiry, IB revocation and private asset access are future backend requirements, not implemented access controls in this prototype.
 
-Preferred onboarding: register → submit IB reference → staff verifies with broker → subscribe → access research. Display both requirements before checkout. Broker credentials must never be collected. Approved registration is not inferred from a referral click.
+## Open decisions
 
-Cancellation, payment-failure grace periods, refunds, verification expiry and ongoing broker-activity requirements remain policy decisions. Production defaults deny access without a confirmed current entitlement. Enforce eligibility on the server, database and private asset access; UI hiding alone is insufficient. Audit approval and revocation. Protect against shared-cache leaks and webhook replay.
+| Decision | Placeholder |
+|---|---|
+| Launch market / ticker universe | [LAUNCH_MARKET] / [TICKER_UNIVERSE] |
+| Licensed data provider / freshness | [DATA_PROVIDER] / [DATA_FRESHNESS] |
+| Introducing broker / programme | [BROKER_NAME] / [IB_PROGRAM] |
+| Verification / revalidation | [BROKER_VERIFICATION_METHOD] / [IB_REVALIDATION_POLICY] |
+| Billing provider / price / currency | [PAYMENT_PROVIDER] / [SUBSCRIPTION_PRICE] / [BILLING_CURRENCY] |
+| Jurisdictions | [TARGET_JURISDICTIONS] |
 
-## Market data and charting
-
-TradingView Advanced Charts is a charting library, **not a data source**. Obtain library access and verify licence suitability for intended public and gated use. Supply separately licensed data through its Datafeed API. Confirm display, derived-data, historical-storage and paid-use rights for [DATA_PROVIDER]. Do not commit restricted vendor assets to a public repository.
-
-Direction is a versioned, reproducible calculation on a documented timeframe, not simply the daily percentage change. Method and thresholds remain TBD. Display source timestamp, timeframe and stale/unavailable states. Never silently substitute synthetic values into production.
-
-## Proposed production architecture
-
-```mermaid
-flowchart LR
-  Provider[Licensed data provider] --> Worker[Scheduled ingestion and trends]
-  Worker --> DB[(Postgres)]
-  DB --> API[Server APIs and entitlement checks]
-  API --> Public[Public screener and watcher]
-  API --> Premium[Protected research and mappings]
-  Billing[Verified billing webhooks] --> DB
-  Admin[Admin IB verification and publishing] --> API
-```
-
-Implemented: Next.js + TypeScript. Planned: Supabase Postgres/Auth/private storage, a suitable billing provider, and Vercel for the web application. Worker hosting depends on the selected data workload. Use one repository with feature modules; no microservices required initially.
-
-Core records: profiles, subscriptions, IB verifications, instruments (including venue/type), market bars where licensed, trend snapshots, watchlists/items, research posts, signals, chart mappings, audit events and processed webhook events. Retain original published signals and traceable revisions.
-
-## Repository layout
-
-```text
-src/app/layout.tsx             # Metadata and root layout
-src/app/page.tsx               # Terminal route
-src/app/globals.css            # Responsive terminal styles
-src/features/terminal/
-  terminal.tsx                # Client state, filters and membership dialog
-  market-panels.tsx           # Market tables, charts and instrument details
-  world-clock.tsx             # Hydration-safe clocks with timer cleanup
-  demo-data.ts                # Typed sample instruments and categories
-package.json / package-lock.json
-vercel.json                   # Next.js build and output settings
-.github/workflows/ci.yml       # Production build and type checks
-scripts/verify-prototype.cjs   # Browser smoke checks + screenshots
-docs/design/                  # Desktop/mobile captures
-docs/github-issues.md          # Milestone-organised backlog
-docs/issues/                  # Published issue snapshots
-```
-
-Future backend modules for access, billing, IB verification, market data, trends and research remain tracked in the backlog. The old standalone HTML/JavaScript application has been removed; React components are the single source of UI behaviour.
-
-## Visual design
-
-The prototype follows a dense, dark market-terminal layout: compact top navigation, four side-by-side market panels (Forex, Commodities, Stocks and Crypto), sparklines, direction distributions, world clocks, a saved-watcher summary and an instrument monitor. Category/search/direction filters, persistent stars and the two-requirement membership explanation are interactive. Panels reflow for tablet and mobile. World clocks use the current time; screener quotes and direction remain fixed demo data. The instrument monitor uses a separate TradingView chart feed.
-
-![Screener desktop](docs/design/screener-desktop.png)
-
-![Watcher desktop](docs/design/watcher-desktop.png)
-
-[Mobile design](docs/design/screener-mobile.png)
+Widget defaults and displayed commodity feeds are demonstration choices, not commitments to an exchange, broker or launch universe.
 
 ## Run locally
 
-Use Node.js 22 or later and npm. From the repository root:
+Requires Node.js 22 or later:
 
 ```sh
 npm ci
 npm run dev
 ```
 
-Open `http://localhost:3000`. To run the production build:
+Open `http://localhost:3000`. For a production build:
 
 ```sh
 npm run build
 npm start
 ```
 
-Filter categories/direction, search tickers, star instruments, switch to Watcher and inspect member requirements. Saved stars retain the original `nomi-watchlist` local-storage key, so existing browser watchlists survive migration. Storage is read only after hydration, with an in-memory fallback if unavailable. Selecting a ticker loads its interactive TradingView chart. Screener prices, directions and small sparklines remain fabricated samples; they are not sourced from the widget. No payments, login or broker submissions take place.
+No API keys are required for the widgets. They need network access to TradingView. If an embed fails, use its retry control or the direct TradingView link.
 
-## TradingView instrument monitor
+## Deployment
 
-The hosted Advanced Chart widget loads from TradingView when an instrument is selected. `src/features/terminal/tradingview-chart.tsx` contains explicit venue mappings for all 16 sample instruments: FX forex pairs, OANDA metals, TVC oil/gas, NASDAQ stocks and Coinbase crypto. These feed choices are provisional. Commodity CFDs/reference feeds do not establish a futures contract specification or a broker connection.
+Vercel Root Directory: `./`. Framework: **Next.js**. `vercel.json` selects `npm ci`, `npm run build` and `.next` output. The terminal is served at `/`. Do not use the former `prototype/` directory.
 
-The widget uses a daily interval and dark theme. Switching tickers removes the previous widget. A loading message, failure timeout, retry button and direct TradingView chart link are provided. The chart frame may also display provider-specific availability messages. TradingView branding and attribution remain visible. Chart data availability/delay depends on the provider; it does not update the demo screener or grant a market-data redistribution licence.
+## Structure
 
-This is the **hosted widget**, not the separately licensed **Advanced Charts library** with a custom Datafeed API. Premium annotations and signals are not supplied to the public widget. Loading the chart connects the visitor’s browser to TradingView.
+```text
+src/app/                       # App Router, metadata, styles and icon
+src/features/terminal/
+  terminal.tsx                 # Views, manual Watcher and membership dialog
+  screener.tsx                 # Category-specific TradingView embeds
+  tradingview-chart.tsx        # Selected symbol chart and recovery
+  watcher-model.ts             # Categories, validation and legacy migrations
+  world-clock.tsx              # Timezone clocks
+scripts/verify-prototype.cjs    # UI, persistence and migration checks
+scripts/verify-charts.cjs       # Chart/screener lifecycle and recovery checks
+scripts/tradingview-stub.cjs    # Deterministic external-widget test double
+docs/design/                   # Real-widget reference screenshots
+docs/tradingview-application.md
+.github/workflows/ci.yml        # Production build and TypeScript checks
+```
 
-`npm run test:charts` checks all symbol mappings, ticker switching, cleanup, retry and links using a deterministic widget stub. The general browser smoke test also stubs the widget, so network/provider failures do not make UI regression checks flaky. Real embed loading is verified separately.
-
-## Deploy to Vercel
-
-Import `alphasigmatech/nomi` with **Root Directory** set to `./` and **Framework Preset** set to **Next.js**. The committed `vercel.json` explicitly selects Next.js, runs `npm ci` and `npm run build`, and uses `.next` output. These settings replace the previous static `prototype/` output. No environment variables are required for the demo.
-
-The App Router serves the terminal at `/`; Next.js manages its JavaScript and CSS assets. Deploy the latest `main` commit. Do not set Root Directory or Output Directory to `prototype`.
-
-## Checks
+## Verification
 
 ```sh
 npm run build
 npm run typecheck
-# With a server running at http://localhost:3000:
+# With a server running:
 npm run test:e2e
+npm run test:charts
 ```
 
-The browser checks use Chromium from `/usr/bin/chromium` when available. Otherwise install Playwright Chromium with `npx playwright install chromium`, or set `CHROMIUM_PATH` to a Chromium executable. Set `BASE_URL` to check another running server. Reference screenshots are in `docs/design/`. Set `UPDATE_SCREENSHOTS=1` only when intentionally regenerating browser-test captures (which use a stubbed chart).
+Set `BASE_URL` to test a different running server. Tests use `/usr/bin/chromium` where available, or Playwright's Chromium (`npx playwright install chromium`). `CHROMIUM_PATH` overrides the executable.
 
-## Milestones and issues
+Automated browser tests stub TradingView so provider outages do not hide application regressions. They check category switching, empty/default Watcher, qualified symbols, duplicate handling, starred-only rows, unstar, filtering, chart selection, reload persistence, legacy migration, responsive layouts and retry controls. Real widget loading is verified separately; iframe load events do not guarantee every market or symbol is available.
 
-See the [complete backlog](docs/github-issues.md), with **14 issues across five milestones**:
+## Visual reference
 
-1. Product and foundations — decisions, methodology, access policy and scaffold.
-2. Public screener and watcher — ingestion, trends, screener and saved instruments.
-3. Membership and eligibility — IB verification, billing and protected access.
-4. Premium research and publishing — admin workflow, chart mapping and research.
-5. Private beta and operations — integration checks, monitoring and launch readiness.
+![TradingView screener](docs/design/screener-desktop.png)
 
-Each issue includes scope, dependencies and testable acceptance criteria. All **14 issues and five milestones are published** in [GitHub Issues](https://github.com/alphasigmatech/nomi/issues) and [Milestones](https://github.com/alphasigmatech/nomi/milestones). Dependencies link to the corresponding GitHub issues. Planning IDs such as I01 remain stable reference IDs. Area labels listed in issue bodies are suggested classifications; the milestone assignments are applied.
+![Nomi Watcher](docs/design/watcher-desktop.png)
 
-Suggested project board: Backlog → Ready → In progress → In review → Done. Use milestones and area labels; assign owners and dates when known. The existing repository is public. Keep production secrets and member information outside source control.
+[Mobile reference](docs/design/screener-mobile.png)
 
-## Validation and definition of done
+## Roadmap
 
-Prototype smoke checks cover category filters, search/empty results, direction filters, instrument selection, persistent stars, grouped watcher, membership explanation, keyboard dialog dismissal and mobile overflow. Run `npm run test:e2e` against the server above. Checks also fail on browser console errors, including React hydration failures.
+[14 issues](https://github.com/alphasigmatech/nomi/issues) are organised into [five milestones](https://github.com/alphasigmatech/nomi/milestones): foundations, public discovery/Watcher, membership, premium publishing, and beta operations. The [original backlog](docs/github-issues.md) describes the eventual custom screener and backend. The current embedded-widget approach is the interim product while licensing is pursued; it does not complete the custom data-ingestion or authentication issues.
 
-Production completion requires meaningful checks for entitlement combinations, disabled accounts, direct premium API/storage requests, cross-member watchlists, replayed/out-of-order webhooks, expired subscription, revoked IB approval, stale feeds and retries. Also require accessible mobile flows, reviewed data licences, applicable referral/privacy/subscription disclosures, monitoring and a tested backup restore.
+Automated signals, trade execution, backtesting, broker-account connections and community chat remain outside the initial scope.

@@ -4,7 +4,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Nomi — Market terminal",
   description:
-    "A community market screener and watcher. Interactive demo with illustrative market data.",
+    "TradingView market screeners with an independent, manually curated Nomi Watcher.",
 };
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (

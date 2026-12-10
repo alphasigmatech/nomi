@@ -1,115 +1,124 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import {
   categories,
-  defaultWatchlist,
-  instruments,
+  legacySymbols,
+  parseWatchlist,
+  validSymbol,
+  watcherKey,
   type Category,
-  type Direction,
-} from "./demo-data";
-import { MarketPanel, InstrumentDetail } from "./market-panels";
+  type WatchItem,
+} from "./watcher-model";
+import { TradingViewChart } from "./tradingview-chart";
 import { WorldClock } from "./world-clock";
-const storageKey = "nomi-watchlist";
+import { Screener } from "./screener";
+
 export default function Terminal() {
-  const [saved, setSaved] = useState<string[]>(defaultWatchlist);
   const [view, setView] = useState<"screener" | "watcher">("screener");
-  const [category, setCategory] = useState<Category | "All">("All");
-  const [direction, setDirection] = useState<Direction | "All">("All");
-  const [query, setQuery] = useState("");
-  const [selected, setSelected] = useState("EURUSD");
-  const [toast, setToast] = useState("");
+  const [category, setCategory] = useState<Category>("Forex");
+  const [items, setItems] = useState<WatchItem[]>([]);
+  const [loaded, setLoaded] = useState(false);
+  const [entry, setEntry] = useState("");
+  const [entryCategory, setEntryCategory] = useState<Category>("Forex");
+  const [filter, setFilter] = useState("");
+  const [watchCategory, setWatchCategory] = useState<Category | "All">("All");
+  const [selected, setSelected] = useState<string | null>(null);
+  const [notice, setNotice] = useState("");
+  const [storageNotice, setStorageNotice] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     try {
-      const parsed: unknown = JSON.parse(
-        localStorage.getItem(storageKey) ?? "null",
+      const stored = localStorage.getItem(watcherKey);
+      if (stored !== null) {
+        setItems(parseWatchlist(JSON.parse(stored)));
+      } else {
+        const legacy: unknown = JSON.parse(
+          localStorage.getItem("nomi-watchlist") ?? "null",
+        );
+        const migrated = parseWatchlist(
+          Array.isArray(legacy)
+            ? legacy
+                .filter((s): s is string => typeof s === "string")
+                .map((s) => legacySymbols[s])
+                .filter(Boolean)
+            : [],
+        );
+        setItems(migrated);
+        localStorage.setItem(watcherKey, JSON.stringify(migrated));
+      }
+    } catch {
+      setStorageNotice(
+        "Browser storage is unavailable or invalid. New changes will remain in this session unless saving succeeds.",
       );
-      if (Array.isArray(parsed))
-        setSaved([
-          ...new Set(
-            parsed.filter(
-              (item): item is string =>
-                typeof item === "string" &&
-                instruments.some((d) => d.symbol === item),
-            ),
-          ),
-        ]);
-    } catch {
-      /* Keep defaults when storage is unavailable. */
     }
+    setLoaded(true);
   }, []);
-  useEffect(() => {
-    if (!toast) return;
-    const timer = setTimeout(() => setToast(""), 1800);
-    return () => clearTimeout(timer);
-  }, [toast]);
-  function changeView(next: "screener" | "watcher") {
-    setView(next);
-    setCategory("All");
-    setDirection("All");
-    setQuery("");
-  }
-  function toggleSaved(symbol: string) {
-    const added = !saved.includes(symbol);
-    const next = added
-      ? [...saved, symbol]
-      : saved.filter((item) => item !== symbol);
-    setSaved(next);
+  function save(next: WatchItem[]) {
+    setItems(next);
     try {
-      localStorage.setItem(storageKey, JSON.stringify(next));
+      localStorage.setItem(watcherKey, JSON.stringify(next));
+      setStorageNotice("");
     } catch {
-      /* The watchlist remains usable in memory. */
+      setStorageNotice(
+        "Could not save to browser storage. Changes are available in this session only.",
+      );
     }
-    setToast(`${symbol} ${added ? "added to" : "removed from"} Watcher`);
   }
-  function openMembership() {
-    dialog.current?.showModal();
+  function add(event: FormEvent) {
+    event.preventDefault();
+    const symbol = entry.trim().toUpperCase();
+    if (!validSymbol(symbol)) {
+      setNotice(
+        "Use an exchange-qualified symbol, for example NASDAQ:AAPL, FX:EURUSD or COINBASE:BTCUSD.",
+      );
+      return;
+    }
+    if (items.some((item) => item.symbol === symbol)) {
+      setNotice(`${symbol} is already starred.`);
+      setSelected(symbol);
+      return;
+    }
+    save([...items, { symbol, category: entryCategory }]);
+    setSelected(symbol);
+    setWatchCategory("All");
+    setFilter("");
+    setEntry("");
+    setNotice(
+      `${symbol} added and starred. TradingView will confirm chart availability.`,
+    );
   }
-  const search = query.toLowerCase().trim();
-  const rows = instruments.filter(
-    (d) =>
-      (view !== "watcher" || saved.includes(d.symbol)) &&
-      (category === "All" || d.category === category) &&
-      (direction === "All" || d.trend === direction) &&
-      (d.symbol.toLowerCase().includes(search) ||
-        d.name.toLowerCase().includes(search)),
+  function remove(symbol: string) {
+    save(items.filter((item) => item.symbol !== symbol));
+    if (selected === symbol) setSelected(null);
+    setNotice(`${symbol} unstarred and removed from Watcher.`);
+  }
+  const visible = items.filter(
+    (item) =>
+      (watchCategory === "All" || item.category === watchCategory) &&
+      item.symbol.toLowerCase().includes(filter.toLowerCase().trim()),
   );
-  const current =
-    rows.find((d) => d.symbol === selected) ??
-    rows[0] ??
-    instruments.find((d) => d.symbol === selected) ??
-    instruments[0];
+  const openMembership = () => dialog.current?.showModal();
   return (
     <>
       <header>
         <a
-          href="#"
           className="brand"
+          href="#"
           onClick={(event) => {
             event.preventDefault();
-            changeView("screener");
+            setView("screener");
           }}
         >
           NOMI<span> / TERMINAL</span>
         </a>
-        <span className="version">v0.3 · NEXT.JS</span>
+        <span className="version">v0.4 · WIDGET PROTOTYPE</span>
         <div className="demo">
-          <i></i> SAMPLE DATA
+          <i /> TRADINGVIEW FEEDS
         </div>
-        <label className="search">
-          <span>⌕</span>
-          <input
-            id="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search ticker or market…"
-            aria-label="Search symbol or name"
-          />
-        </label>
         <button id="member" onClick={openMembership}>
           Membership
         </button>
-        <button id="research" onClick={openMembership} className="pro-button">
+        <button id="research" className="pro-button" onClick={openMembership}>
           Research <span>PRO</span>
         </button>
       </header>
@@ -118,222 +127,268 @@ export default function Terminal() {
           <button
             className={`nav ${view === "screener" ? "active" : ""}`}
             data-view="screener"
-            onClick={() => changeView("screener")}
+            onClick={() => setView("screener")}
           >
             Screener
           </button>
           <button
             className={`nav ${view === "watcher" ? "active" : ""}`}
             data-view="watcher"
-            onClick={() => changeView("watcher")}
+            onClick={() => setView("watcher")}
           >
-            Watcher <small id="saved-count">{saved.length}</small>
+            Watcher <small id="saved-count">{items.length}</small>
           </button>
         </nav>
-        <div id="tabs" className="tabs" aria-label="Category filter">
-          {(["All", ...categories] as const).map((item) => (
-            <button
-              key={item}
-              className={`tab ${category === item ? "active" : ""}`}
-              data-category={item}
-              aria-pressed={category === item}
-              onClick={() => setCategory(item)}
-            >
-              {item === "All" ? "All markets" : item}
-            </button>
-          ))}
-        </div>
-        <select
-          id="direction"
-          value={direction}
-          onChange={(event) =>
-            setDirection(event.target.value as Direction | "All")
-          }
-          aria-label="Filter direction"
-        >
-          <option value="All">All directions</option>
-          <option>Bullish</option>
-          <option>Neutral</option>
-          <option>Bearish</option>
-        </select>
-        <span className="timeframe">
-          TIMEFRAME <b>1D</b>
-        </span>
+        {view === "screener" ? (
+          <div className="tabs" aria-label="Screener categories">
+            {categories.map((c) => (
+              <button
+                key={c}
+                className={`tab ${category === c ? "active" : ""}`}
+                data-category={c}
+                aria-pressed={category === c}
+                onClick={() => setCategory(c)}
+              >
+                {c}
+              </button>
+            ))}
+          </div>
+        ) : (
+          <span className="muted">
+            YOUR STARRED SYMBOLS · SAVED IN THIS BROWSER
+          </span>
+        )}
       </div>
       <div className="statusline">
+        <strong>
+          {view === "screener" ? "TRADINGVIEW MARKET EXPLORER" : "NOMI WATCHER"}
+        </strong>
         <span>
-          <strong id="title">
-            {view === "watcher" ? "PERSONAL WATCHER" : "MARKET SCREENER"}
-          </strong>{" "}
-          <span id="result-count">{rows.length} instruments</span>
+          {view === "screener"
+            ? "Embedded market data · independent of Nomi Watcher"
+            : `${items.length} starred symbols · no automatic imports`}
         </span>
-        <span id="subtitle">
-          {view === "watcher"
-            ? "Saved in this browser · grouped by category"
-            : "Public direction · four-category demo universe"}
-        </span>
-        <span className="snapshot">SNAPSHOT 10 DEC 2026 / 08:00 UTC</span>
+        <span>PROTOTYPE / LICENSING APPLICATION</span>
       </div>
-      <main className="terminal">
+      <main
+        className={`terminal explorer-layout ${view === "watcher" ? "watcher-layout" : ""}`}
+      >
         <aside className="utility-column">
           <WorldClock />
           <section className="panel">
             <h2>
-              WATCHER <span className="hint">LOCAL</span>
+              NOMI WATCHER <span className="hint">LOCAL</span>
             </h2>
-            <div id="watcher-summary">
-              {categories.map((item) => (
-                <div key={item} className="watcher-count">
-                  <span>{item}</span>
-                  <b>
-                    {
-                      instruments.filter(
-                        (d) => d.category === item && saved.includes(d.symbol),
-                      ).length
-                    }
-                  </b>
-                </div>
-              ))}
-            </div>
-            <button
-              className="panel-action"
-              data-view="watcher"
-              onClick={() => changeView("watcher")}
-            >
-              Open saved instruments →
+            {categories.map((c) => (
+              <div className="watcher-count" key={c}>
+                <span>{c}</span>
+                <b>{items.filter((item) => item.category === c).length}</b>
+              </div>
+            ))}
+            <button className="panel-action" onClick={() => setView("watcher")}>
+              Add & star a symbol →
             </button>
           </section>
           <section className="panel">
-            <h2>
-              DATA STATUS <span className="amber">DEMO</span>
-            </h2>
-            <div className="metadata">
-              <div>
-                <span>Provider</span>
-                <b>[DATA_PROVIDER]</b>
-              </div>
-              <div>
-                <span>Launch market</span>
-                <b>[LAUNCH_MARKET]</b>
-              </div>
-              <div>
-                <span>Feed</span>
-                <b className="amber">NOT CONNECTED</b>
-              </div>
-              <div>
-                <span>Chart</span>
-                <b>TRADINGVIEW WIDGET</b>
-              </div>
-            </div>
+            <h2>DATA & ACCESS</h2>
             <p className="note">
-              Screener quotes and direction are fabricated. The instrument
-              monitor uses a separate TradingView chart feed.
+              Market tables and charts are hosted by TradingView. Nomi does not
+              extract their prices or sync their watchlists.
+            </p>
+            <p className="note">
+              Advanced Charts licence application planned. No licence approval
+              or broker affiliation is implied.
+            </p>
+            <p className="note">
+              Member accounts, broker verification and billing are planned.
+              Watcher currently saves on this browser only.
             </p>
           </section>
         </aside>
-        <div
-          id="results"
-          className={`market-grid ${category !== "All" ? "filtered" : ""}`}
-        >
-          {!rows.length ? (
-            <div className="empty panel">
-              <b>No instruments here yet.</b>
-              {view === "watcher" && !saved.length
-                ? "Save a ticker with the star in Screener to build your watcher."
-                : "Try another category, direction or search term."}
-            </div>
+        <div className="workspace-content">
+          {view === "screener" ? (
+            <Screener category={category} />
           ) : (
-            categories.map((item) => {
-              const group = rows.filter((d) => d.category === item);
-              return group.length ? (
-                <MarketPanel
-                  key={item}
-                  category={item}
-                  rows={group}
-                  saved={saved}
-                  selected={current.symbol}
-                  watcher={view === "watcher"}
-                  onToggle={toggleSaved}
-                  onSelect={setSelected}
-                />
-              ) : null;
-            })
+            <section className="panel">
+              <h2>
+                STARRED WATCHER <span className="hint">MANUAL SYMBOLS</span>
+              </h2>
+              <p className="note">
+                Add a TradingView symbol and choose its category. Only starred
+                symbols appear here. Unstarring removes it. Symbols are not
+                verified until you open their TradingView chart.
+              </p>
+              <form className="watcher-form" onSubmit={add}>
+                <label>
+                  Symbol
+                  <input
+                    id="symbol-input"
+                    value={entry}
+                    onChange={(e) => setEntry(e.target.value)}
+                    placeholder="NASDAQ:AAPL"
+                    maxLength={80}
+                    autoCapitalize="characters"
+                    autoComplete="off"
+                    required
+                  />
+                </label>
+                <label>
+                  Category
+                  <select
+                    id="symbol-category"
+                    value={entryCategory}
+                    onChange={(e) =>
+                      setEntryCategory(e.target.value as Category)
+                    }
+                  >
+                    {categories.map((c) => (
+                      <option key={c}>{c}</option>
+                    ))}
+                  </select>
+                </label>
+                <button className="add-star" disabled={!loaded} type="submit">
+                  Add & star
+                </button>
+              </form>
+              <div className="watcher-filters">
+                <label>
+                  Find starred symbols
+                  <input
+                    aria-label="Find starred symbols"
+                    value={filter}
+                    onChange={(e) => setFilter(e.target.value)}
+                    placeholder="Search your Watcher"
+                  />
+                </label>
+                <label>
+                  Category
+                  <select
+                    aria-label="Filter Watcher category"
+                    value={watchCategory}
+                    onChange={(e) =>
+                      setWatchCategory(e.target.value as Category | "All")
+                    }
+                  >
+                    <option>All</option>
+                    {categories.map((c) => (
+                      <option key={c}>{c}</option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+              <p className="note" role="status">
+                {notice}
+              </p>
+              {storageNotice && (
+                <p className="note amber" role="status">
+                  {storageNotice}
+                </p>
+              )}
+              {!loaded ? (
+                <p className="empty">Loading your Watcher…</p>
+              ) : !visible.length ? (
+                <div className="empty">
+                  <b>
+                    {items.length
+                      ? "No matching starred symbols."
+                      : "Your Watcher is empty."}
+                  </b>
+                  {items.length
+                    ? "Change your search or category filter."
+                    : "Add and star your first symbol above."}
+                </div>
+              ) : (
+                categories.map((c) => {
+                  const group = visible.filter((item) => item.category === c);
+                  return group.length ? (
+                    <section key={c} className="watcher-group">
+                      <h3>
+                        {c} <span>{group.length} STARRED</span>
+                      </h3>
+                      {group.map((item) => (
+                        <div
+                          key={item.symbol}
+                          className={`watcher-row ${selected === item.symbol ? "selected" : ""}`}
+                        >
+                          <button
+                            className="star saved"
+                            aria-label={`Unstar ${item.symbol}`}
+                            aria-pressed="true"
+                            onClick={() => remove(item.symbol)}
+                          >
+                            ★
+                          </button>
+                          <button
+                            className="watcher-symbol"
+                            data-symbol={item.symbol}
+                            onClick={() => setSelected(item.symbol)}
+                          >
+                            <strong>{item.symbol}</strong>
+                            <small>Open TradingView chart →</small>
+                          </button>
+                          <span className="muted">{item.category}</span>
+                        </div>
+                      ))}
+                    </section>
+                  ) : null;
+                })
+              )}
+            </section>
           )}
         </div>
-        <aside className="detail-column">
-          <section className="panel">
-            <h2>
-              INSTRUMENT MONITOR <span className="hint">TRADINGVIEW</span>
-            </h2>
-            <InstrumentDetail instrument={current} />
-          </section>
-          <section className="panel premium-card">
-            <h2>
-              RESEARCH ACCESS <span className="pro">PRO</span>
-            </h2>
-            <div className="premium-body">
-              <div className="locked-label">[ LOCKED ]</div>
-              <h3>
-                Signals. Mapping.
-                <br />
-                Deeper analysis.
-              </h3>
-              <p>Complete both requirements to access premium research.</p>
-              <div className="requirement">
-                <span>01 / IB REGISTRATION</span>
-                <b>NOT VERIFIED</b>
+        {view === "watcher" && (
+          <aside className="detail-column">
+            <section className="panel">
+              <h2>
+                INSTRUMENT MONITOR <span className="hint">TRADINGVIEW</span>
+              </h2>
+              {selected ? (
+                <div id="detail">
+                  <h2>{selected}</h2>
+                  <TradingViewChart symbol={selected} />
+                </div>
+              ) : (
+                <p className="empty">
+                  Select a starred symbol to open its chart.
+                </p>
+              )}
+            </section>
+            <section className="panel premium-card">
+              <h2>
+                PREMIUM RESEARCH <span className="pro">PRO</span>
+              </h2>
+              <div className="premium-body">
+                <h3>
+                  Signals. Mapping.
+                  <br />
+                  Deeper analysis.
+                </h3>
+                <p>
+                  Both verified introducing-broker registration and an active
+                  subscription will be required.
+                </p>
+                <button id="unlock" onClick={openMembership}>
+                  View requirements →
+                </button>
               </div>
-              <div className="requirement">
-                <span>02 / SUBSCRIPTION</span>
-                <b>INACTIVE</b>
-              </div>
-              <button id="unlock" onClick={openMembership}>
-                View requirements →
-              </button>
-              <small>Broker and pricing to be confirmed.</small>
-            </div>
-          </section>
-          <section className="panel">
-            <h2>READING THE TERMINAL</h2>
-            <p className="note">
-              <span className="up">BULLISH</span> /{" "}
-              <span className="neutral">NEUTRAL</span> /{" "}
-              <span className="down">BEARISH</span>
-              <br />
-              <br />
-              Direction is public context, not an entry signal. Daily change and
-              direction are separate measures.
-            </p>
-            <button
-              id="access"
-              onClick={openMembership}
-              className="panel-action"
-            >
-              Membership details →
-            </button>
-          </section>
-        </aside>
+            </section>
+          </aside>
+        )}
       </main>
       <footer>
-        <span>
-          <i></i> NOMI WORKSPACE <b id="breadcrumb">{view}</b>
-        </span>
-        <span>
-          Sample screener · TradingView charts · No trading recommendations
-        </span>
-        <span>
-          LOCAL WATCHLIST / <span id="footer-count">{saved.length}</span> SAVED
-        </span>
+        <span>NOMI / COMMUNITY WORKSPACE</span>
+        <span>Data supplied in TradingView embeds · May be delayed</span>
+        <span>{items.length} STARRED / LOCAL BROWSER</span>
       </footer>
-      <dialog id="membership" ref={dialog} aria-labelledby="membership-title">
+      <dialog ref={dialog} id="membership" aria-labelledby="membership-title">
         <button
           className="close"
-          onClick={() => dialog.current?.close()}
           aria-label="Close membership dialog"
+          onClick={() => dialog.current?.close()}
         >
           ×
         </button>
-        <div className="eyebrow">MEMBERSHIP</div>
+        <div className="eyebrow">MEMBERSHIP / PLANNED</div>
         <h2 id="membership-title">Two steps. Deeper insight.</h2>
         <p>
           Premium signals, mapping and analysis require both verified
@@ -341,39 +396,22 @@ export default function Terminal() {
         </p>
         <div className="modal-step">
           <b>01 · Verify IB registration</b>
-          <p>
-            Register with [BROKER_NAME] through [IB_PROGRAM]. Verification is
-            completed using [BROKER_VERIFICATION_METHOD].
-          </p>
-          <span>Not submitted · demo</span>
+          <p>[BROKER_NAME] / [IB_PROGRAM] / [BROKER_VERIFICATION_METHOD]</p>
+          <span>Not submitted · prototype</span>
         </div>
         <div className="modal-step">
-          <b>02 · Activate your subscription</b>
-          <p>
-            After approval, subscribe at [SUBSCRIPTION_PRICE] /
-            [BILLING_CURRENCY].
-          </p>
-          <span>Inactive · demo</span>
+          <b>02 · Activate subscription</b>
+          <p>[SUBSCRIPTION_PRICE] / [BILLING_CURRENCY]</p>
+          <span>Inactive · prototype</span>
         </div>
-        <p className="muted">
-          This prototype does not collect broker references or take payments.
-          Public screening and saved demo watchlists remain available.
+        <p>
+          No payments or broker details are collected. TradingView licence
+          approval is pending application.
         </p>
-        <button
-          className="primary close-action"
-          onClick={() => dialog.current?.close()}
-        >
+        <button className="primary" onClick={() => dialog.current?.close()}>
           Back to workspace
         </button>
       </dialog>
-      <div
-        id="toast"
-        className={toast ? "show" : ""}
-        role="status"
-        aria-live="polite"
-      >
-        {toast}
-      </div>
     </>
   );
 }
