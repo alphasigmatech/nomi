@@ -2397,3 +2397,34 @@ header #member {
   outline: 1px solid var(--green);
   outline-offset: 2px;
 }
+
+.market-board-toolbar {
+  flex-wrap: wrap;
+}
+.market-card-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: min(100%, 280px);
+  max-width: 580px;
+}
+.market-card-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  font-size: 11px;
+}
+.market-card-search button {
+  white-space: nowrap;
+}
+@media (max-width: 600px) {
+  .market-card-search {
+    flex-basis: 100%;
+    margin-bottom: 8px;
+  }
+}

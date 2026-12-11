@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { MarketCards, type MarketCardActions } from "./market-cards";
-import type { Category } from "./watcher-model";
+import { validSymbol, type Category } from "./watcher-model";
 
 const feeds = {
   Forex: {
@@ -69,6 +69,14 @@ export function Screener({
   ...actions
 }: { category: Category } & MarketCardActions) {
   const [mode, setMode] = useState<"cards" | "full">("cards");
+  const [query, setQuery] = useState("");
+  const [requestedSymbol, setRequestedSymbol] = useState("");
+  const [searchNotice, setSearchNotice] = useState("");
+  useEffect(() => {
+    setQuery("");
+    setRequestedSymbol("");
+    setSearchNotice("");
+  }, [category]);
   return (
     <div className="screener-workspace">
       <section className="panel market-board">
@@ -91,14 +99,57 @@ export function Screener({
           >
             Full screener
           </button>
+          <form
+            className="market-card-search"
+            onSubmit={(event) => {
+              event.preventDefault();
+              setMode("cards");
+              const symbol = query.trim().toUpperCase();
+              if (validSymbol(symbol)) {
+                setRequestedSymbol(symbol);
+                setSearchNotice(
+                  `Requesting ${symbol} in ${category}. Availability is confirmed by TradingView.`,
+                );
+              } else {
+                setSearchNotice(
+                  "Search available cards by name or ticker. For another instrument, enter EXCHANGE:SYMBOL, for example NASDAQ:AMD.",
+                );
+              }
+            }}
+          >
+            <input
+              type="search"
+              aria-label="Search market cards"
+              placeholder="Search ticker, name or EXCHANGE:SYMBOL"
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value);
+                setRequestedSymbol("");
+                setSearchNotice("");
+                setMode("cards");
+              }}
+            />
+            <button type="submit">Show card</button>
+          </form>
           <span className="muted">
             {mode === "cards"
               ? "SELECTED INSTRUMENTS / 1D"
               : "EXPLORE & FILTER"}
           </span>
         </div>
+        {searchNotice && (
+          <p className="note" role="status">
+            {searchNotice}
+          </p>
+        )}
         {mode === "cards" && (
-          <MarketCards key={category} category={category} {...actions} />
+          <MarketCards
+            key={category}
+            category={category}
+            query={query}
+            requestedSymbol={requestedSymbol}
+            {...actions}
+          />
         )}
       </section>
       {mode === "full" && (

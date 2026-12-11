@@ -25,7 +25,8 @@
     "test:panel-width": "node scripts/verify-panel-width.cjs",
     "test:watcher-panels": "node scripts/verify-watcher-panels.cjs",
     "test:watcher-order": "node scripts/verify-watcher-order.cjs",
-    "test:watcher-category-order": "node scripts/verify-watcher-category-order.cjs"
+    "test:watcher-category-order": "node scripts/verify-watcher-category-order.cjs",
+    "test:card-search": "node scripts/verify-card-search.cjs"
   },
   "repository": {
     "type": "git",

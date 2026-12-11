@@ -197,29 +197,79 @@ function MarketCard({
 export function MarketCards({
   category,
   items,
+  query = "",
+  requestedSymbol = "",
   ...actions
-}: { category: Category } & MarketCardActions) {
+}: {
+  category: Category;
+  query?: string;
+  requestedSymbol?: string;
+} & MarketCardActions) {
+  const catalogue = categories.flatMap((group) =>
+    instruments[group].map((instrument) => ({
+      ...instrument,
+      category: group,
+    })),
+  );
+  for (const item of items) {
+    if (!catalogue.some((instrument) => instrument.symbol === item.symbol))
+      catalogue.push({ ...item, name: item.symbol });
+  }
+  const requested =
+    requestedSymbol &&
+    !catalogue.some((instrument) => instrument.symbol === requestedSymbol);
+  if (requested)
+    catalogue.push({
+      symbol: requestedSymbol,
+      name: requestedSymbol,
+      category,
+    });
+  const search = query.trim().toLowerCase();
+  const matches = catalogue.filter((instrument) =>
+    search
+      ? `${instrument.name} ${instrument.symbol}`.toLowerCase().includes(search)
+      : instrument.category === category,
+  );
   return (
     <>
       <p className="note">
-        Selected {category.toLowerCase()} instruments · 1-day charts. Quotes and
-        changes are supplied by TradingView and may be delayed or unavailable.
-        Use Full screener for broader coverage.
+        {search
+          ? `${matches.length} matching cards across categories`
+          : `Selected ${category.toLowerCase()} instruments`}{" "}
+        · 1-day charts. Quotes and changes are supplied by TradingView and may
+        be delayed or unavailable. Full screener has broader coverage; its
+        results cannot be imported into cards through the current embed.
       </p>
-      <div className="market-card-grid">
-        {instruments[category].map((instrument) => (
-          <MarketCard
-            key={instrument.symbol}
-            instrument={instrument}
-            category={category}
-            starred={items.some((item) => item.symbol === instrument.symbol)}
-            {...actions}
-          />
-        ))}
-      </div>
+      {requested && (
+        <p className="note">
+          Requested symbol · category: {category}. This symbol has not been
+          verified. If the widget cannot display it, check the exchange and
+          ticker in Full screener.
+        </p>
+      )}
+      {matches.length ? (
+        <div className="market-card-grid">
+          {matches.map((instrument) => (
+            <MarketCard
+              key={instrument.symbol}
+              instrument={instrument}
+              category={instrument.category}
+              starred={items.some((item) => item.symbol === instrument.symbol)}
+              {...actions}
+            />
+          ))}
+        </div>
+      ) : (
+        <p className="empty" role="status">
+          No matching cards. Find the instrument in Full screener, then enter
+          its exchange-qualified symbol here and choose Show card. Select the
+          appropriate category first.
+        </p>
+      )}
       <p className="note">
-        Cards are a curated snapshot, not an exhaustive symbol universe. To
-        follow an instrument, star its card. Click a card to open its chart.
+        Cards include selected instruments and your starred symbols, not the
+        complete TradingView catalogue. Star a card to keep it in Watcher; click
+        it to open its chart.
       </p>
     </>
   );
