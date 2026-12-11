@@ -44,6 +44,18 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
 }
 export function AccountPage() {
   const member = useMember();
+  useEffect(() => {
+    if (!member.ready || !member.user?.verified) return;
+    const pending = sessionStorage.getItem("nomi-mcp-resume");
+    if (pending) {
+      sessionStorage.removeItem("nomi-mcp-resume");
+      if (/^[0-9a-f-]{36}$/i.test(pending))
+        window.location.assign(
+          "/oauth/consent?authorization_id=" + encodeURIComponent(pending),
+        );
+    }
+  }, [member.ready, member.user?.id, member.user?.verified]);
+
   const [mode, setMode] = useState<"signin" | "signup" | "reset">("signin");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
@@ -381,6 +393,7 @@ export function AccountPage() {
                     Import browser favourites
                   </button>
                   <Link href="/account/password">Change password</Link>
+                  <Link href="/account/connections">Connect ChatGPT →</Link>
                   {member.user.admin && (
                     <>
                       <Link href="/account/admin">IB review queue →</Link>

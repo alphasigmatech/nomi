@@ -32,7 +32,9 @@
     "test:ib-flow": "node scripts/verify-ib-flow.cjs",
     "test:oauth": "node scripts/verify-oauth.cjs",
     "test:research-database": "node scripts/verify-research-database.mjs",
-    "test:research-ui": "node scripts/verify-research-ui.cjs"
+    "test:research-ui": "node scripts/verify-research-ui.cjs",
+    "test:mcp-database": "node scripts/verify-mcp-database.mjs",
+    "test:mcp-ui": "node scripts/verify-mcp-ui.cjs"
   },
   "repository": {
     "type": "git",
@@ -45,11 +47,13 @@
   },
   "homepage": "https://github.com/alphasigmatech/nomi#readme",
   "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "next": "^16.5.1",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.3",

@@ -1,0 +1,32 @@
+import {PGlite} from '@electric-sql/pglite';import {readFile} from 'node:fs/promises';import assert from 'node:assert/strict';
+const db=new PGlite();const uid='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222',cid='33333333-3333-4333-8333-333333333333';
+await db.exec(`create role anon;create role authenticated;create role supabase_auth_admin;create schema auth;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,raw_app_meta_data jsonb,banned_until timestamptz);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$$;grant usage on schema auth to authenticated,anon;grant execute on function auth.uid(),auth.jwt() to authenticated,anon;`);
+for(const file of ['202612110001_members.sql','202612110002_research.sql','202612110003_mcp.sql','202612110004_mcp_registered_client.sql'])await db.exec(await readFile('supabase/migrations/'+file,'utf8'));
+await db.query("insert into auth.users values($1,'a@example.com',now(),'{\"nomi_role\":\"admin\"}',null),($2,'b@example.com',now(),'{}',null)",[uid,other]);
+async function session(oauth=false,user=uid,client=cid,aud='https://nomi-pied.vercel.app/mcp'){
+ await db.exec('reset role');await db.query("select set_config('request.jwt.claim.sub',$1,false),set_config('request.jwt.claims',$2,false)",[user,JSON.stringify({sub:user,app_metadata:{nomi_role:'admin'},iat:Math.floor(Date.now()/1000)+2,...(oauth?{client_id:client,aud}:{})})]);await db.exec('set role authenticated');
+}
+const prefs={items:[{symbol:'OANDA:XAUUSD',category:'Commodities'}],categoryOrder:['Forex','Commodities','Stocks','Crypto'],layout:{split:50,listHeight:620,chartHeight:760}};
+await db.query('insert into public.mcp_oauth_clients(client_id) values($1)',[cid]);
+await session();await db.query('insert into public.member_preferences(user_id,preferences) values($1,$2)',[uid,prefs]);await db.query("select public.set_mcp_connection($1,'ChatGPT',true,false)",[cid]);
+await session(true);assert.equal((await db.query('select public.mcp_permission(true) as ok')).rows[0].ok,true);assert.equal((await db.query('select * from public.member_preferences')).rows.length,1);
+assert.equal((await db.query('update public.member_preferences set version=version+1 returning *')).rows.length,0);
+await assert.rejects(()=>db.query("select public.submit_ib_request('Broker','ABC')"));
+await assert.rejects(()=>db.query("select public.save_research(null,0,'Test','Forex','EURUSD','Analysis','No','published')"));
+await assert.rejects(()=>db.query("select public.set_manual_subscription($1,0,true,now()+interval '1 day','Test')",[uid]));
+await assert.rejects(()=>db.query("select public.set_mcp_connection($1,'ChatGPT',true,false)",[cid]));
+const key='44444444-4444-4444-8444-444444444444';
+const save=(content='Draft content')=>db.query("select public.save_mcp_draft($1,'Test draft','Forex','EURUSD','Analysis',$2) as id",[key,content]);
+const draft=(await save()).rows[0].id;assert.equal((await save()).rows[0].id,draft);await assert.rejects(()=>save('Changed'));assert.equal((await db.query('select * from public.research_posts')).rows.length,0,'OAuth admin must not read drafts');
+await session();let rows=(await db.query('select * from public.research_posts')).rows;assert.equal(rows.length,1);assert.equal(rows[0].status,'draft');assert.equal((await db.query('select * from public.research_audit')).rows.length,1);
+await db.query("select public.save_research($1,1,'Test','Forex','EURUSD','Analysis','Private published','published')",[draft]);
+await session(true);assert.equal((await db.query('select * from public.research_posts')).rows.length,0);
+await session();await db.query("select public.submit_ib_request('Test broker','TEST')");await db.query("select public.review_ib_request($1,1,'approve','Test')",[uid]);await db.query("select public.set_manual_subscription($1,0,true,now()+interval '1 day','Test')",[uid]);
+await session(true);assert.equal((await db.query('select * from public.research_posts')).rows.length,1);assert.equal((await db.query('select * from public.ib_requests')).rows.length,0);assert.equal((await db.query('select * from public.member_entitlements')).rows.length,0);
+await session(true,other);assert.equal((await db.query('select public.mcp_permission(false) as ok')).rows[0].ok,false);await assert.rejects(()=>save());
+await session(true,uid,cid,'authenticated');assert.equal((await db.query('select public.mcp_permission(false) as ok')).rows[0].ok,false);
+await session();await db.query("select public.set_mcp_connection($1,'ChatGPT',false,true)",[cid]);
+await session(true);assert.equal((await db.query('select * from public.member_preferences')).rows.length,0);assert.equal((await db.query('select * from public.research_posts')).rows.length,0);await assert.rejects(()=>save());
+await session();await db.query("select public.set_mcp_connection($1,'ChatGPT',true,false)",[cid]);await db.exec('reset role');await db.query("update auth.users set raw_app_meta_data='{}' where id=$1",[uid]);await session(true);assert.equal((await db.query('select public.mcp_permission(true) as ok')).rows[0].ok,false);
+await db.exec('reset role;set role supabase_auth_admin');const hook=await db.query("select public.nomi_mcp_access_token_hook($1) as result",[{client_id:cid,claims:{aud:'authenticated',sub:uid}}]);assert.equal(hook.rows[0].result.claims.aud,'https://nomi-pied.vercel.app/mcp');const normal={claims:{aud:'authenticated',sub:uid}};assert.deepEqual((await db.query('select public.nomi_mcp_access_token_hook($1) as result',[normal])).rows[0].result,normal);
+await db.close();console.log('PASS: OAuth resource binding, consent/ownership, Watcher read-only, no IB/subscription/publishing escalation, draft-only idempotency, premium gate, revocation and current admin checks.');
