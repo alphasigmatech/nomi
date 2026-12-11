@@ -2602,3 +2602,29 @@ header #member {
     align-items: start;
   }
 }
+
+.account-social {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.account-social button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 13px 10px;
+  min-height: 44px;
+}
+.account-social button span { color: var(--green, #29dd91); font-weight: 700; }
+.account-auth-divider {
+  margin: 20px 0 14px;
+  padding-top: 14px;
+  border-top: 1px solid #29333a;
+  color: #8b9aa7;
+  font-size: 10px;
+  letter-spacing: .1em;
+}
+@media (max-width: 540px) {
+  .account-social { grid-template-columns: 1fr; }
+}

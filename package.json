@@ -29,7 +29,8 @@
     "test:card-search": "node scripts/verify-card-search.cjs",
     "test:member-database": "node scripts/verify-member-database.mjs",
     "test:member-ui": "node scripts/verify-member-ui.cjs",
-    "test:ib-flow": "node scripts/verify-ib-flow.cjs"
+    "test:ib-flow": "node scripts/verify-ib-flow.cjs",
+    "test:oauth": "node scripts/verify-oauth.cjs"
   },
   "repository": {
     "type": "git",

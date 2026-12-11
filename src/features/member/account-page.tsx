@@ -45,14 +45,54 @@ export function AccountPage() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const [providers, setProviders] = useState({ google: false, github: false });
+  const [providerStatus, setProviderStatus] = useState(
+    "Loading sign-in options…",
+  );
   const [membership, setMembership] = useState<Membership | null>(null);
   const [reload, setReload] = useState(0);
   useEffect(() => {
     if (new URLSearchParams(location.search).has("authError"))
       setError(
-        "That sign-in link could not be used. Request a new link and open it in the same browser.",
+        "Sign-in was cancelled or could not be completed. Try Google or GitHub again, or request a new email link and open it in this browser.",
       );
   }, []);
+  useEffect(() => {
+    let active = true;
+    memberAPI("/api/member/oauth")
+      .then((data) => {
+        if (!active) return;
+        setProviders(data.providers);
+        setProviderStatus(
+          data.providers.google && data.providers.github
+            ? ""
+            : "Unavailable providers are awaiting setup. Email sign-in is available below.",
+        );
+      })
+      .catch(() => {
+        if (active)
+          setProviderStatus(
+            "Social sign-in is temporarily unavailable. Try email sign-in below.",
+          );
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
+  async function socialSignIn(provider: "google" | "github") {
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      const result = await memberAPI("/api/member/oauth", "POST", { provider });
+      window.location.assign(result.url);
+    } catch (reason) {
+      setError(
+        reason instanceof Error ? reason.message : "Unable to start sign-in.",
+      );
+      setBusy(false);
+    }
+  }
   useEffect(() => {
     setMembership(null);
     if (!member.user?.verified) return;
@@ -172,7 +212,7 @@ export function AccountPage() {
         <div className="account-grid">
           <section className="panel">
             <h2>
-              MEMBER ACCESS <span className="hint">EMAIL</span>
+              MEMBER ACCESS <span className="hint">SIGN IN / JOIN</span>
             </h2>
             <div className="account-body">
               {!member.configured && (
@@ -182,6 +222,31 @@ export function AccountPage() {
                   the terminal as a guest.
                 </p>
               )}
+              <div className="account-social" aria-label="Social sign-in">
+                {(["google", "github"] as const).map((provider) => (
+                  <button
+                    key={provider}
+                    type="button"
+                    disabled={
+                      busy ||
+                      !member.ready ||
+                      !member.configured ||
+                      !providers[provider]
+                    }
+                    onClick={() => socialSignIn(provider)}
+                    aria-describedby="social-signin-status"
+                  >
+                    <span aria-hidden="true">
+                      {provider === "google" ? "G" : "GH"}
+                    </span>
+                    Continue with {provider === "google" ? "Google" : "GitHub"}
+                  </button>
+                ))}
+              </div>
+              <p id="social-signin-status" className="muted" role="status">
+                {providerStatus}
+              </p>
+              <div className="account-auth-divider">OR USE EMAIL</div>
               <div className="account-tabs">
                 {(["signin", "signup", "reset"] as const).map((value) => (
                   <button

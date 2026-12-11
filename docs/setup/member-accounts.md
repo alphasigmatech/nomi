@@ -81,3 +81,44 @@ Billing is not connected in this release. All accounts default to inactive subsc
 - `npm run test:e2e` and the existing Watcher tests — guest regressions.
 
 Live signup, email delivery and cloud persistence must also be tested against the newly configured Supabase project before announcing accounts as active.
+
+## Google and GitHub sign-in
+
+Nomi supports both providers through Supabase's server-side PKCE flow. The account
+page reads provider availability from Supabase; buttons stay disabled until the
+provider is enabled. No extra Vercel secrets or deployment are needed to enable a
+provider. OAuth client secrets belong only in Supabase's provider settings.
+
+For the current Nomi Supabase project, both providers use this **provider callback**:
+
+`https://amtqhvbqtvnerxdjizgk.supabase.co/auth/v1/callback`
+
+This differs from Nomi's application callback, `https://nomi-pied.vercel.app/auth/callback`.
+Supabase receives the provider response first and then redirects back to Nomi.
+
+### GitHub
+
+1. Open https://github.com/settings/developers and create an **OAuth App**.
+2. Name: `Nomi Terminal`; Homepage: `https://nomi-pied.vercel.app`.
+3. Authorization callback URL: the Supabase provider callback above.
+4. Generate a client secret. Enter the client ID and secret in Supabase →
+   Authentication → Sign In / Providers → GitHub, then enable and save.
+
+### Google
+
+1. Open https://console.cloud.google.com/auth/overview and select or create a project.
+2. Configure the app's branding, audience and contact details. While in Testing,
+   add the Google accounts that will test Nomi as test users.
+3. Create a **Web application** OAuth client. Authorized JavaScript origin:
+   `https://nomi-pied.vercel.app`. Authorized redirect URI: the Supabase provider
+   callback above. Follow any domain/branding verification Google requires before
+   opening the consent screen to the public.
+4. Enter the client ID and secret in Supabase → Authentication → Sign In /
+   Providers → Google, then enable and save. Leave email verification checks on.
+
+Reload `/account` after saving. Test each provider's consent and cancellation,
+then sign in in a second browser and check Watcher preferences. These OAuth flows
+can be tested without a Nomi custom domain or SMTP sender; email/password signup
+and recovery still require working email delivery. Use the same provider/account
+across sessions. Nomi stores preferences by Supabase user ID and does not manually
+merge different accounts or grant premium/admin access on social sign-in.
