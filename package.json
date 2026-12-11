@@ -17,7 +17,9 @@
     "test:official-data": "node scripts/verify-official-data.mjs",
     "test:macro": "node scripts/verify-macro.cjs",
     "test:news-data": "node scripts/verify-news-data.mjs",
-    "test:news-layout": "node scripts/verify-news-layout.cjs"
+    "test:news-layout": "node scripts/verify-news-layout.cjs",
+    "test:cftc-data": "node scripts/verify-cftc-data.mjs",
+    "test:positioning": "node scripts/verify-positioning.cjs"
   },
   "repository": {
     "type": "git",

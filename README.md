@@ -195,3 +195,15 @@ The app displays headline text, publisher, original source link and publication 
 Sources: [ECB RSS](https://www.ecb.europa.eu/rss/press.html), [Federal Reserve RSS](https://www.federalreserve.gov/feeds/press_all.xml), [SEC RSS](https://www.sec.gov/news/pressreleases.rss), [EIA RSS](https://www.eia.gov/rss/todayinenergy.xml). Publisher terms apply; ECB attribution is retained ([notice](https://www.ecb.europa.eu/services/disclaimer/html/index.en.html)). No publisher affiliation is implied.
 
 Checks: `npm run test:news-data` verifies feed parsing, links, date handling and categories. `npm run test:news-layout` exercises live feeds, category filtering, compact placement, full-width/mobile layouts and source outages.
+
+### CFTC positioning
+
+Overview includes an instrument-filtered CFTC panel for S&P 500 E-mini, Nasdaq 100 E-mini, Euro FX, Japanese yen, 10-year Treasury notes, gold, silver and WTI. It uses official CFTC Public Reporting Environment datasets: [TFF Combined](https://publicreporting.cftc.gov/d/yw9f-hn96) for financial instruments and [Disaggregated](https://publicreporting.cftc.gov/d/rxbv-e226) with an explicit Combined filter for commodities. The UI consistently labels **combined futures and options**, expressed in futures-equivalent contracts. These are futures market positions; Euro FX/yen contracts are not broker spot-FX positioning.
+
+Financial report groups are Asset managers, Leveraged funds, Dealers/intermediaries, Other reportables and Non-reportables. Commodity groups are Managed money, Producers/merchants/processors/users, Swap dealers, Other reportables and Non-reportables. The app never relabels commodity Managed money as financial Asset managers.
+
+Net contracts = long minus short. Weekly change = current net minus previous net only when observation dates are exactly seven days apart. Missing positions or a missing prior week display **—**, while genuine zero stays zero. Spreading positions are not added to net. Positive/negative signs describe long/short balance, not buy/sell advice. Contract codes, report family and Combined status are checked before calculation. Future observations and duplicate report dates are excluded.
+
+Each selected instrument shows its current positions-as-of date, prior report date, CFTC dataset link, direct filtered record link and UTC last-check time. Report dates are observation dates, not publication timestamps. Observations older than 14 days receive a visible warning. Each instrument loads independently; one failed source response does not suppress other instruments. Server source requests are cached for six hours, successful responses for one hour, and partial errors for one minute.
+
+The new panel participates in saved order, collapse, resizing and compact layout; existing saved layouts gain it at the end. Initial selection is Gold. Validation: `npm run test:cftc-data` checks report matching, calculation and missing values; `npm run test:positioning` checks all eight live instruments, dates, links, report labels, mobile layout and unavailable-data handling.

@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { OfficialPanel } from "./macro-panels";
 import { NewsPanel } from "./news-panel";
+import { PositioningPanel } from "./positioning-panel";
 import { Dashboard } from "./dashboard";
 import type { WatchItem } from "./watcher-model";
 
@@ -264,6 +265,11 @@ export function Overview({
   return (
     <Dashboard
       panels={{
+        positioning: {
+          title: "CFTC positioning",
+          source: "CFTC weekly reports",
+          content: <PositioningPanel />,
+        },
         centralBanks: {
           title: "Central bank announcements",
           source: "ECB / Federal Reserve",

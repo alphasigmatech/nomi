@@ -13,6 +13,7 @@ const ids = [
   "yield",
   "centralBanks",
   "news",
+  "positioning",
 ] as const;
 type PanelId = (typeof ids)[number];
 type Preferences = {

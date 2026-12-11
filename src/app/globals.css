@@ -1985,3 +1985,76 @@ header #member {
     left: 0;
   }
 }
+.position-filter {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px;
+  border-block: 1px solid var(--line);
+  font-size: 11px;
+}
+.position-filter select {
+  flex: 1;
+  min-width: 0;
+  background: #192126;
+  color: var(--ink);
+  border: 1px solid var(--line);
+  padding: 10px;
+}
+.position-report-meta {
+  display: grid;
+  gap: 10px;
+  padding: 16px;
+}
+.position-report-meta strong {
+  font-size: 16px;
+  color: #e8bd62;
+}
+.position-report-meta span {
+  font-size: 10px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+.position-table {
+  padding: 0 12px 12px;
+}
+.position-table table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+.position-table caption {
+  text-align: left;
+  color: var(--muted);
+  font-size: 10px;
+  padding: 10px 0;
+  line-height: 1.6;
+}
+.position-table th,
+.position-table td {
+  text-align: right;
+  border-bottom: 1px solid var(--line);
+  padding: 12px 4px;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+.position-table th:first-child {
+  width: 46%;
+  text-align: left;
+}
+.position-table th small {
+  display: block;
+  margin-top: 7px;
+  color: var(--muted);
+  font-size: 9px;
+  font-weight: normal;
+  line-height: 1.8;
+}
+.position-positive {
+  color: #6bbcff;
+}
+.position-negative {
+  color: #e8bd62;
+}
+.position-table thead th:nth-child(2), .position-table thead th:nth-child(3) { width: 27%; }
+.position-table td { white-space: nowrap; overflow-wrap: normal; }
