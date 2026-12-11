@@ -426,17 +426,19 @@ export default function Terminal() {
         </p>
         <div className="modal-step">
           <b>01 · Verify IB registration</b>
-          <p>[BROKER_NAME] / [IB_PROGRAM] / [BROKER_VERIFICATION_METHOD]</p>
-          <span>Not submitted · prototype</span>
+          <p>
+            {member.broker.name} / {member.broker.program} / Manual review
+          </p>
+          <span>View your verification status in Account</span>
         </div>
         <div className="modal-step">
           <b>02 · Activate subscription</b>
           <p>[SUBSCRIPTION_PRICE] / [BILLING_CURRENCY]</p>
-          <span>Inactive · prototype</span>
+          <span>Billing is not connected yet</span>
         </div>
         <p>
-          No payments or broker details are collected. TradingView licence
-          approval is pending application.
+          Broker verification uses your account reference, never your trading
+          password. Payments are not collected in this release.
         </p>
         <button className="primary" onClick={() => dialog.current?.close()}>
           Back to workspace
