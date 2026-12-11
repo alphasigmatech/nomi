@@ -31,10 +31,12 @@ const stub = require("./tradingview-stub.cjs");
       "COINBASE:BTCUSD",
       "NASDAQ:GOOGL",
     ]) {
+      await page.locator('.nav[data-view="overview"]').click();
       await page.locator("#symbol-input").fill(symbol);
       await page
         .getByRole("button", { name: "Add & star", exact: true })
         .click();
+      await page.locator('.nav[data-view="watcher"]').click();
       await page.locator(`.tv-embed iframe[data-symbol="${symbol}"]`).waitFor();
       assert.equal(await page.locator(".tv-embed iframe").count(), 1);
       assert.ok(

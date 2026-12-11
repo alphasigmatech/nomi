@@ -40,15 +40,19 @@ const stub = require("./tradingview-stub.cjs");
     );
     await page.locator('.nav[data-view="watcher"]').click();
     await page.getByText("Your Watcher is empty.", { exact: true }).waitFor();
+    let lastNotice = "";
     const add = async (s, c) => {
+      await page.locator('.nav[data-view="overview"]').click();
       await page.locator("#symbol-input").fill(s);
       await page.locator("#symbol-category").selectOption(c);
       await page
         .getByRole("button", { name: "Add & star", exact: true })
         .click();
+      lastNotice = await page.locator("main").innerText();
+      await page.locator('.nav[data-view="watcher"]').click();
     };
     await add("UNKNOWN", "Stocks");
-    assert.match(await page.locator("main").innerText(), /exchange-qualified/);
+    assert.match(lastNotice, /exchange-qualified/);
     assert.equal(
       await page.locator(".watcher-card-grid .market-card").count(),
       0,
@@ -64,7 +68,7 @@ const stub = require("./tradingview-stub.cjs");
       await page.locator(".watcher-card-grid .market-card").count(),
       1,
     );
-    assert.match(await page.locator("main").innerText(), /already starred/);
+    assert.match(lastNotice, /already starred/);
     await add("FX:EURUSD", "Forex");
     await add("COINBASE:BTCUSD", "Crypto");
     await add("COMEX:GC1!", "Commodities");
@@ -104,7 +108,7 @@ const stub = require("./tradingview-stub.cjs");
       await page.locator(".watcher-card-grid .market-card").count(),
       3,
     );
-    assert.equal(await page.locator(".tv-embed iframe").count(), 0);
+    assert.equal(await page.locator("#detail h2").textContent(), "NASDAQ:AAPL");
     await page.locator("#unlock").click();
     assert.equal(await page.locator("dialog").isVisible(), true);
     await page.keyboard.press("Escape");

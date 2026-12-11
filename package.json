@@ -22,7 +22,8 @@
     "test:positioning": "node scripts/verify-positioning.cjs",
     "test:stress-data": "node scripts/verify-stress-data.mjs",
     "test:stress": "node scripts/verify-stress.cjs",
-    "test:panel-width": "node scripts/verify-panel-width.cjs"
+    "test:panel-width": "node scripts/verify-panel-width.cjs",
+    "test:watcher-panels": "node scripts/verify-watcher-panels.cjs"
   },
   "repository": {
     "type": "git",

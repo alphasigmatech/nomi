@@ -2239,3 +2239,99 @@ header #member {
 .watcher-card-grid .market-card.selected {
   box-shadow: inset 0 0 0 1px var(--green);
 }
+/* Saved Watcher panel sizes; mobile stacks panels at full width. */
+.watcher-layout.terminal {
+  position: relative;
+  grid-template-columns: minmax(0, var(--watcher-split, 50%)) minmax(0, 1fr);
+}
+.watcher-favourites {
+  position: relative;
+  height: var(--watcher-list-height, 620px);
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 16px;
+}
+.watcher-favourites > h2 {
+  flex-shrink: 0;
+}
+.watcher-favourites-content {
+  min-height: 0;
+  overflow: auto;
+  flex: 1;
+}
+.watcher-layout .watcher-filters {
+  flex-wrap: nowrap;
+}
+.watcher-layout .watcher-filters label:first-child {
+  flex-basis: auto;
+}
+.watcher-layout .detail-column > .watcher-monitor {
+  position: relative;
+  height: var(--watcher-chart-height, 760px);
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 16px;
+}
+.watcher-monitor > h2 {
+  flex-shrink: 0;
+}
+.watcher-layout .watcher-monitor #detail {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+.watcher-layout .watcher-monitor .tv-chart {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+.watcher-layout .watcher-monitor .tv-frame {
+  flex: 1;
+  min-height: 160px;
+  height: auto;
+}
+.watcher-resize {
+  position: absolute;
+  z-index: 5;
+  padding: 0;
+  border: 0;
+  color: var(--muted);
+  background: #1b2226;
+  touch-action: none;
+}
+.watcher-resize:hover,
+.watcher-resize:focus-visible {
+  color: var(--green);
+  background: #2a3932;
+}
+.watcher-resize-width {
+  left: var(--watcher-split, 50%);
+  top: 8px;
+  width: 8px;
+  height: 110px;
+  cursor: col-resize;
+}
+.watcher-resize-height {
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 16px;
+  cursor: row-resize;
+}
+@media (max-width: 850px) {
+  .watcher-layout.terminal {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .watcher-resize-width {
+    display: none;
+  }
+}
+@media (max-width: 500px) {
+  .watcher-layout .watcher-filters {
+    flex-wrap: wrap;
+  }
+}

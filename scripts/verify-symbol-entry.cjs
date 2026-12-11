@@ -57,9 +57,10 @@ const stub = require("./tradingview-stub.cjs");
     await page
       .locator('.tv-embed iframe[data-symbol="OANDA:XAUUSD"]')
       .waitFor();
+    await page.locator('.nav[data-view="overview"]').click();
     await page.locator("#symbol-input").fill("aapl");
     await page.getByRole("button", { name: "Add & star", exact: true }).click();
-    await page.locator('button[data-symbol="NASDAQ:AAPL"]').waitFor();
+    await page.locator('[data-shortcut="NASDAQ:AAPL"]').waitFor();
     assert.equal(await page.locator("#symbol-category").inputValue(), "Stocks");
     await page.locator("#symbol-input").fill("UNKNOWN");
     assert.match(
@@ -67,14 +68,11 @@ const stub = require("./tradingview-stub.cjs");
       /No saved match/,
     );
     await page.getByRole("button", { name: "Add & star", exact: true }).click();
-    assert.equal(
-      await page.locator(".watcher-card-grid .market-card").count(),
-      3,
-    );
+    assert.equal(await page.locator("[data-shortcut]").count(), 3);
     await page.locator("#symbol-input").fill("FX_IDC:XAUUSD");
     await page.locator("#symbol-category").selectOption("Commodities");
     await page.getByRole("button", { name: "Add & star", exact: true }).click();
-    await page.locator('button[data-symbol="FX_IDC:XAUUSD"]').waitFor();
+    await page.locator('[data-shortcut="FX_IDC:XAUUSD"]').waitFor();
     console.log(
       "PASS: XAUUSD suggestions, direct shorthand submit, category inference, aliases deduplicate, name selection, persistence, chart selection, unknown symbol feedback and explicit provider override.",
     );

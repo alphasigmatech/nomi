@@ -1,5 +1,11 @@
 "use client";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type FormEvent,
+} from "react";
 import {
   categories,
   legacySymbols,
@@ -13,11 +19,13 @@ import {
 import { TradingViewChart } from "./tradingview-chart";
 import { WorldClock } from "./world-clock";
 import { Screener } from "./screener";
+import { useWatcherSizing, WatcherResizeHandle } from "./watcher-sizing";
 import { WatcherCards } from "./market-cards";
 import { Overview } from "./overview";
 import { SymbolEntry } from "./symbol-entry";
 
 export default function Terminal() {
+  const { size, setSize, reset } = useWatcherSizing();
   const [view, setView] = useState<"overview" | "screener" | "watcher">(
     "overview",
   );
@@ -110,6 +118,11 @@ export default function Terminal() {
       (watchCategory === "All" || item.category === watchCategory) &&
       item.symbol.toLowerCase().includes(filter.toLowerCase().trim()),
   );
+  const activeSymbol =
+    selected ??
+    items.find((item) => item.symbol.split(":")[1] === "XAUUSD")?.symbol ??
+    items[0]?.symbol ??
+    "OANDA:XAUUSD";
   const openMembership = () => dialog.current?.showModal();
   const symbolEntry = (
     <SymbolEntry
@@ -212,6 +225,13 @@ export default function Terminal() {
         <span>PROTOTYPE / LICENSING APPLICATION</span>
       </div>
       <main
+        style={
+          {
+            "--watcher-split": `${size.split}%`,
+            "--watcher-list-height": `${size.listHeight}px`,
+            "--watcher-chart-height": `${size.chartHeight}px`,
+          } as CSSProperties
+        }
         className={`terminal explorer-layout ${view === "watcher" ? "watcher-layout" : view === "screener" ? "screener-layout" : "dashboard-layout"}`}
       >
         <aside className="utility-column">
@@ -226,7 +246,7 @@ export default function Terminal() {
               </div>
             ))}
             <button className="panel-action" onClick={() => setView("watcher")}>
-              Add & star a symbol →
+              View favourites →
             </button>
           </section>
           <section className="panel">
@@ -281,74 +301,90 @@ export default function Terminal() {
             />
           ) : (
             <>
-              <section className="panel">
+              <section className="panel watcher-favourites">
                 <h2>
-                  STARRED WATCHER <span className="hint">MANUAL SYMBOLS</span>
+                  FAVOURITES{" "}
+                  <button className="hint" onClick={reset}>
+                    Reset sizes
+                  </button>
                 </h2>
-                <p className="note">
-                  Add a TradingView symbol and choose its category. Only starred
-                  symbols appear here. Unstarring removes it. Symbols are not
-                  verified until you open their TradingView chart.
-                </p>
-                {symbolEntry}
-                <div className="watcher-filters">
-                  <label>
-                    Find starred symbols
-                    <input
-                      aria-label="Find starred symbols"
-                      value={filter}
-                      onChange={(e) => setFilter(e.target.value)}
-                      placeholder="Search your Watcher"
-                    />
-                  </label>
-                  <label>
-                    Category
-                    <select
-                      aria-label="Filter Watcher category"
-                      value={watchCategory}
-                      onChange={(e) =>
-                        setWatchCategory(e.target.value as Category | "All")
-                      }
-                    >
-                      <option>All</option>
-                      {categories.map((c) => (
-                        <option key={c}>{c}</option>
-                      ))}
-                    </select>
-                  </label>
-                </div>
-                {!loaded ? (
-                  <p className="empty">Loading your Watcher…</p>
-                ) : !visible.length ? (
-                  <div className="empty">
-                    <b>
-                      {items.length
-                        ? "No matching starred symbols."
-                        : "Your Watcher is empty."}
-                    </b>
-                    {items.length
-                      ? "Change your search or category filter."
-                      : "Add and star your first symbol above."}
+                <div className="watcher-favourites-content">
+                  {storageNotice && (
+                    <p className="note" role="status">
+                      {storageNotice}
+                    </p>
+                  )}
+                  <div className="watcher-filters">
+                    <label>
+                      Find starred symbols
+                      <input
+                        aria-label="Find starred symbols"
+                        value={filter}
+                        onChange={(e) => setFilter(e.target.value)}
+                        placeholder="Search your Watcher"
+                      />
+                    </label>
+                    <label>
+                      Category
+                      <select
+                        aria-label="Filter Watcher category"
+                        value={watchCategory}
+                        onChange={(e) =>
+                          setWatchCategory(e.target.value as Category | "All")
+                        }
+                      >
+                        <option>All</option>
+                        {categories.map((c) => (
+                          <option key={c}>{c}</option>
+                        ))}
+                      </select>
+                    </label>
                   </div>
-                ) : (
-                  categories.map((c) => {
-                    const group = visible.filter((item) => item.category === c);
-                    return group.length ? (
-                      <section key={c} className="watcher-group">
-                        <h3>
-                          {c} <span>{group.length} STARRED</span>
-                        </h3>
-                        <WatcherCards
-                          items={group}
-                          selected={selected}
-                          loaded={loaded}
-                          onToggleStar={(item) => remove(item.symbol)}
-                          onOpenChart={setSelected}
-                        />
-                      </section>
-                    ) : null;
-                  })
-                )}
+                  {!loaded ? (
+                    <p className="empty">Loading your Watcher…</p>
+                  ) : !visible.length ? (
+                    <div className="empty">
+                      <b>
+                        {items.length
+                          ? "No matching starred symbols."
+                          : "Your Watcher is empty."}
+                      </b>
+                      {items.length
+                        ? "Change your search or category filter."
+                        : "Star market cards in Screener to add favourites."}
+                    </div>
+                  ) : (
+                    categories.map((c) => {
+                      const group = visible.filter(
+                        (item) => item.category === c,
+                      );
+                      return group.length ? (
+                        <section key={c} className="watcher-group">
+                          <h3>
+                            {c} <span>{group.length} STARRED</span>
+                          </h3>
+                          <WatcherCards
+                            items={group}
+                            selected={activeSymbol}
+                            loaded={loaded}
+                            onToggleStar={(item) => remove(item.symbol)}
+                            onOpenChart={setSelected}
+                          />
+                        </section>
+                      ) : null;
+                    })
+                  )}
+                </div>
+                <WatcherResizeHandle
+                  axis="height"
+                  label="Resize favourites height"
+                  value={size.listHeight}
+                  min={280}
+                  max={1600}
+                  onChange={(listHeight) =>
+                    setSize((old) => ({ ...old, listHeight }))
+                  }
+                />
               </section>
               <section className="panel premium-card">
                 <h2>
@@ -373,21 +409,35 @@ export default function Terminal() {
           )}
         </div>
         {view === "watcher" && (
+          <WatcherResizeHandle
+            axis="width"
+            label="Resize Watcher panel widths"
+            value={size.split}
+            min={25}
+            max={70}
+            onChange={(split) => setSize((old) => ({ ...old, split }))}
+          />
+        )}
+        {view === "watcher" && (
           <aside className="detail-column" aria-label="Watcher chart display">
-            <section className="panel">
+            <section className="panel watcher-monitor">
               <h2>
                 INSTRUMENT MONITOR <span className="hint">TRADINGVIEW</span>
               </h2>
-              {selected ? (
-                <div id="detail">
-                  <h2>{selected}</h2>
-                  <TradingViewChart symbol={selected} />
-                </div>
-              ) : (
-                <p className="empty">
-                  Select a starred symbol to open its chart.
-                </p>
-              )}
+              <div id="detail">
+                <h2>{activeSymbol}</h2>
+                <TradingViewChart symbol={activeSymbol} />
+              </div>
+              <WatcherResizeHandle
+                axis="height"
+                label="Resize chart height"
+                value={size.chartHeight}
+                min={420}
+                max={1600}
+                onChange={(chartHeight) =>
+                  setSize((old) => ({ ...old, chartHeight }))
+                }
+              />
             </section>
           </aside>
         )}
