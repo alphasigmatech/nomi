@@ -20,7 +20,12 @@ type PanelId = (typeof ids)[number];
 type Preferences = {
   order: PanelId[];
   collapsed: PanelId[];
-  sizes: Partial<Record<PanelId, { wide: boolean; height: number | null }>>;
+  sizes: Partial<
+    Record<
+      PanelId,
+      { wide: boolean; height: number | null; width?: number | null }
+    >
+  >;
 };
 const storageKey = "nomi-dashboard-v1";
 const defaults = (): Preferences => ({
@@ -44,6 +49,10 @@ function parsePreferences(raw: string | null): Preferences {
           id,
           {
             wide: size?.wide === true,
+            width:
+              typeof size?.width === "number" && Number.isFinite(size.width)
+                ? Math.max(320, Math.min(4000, size.width))
+                : null,
             height:
               typeof size?.height === "number" && Number.isFinite(size.height)
                 ? Math.max(320, Math.min(1100, size.height))
@@ -145,6 +154,7 @@ export function Dashboard({
                 className={`panel dashboard-panel ${collapsed ? "is-collapsed" : ""} ${dragged === id ? "is-dragging" : ""}`}
                 style={
                   {
+                    "--panel-width": size.width ? `${size.width}px` : undefined,
                     "--panel-height": size.height
                       ? `${size.height}px`
                       : undefined,
@@ -161,6 +171,93 @@ export function Dashboard({
                   setDragged(null);
                 }}
               >
+                {!collapsed && (
+                  <button
+                    type="button"
+                    className="panel-width-grip"
+                    aria-label={`Resize ${panel.title} width`}
+                    title="Drag to resize width; use left/right arrow keys for 20px steps"
+                    onKeyDown={(event) => {
+                      if (
+                        !["ArrowLeft", "ArrowRight", "Home", "End"].includes(
+                          event.key,
+                        )
+                      )
+                        return;
+                      event.preventDefault();
+                      const panel = event.currentTarget.closest("section")!;
+                      const max = panel.parentElement!.clientWidth;
+                      const width =
+                        event.key === "Home"
+                          ? 320
+                          : event.key === "End"
+                            ? max
+                            : panel.getBoundingClientRect().width +
+                              (event.key === "ArrowRight" ? 20 : -20);
+                      resize({
+                        ...size,
+                        wide: false,
+                        width: Math.round(Math.min(max, Math.max(320, width))),
+                      });
+                    }}
+                    onPointerDown={(event) => {
+                      event.preventDefault();
+                      event.currentTarget.setPointerCapture(event.pointerId);
+                      event.currentTarget.dataset.startX = String(
+                        event.clientX,
+                      );
+                      event.currentTarget.dataset.startWidth = String(
+                        event.currentTarget
+                          .closest("section")!
+                          .getBoundingClientRect().width,
+                      );
+                    }}
+                    onPointerMove={(event) => {
+                      if (
+                        !event.currentTarget.hasPointerCapture(event.pointerId)
+                      )
+                        return;
+                      const panel = event.currentTarget.closest("section")!;
+                      const width = Math.round(
+                        Math.min(
+                          panel.parentElement!.clientWidth,
+                          Math.max(
+                            320,
+                            Number(event.currentTarget.dataset.startWidth) +
+                              event.clientX -
+                              Number(event.currentTarget.dataset.startX),
+                          ),
+                        ),
+                      );
+                      panel.dataset.wide = "false";
+                      panel.style.setProperty("--panel-width", `${width}px`);
+                    }}
+                    onPointerUp={(event) => {
+                      if (
+                        !event.currentTarget.hasPointerCapture(event.pointerId)
+                      )
+                        return;
+                      event.currentTarget.releasePointerCapture(
+                        event.pointerId,
+                      );
+                      const panel = event.currentTarget.closest("section")!;
+                      const width = Math.round(
+                        panel.getBoundingClientRect().width,
+                      );
+                      resize({ ...size, wide: false, width });
+                    }}
+                    onPointerCancel={(event) => {
+                      const panel = event.currentTarget.closest("section")!;
+                      panel.dataset.wide = String(size.wide);
+                      panel.style.setProperty(
+                        "--panel-width",
+                        size.width ? `${size.width}px` : "",
+                      );
+                    }}
+                  >
+                    <span aria-hidden="true">⋮</span>
+                  </button>
+                )}
                 <div className="dashboard-panel-header">
                   <span
                     className="panel-drag-handle"
@@ -222,11 +319,26 @@ export function Dashboard({
                       Width{" "}
                       <select
                         aria-label={`${panel.title} width`}
-                        value={size.wide ? "wide" : "standard"}
+                        value={
+                          size.width
+                            ? "custom"
+                            : size.wide
+                              ? "wide"
+                              : "standard"
+                        }
                         onChange={(e) =>
-                          resize({ ...size, wide: e.target.value === "wide" })
+                          resize({
+                            ...size,
+                            width: null,
+                            wide: e.target.value === "wide",
+                          })
                         }
                       >
+                        {size.width && (
+                          <option value="custom" disabled>
+                            {size.width}px
+                          </option>
+                        )}
                         <option value="standard">Standard</option>
                         <option value="wide">Full width</option>
                       </select>

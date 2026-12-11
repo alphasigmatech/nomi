@@ -2137,3 +2137,49 @@ header #member {
 .stress-history th:last-child {
   text-align: right;
 }
+/* Custom widths remain bounded by the workspace; mobile keeps a readable column. */
+.dashboard .packed-panels > .dashboard-panel {
+  width: min(100%, var(--panel-width, calc((100% - 8px) / 2)));
+  left: min(
+    var(--panel-left, 0px),
+    calc(100% - min(100%, var(--panel-width, calc((100% - 8px) / 2))))
+  );
+}
+.dashboard .packed-panels > .dashboard-panel[data-wide="true"] {
+  width: 100%;
+  left: 0;
+}
+.panel-width-grip {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  top: 90px;
+  bottom: 20px;
+  width: 10px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  cursor: ew-resize;
+  touch-action: none;
+  color: #697c85;
+}
+.panel-width-grip:hover,
+.panel-width-grip:focus-visible {
+  background: #244335;
+  color: var(--green);
+}
+.panel-width-grip span {
+  position: absolute;
+  top: 40%;
+  right: 1px;
+}
+@media (max-width: 850px) {
+  .dashboard .packed-panels > .dashboard-panel {
+    width: 100%;
+    left: 0;
+  }
+  .panel-width-grip {
+    display: none;
+  }
+}

@@ -219,3 +219,9 @@ The Fed’s interpretation is shown explicitly: zero represents normal condition
 The panel shows up to 13 observations, an exact-value history table, a zero-baseline chart and a weekly difference only for consecutive seven-day observations. Missing values stay missing and break chart segments; future dates are excluded. Observations older than 21 days show a warning. Saved dashboard layouts gain the panel at the end, with the existing collapse, resize and reorder controls.
 
 Checks: `npm run test:stress-data` covers parsing, baseline interpretation, missing/zero/negative values and source metadata; `npm run test:stress` checks the live FRED reading, dates, links, mobile layout, dashboard controls and outage handling.
+
+### Dragging panel widths
+
+Each expanded desktop panel has a right-edge resize handle. Drag horizontally for a custom pixel width, or focus the handle and use Left/Right arrows in 20px steps (Home for minimum width, End for the workspace width). Custom widths are saved independently with each panel’s height, order and collapse preferences. Standard/Full width presets and Reset layout clear custom widths. The minimum custom desktop width is 320px; widths are bounded by the workspace. On mobile, panels use the full available width and hide width handles, retaining desktop preferences for the next desktop visit.
+
+The layout places variable-size panels into available non-overlapping spaces instead of assuming two equal columns. `npm run test:panel-width` covers pointer/keyboard resizing, saved custom widths, independent panel dimensions, collision checks, mobile bounds and preset/reset recovery.

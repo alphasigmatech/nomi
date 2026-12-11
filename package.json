@@ -21,7 +21,8 @@
     "test:cftc-data": "node scripts/verify-cftc-data.mjs",
     "test:positioning": "node scripts/verify-positioning.cjs",
     "test:stress-data": "node scripts/verify-stress-data.mjs",
-    "test:stress": "node scripts/verify-stress.cjs"
+    "test:stress": "node scripts/verify-stress.cjs",
+    "test:panel-width": "node scripts/verify-panel-width.cjs"
   },
   "repository": {
     "type": "git",
