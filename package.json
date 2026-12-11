@@ -10,7 +10,8 @@
     "test:e2e": "node scripts/verify-prototype.cjs",
     "test:charts": "node scripts/verify-charts.cjs",
     "test:overview": "node scripts/verify-overview.cjs",
-    "test:symbols": "node scripts/verify-symbol-entry.cjs"
+    "test:symbols": "node scripts/verify-symbol-entry.cjs",
+    "test:layout": "node scripts/verify-layout.cjs"
   },
   "repository": {
     "type": "git",

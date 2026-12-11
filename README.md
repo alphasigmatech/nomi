@@ -28,6 +28,12 @@ Overview is the default landing view at `/` and is also available at `/overview`
 
 Watcher shortcuts include an always-visible Add & star form, so symbols can be added directly on Overview even when stars already exist. Validation, duplicate notices and storage warnings appear beside the form. Watcher shortcuts show up to eight existing Nomi stars. Clicking one opens Watcher with that symbol selected and clears any Watcher filters that could hide it. Empty Watchers offer an add-symbol action. Widget clicks do not create Nomi stars or sync selection across embeds. Each Overview widget has an independent loading state, retry option and direct source link. Coverage and data delays depend on TradingView; no Nomi stress/sentiment scores are calculated.
 
+### Header clocks and chart workspace
+
+World clocks are shown in the header: Kuala Lumpur in gold, New York in blue and London in purple. Each includes current local time, local date and the current UTC offset, including daylight-saving changes. City labels distinguish the regions independently of colour.
+
+Watcher prioritises the selected instrument chart in a large main display. Symbol entry, filters, starred symbols and membership information live in a compact left-hand rail. On small screens the chart appears above the controls. Overview remains the landing view.
+
 ### Starred-only Watcher
 
 - Starts empty for a new browser.
@@ -125,6 +131,7 @@ npm run test:e2e
 npm run test:charts
 npm run test:overview
 npm run test:symbols
+npm run test:layout
 ```
 
 Set `BASE_URL` to test a different running server. Tests use `/usr/bin/chromium` where available, or Playwright's Chromium (`npx playwright install chromium`). `CHROMIUM_PATH` overrides the executable.

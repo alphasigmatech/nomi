@@ -139,6 +139,7 @@ export default function Terminal() {
         <div className="demo">
           <i /> TRADINGVIEW FEEDS
         </div>
+        <WorldClock />
         <button id="member" onClick={openMembership}>
           Membership
         </button>
@@ -213,7 +214,6 @@ export default function Terminal() {
         className={`terminal explorer-layout ${view === "watcher" ? "watcher-layout" : ""}`}
       >
         <aside className="utility-column">
-          <WorldClock />
           <section className="panel">
             <h2>
               NOMI WATCHER <span className="hint">LOCAL</span>
@@ -261,96 +261,117 @@ export default function Terminal() {
           ) : view === "screener" ? (
             <Screener category={category} />
           ) : (
-            <section className="panel">
-              <h2>
-                STARRED WATCHER <span className="hint">MANUAL SYMBOLS</span>
-              </h2>
-              <p className="note">
-                Add a TradingView symbol and choose its category. Only starred
-                symbols appear here. Unstarring removes it. Symbols are not
-                verified until you open their TradingView chart.
-              </p>
-              {symbolEntry}
-              <div className="watcher-filters">
-                <label>
-                  Find starred symbols
-                  <input
-                    aria-label="Find starred symbols"
-                    value={filter}
-                    onChange={(e) => setFilter(e.target.value)}
-                    placeholder="Search your Watcher"
-                  />
-                </label>
-                <label>
-                  Category
-                  <select
-                    aria-label="Filter Watcher category"
-                    value={watchCategory}
-                    onChange={(e) =>
-                      setWatchCategory(e.target.value as Category | "All")
-                    }
-                  >
-                    <option>All</option>
-                    {categories.map((c) => (
-                      <option key={c}>{c}</option>
-                    ))}
-                  </select>
-                </label>
-              </div>
-              {!loaded ? (
-                <p className="empty">Loading your Watcher…</p>
-              ) : !visible.length ? (
-                <div className="empty">
-                  <b>
-                    {items.length
-                      ? "No matching starred symbols."
-                      : "Your Watcher is empty."}
-                  </b>
-                  {items.length
-                    ? "Change your search or category filter."
-                    : "Add and star your first symbol above."}
-                </div>
-              ) : (
-                categories.map((c) => {
-                  const group = visible.filter((item) => item.category === c);
-                  return group.length ? (
-                    <section key={c} className="watcher-group">
-                      <h3>
-                        {c} <span>{group.length} STARRED</span>
-                      </h3>
-                      {group.map((item) => (
-                        <div
-                          key={item.symbol}
-                          className={`watcher-row ${selected === item.symbol ? "selected" : ""}`}
-                        >
-                          <button
-                            className="star saved"
-                            aria-label={`Unstar ${item.symbol}`}
-                            aria-pressed="true"
-                            onClick={() => remove(item.symbol)}
-                          >
-                            ★
-                          </button>
-                          <button
-                            className="watcher-symbol"
-                            data-symbol={item.symbol}
-                            onClick={() => setSelected(item.symbol)}
-                          >
-                            <strong>{item.symbol}</strong>
-                            <small>Open TradingView chart →</small>
-                          </button>
-                          <span className="muted">{item.category}</span>
-                        </div>
+            <>
+              <section className="panel">
+                <h2>
+                  STARRED WATCHER <span className="hint">MANUAL SYMBOLS</span>
+                </h2>
+                <p className="note">
+                  Add a TradingView symbol and choose its category. Only starred
+                  symbols appear here. Unstarring removes it. Symbols are not
+                  verified until you open their TradingView chart.
+                </p>
+                {symbolEntry}
+                <div className="watcher-filters">
+                  <label>
+                    Find starred symbols
+                    <input
+                      aria-label="Find starred symbols"
+                      value={filter}
+                      onChange={(e) => setFilter(e.target.value)}
+                      placeholder="Search your Watcher"
+                    />
+                  </label>
+                  <label>
+                    Category
+                    <select
+                      aria-label="Filter Watcher category"
+                      value={watchCategory}
+                      onChange={(e) =>
+                        setWatchCategory(e.target.value as Category | "All")
+                      }
+                    >
+                      <option>All</option>
+                      {categories.map((c) => (
+                        <option key={c}>{c}</option>
                       ))}
-                    </section>
-                  ) : null;
-                })
-              )}
-            </section>
+                    </select>
+                  </label>
+                </div>
+                {!loaded ? (
+                  <p className="empty">Loading your Watcher…</p>
+                ) : !visible.length ? (
+                  <div className="empty">
+                    <b>
+                      {items.length
+                        ? "No matching starred symbols."
+                        : "Your Watcher is empty."}
+                    </b>
+                    {items.length
+                      ? "Change your search or category filter."
+                      : "Add and star your first symbol above."}
+                  </div>
+                ) : (
+                  categories.map((c) => {
+                    const group = visible.filter((item) => item.category === c);
+                    return group.length ? (
+                      <section key={c} className="watcher-group">
+                        <h3>
+                          {c} <span>{group.length} STARRED</span>
+                        </h3>
+                        {group.map((item) => (
+                          <div
+                            key={item.symbol}
+                            className={`watcher-row ${selected === item.symbol ? "selected" : ""}`}
+                          >
+                            <button
+                              className="star saved"
+                              aria-label={`Unstar ${item.symbol}`}
+                              aria-pressed="true"
+                              onClick={() => remove(item.symbol)}
+                            >
+                              ★
+                            </button>
+                            <button
+                              className="watcher-symbol"
+                              data-symbol={item.symbol}
+                              onClick={() => setSelected(item.symbol)}
+                            >
+                              <strong>{item.symbol}</strong>
+                              <small>Open TradingView chart →</small>
+                            </button>
+                            <span className="muted">{item.category}</span>
+                          </div>
+                        ))}
+                      </section>
+                    ) : null;
+                  })
+                )}
+              </section>
+              <section className="panel premium-card">
+                <h2>
+                  PREMIUM RESEARCH <span className="pro">PRO</span>
+                </h2>
+                <div className="premium-body">
+                  <h3>
+                    Signals. Mapping.
+                    <br />
+                    Deeper analysis.
+                  </h3>
+                  <p>
+                    Both verified introducing-broker registration and an active
+                    subscription will be required.
+                  </p>
+                  <button id="unlock" onClick={openMembership}>
+                    View requirements →
+                  </button>
+                </div>
+              </section>
+            </>
           )}
         </div>
         {view === "watcher" && (
-          <aside className="detail-column">
+          <aside className="detail-column" aria-label="Watcher chart display">
             <section className="panel">
               <h2>
                 INSTRUMENT MONITOR <span className="hint">TRADINGVIEW</span>
@@ -365,25 +386,6 @@ export default function Terminal() {
                   Select a starred symbol to open its chart.
                 </p>
               )}
-            </section>
-            <section className="panel premium-card">
-              <h2>
-                PREMIUM RESEARCH <span className="pro">PRO</span>
-              </h2>
-              <div className="premium-body">
-                <h3>
-                  Signals. Mapping.
-                  <br />
-                  Deeper analysis.
-                </h3>
-                <p>
-                  Both verified introducing-broker registration and an active
-                  subscription will be required.
-                </p>
-                <button id="unlock" onClick={openMembership}>
-                  View requirements →
-                </button>
-              </div>
             </section>
           </aside>
         )}

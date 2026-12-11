@@ -1284,3 +1284,197 @@ header #member {
   padding-block: 6px;
   min-height: 0;
 }
+
+/* Compact regional clocks live in the global header. */
+.header-clocks {
+  display: flex;
+  gap: 6px;
+  margin-left: auto;
+}
+.header-clock {
+  min-width: 146px;
+  padding: 6px 10px;
+  border: 1px solid var(--line);
+  border-top: 2px solid var(--clock-color);
+  background: #111619;
+}
+.clock-asia {
+  --clock-color: #e8bd62;
+}
+.clock-americas {
+  --clock-color: #6bbcff;
+}
+.clock-europe {
+  --clock-color: #c8a1ff;
+}
+.header-clock-label,
+.header-clock-value {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+.header-clock-label {
+  color: var(--clock-color);
+  font-size: 10px;
+}
+.header-clock-label small {
+  font-size: 8px;
+  opacity: 0.85;
+}
+.header-clock-value {
+  margin-top: 5px;
+}
+.header-clock time {
+  color: var(--clock-color);
+  font-size: 18px;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.5px;
+}
+.header-clock-value small {
+  font-size: 8px;
+  color: var(--muted);
+}
+header #member {
+  margin-left: 0;
+}
+/* Watcher prioritises the chart, with a compact management rail. */
+.watcher-layout.terminal {
+  grid-template-columns: 340px minmax(0, 1fr);
+  align-items: start;
+}
+.watcher-layout > .utility-column {
+  display: none;
+}
+.watcher-layout > .workspace-content {
+  grid-column: 1;
+  grid-row: 1;
+}
+.watcher-layout > .detail-column {
+  grid-column: 2;
+  grid-row: 1;
+  display: block;
+  min-width: 0;
+}
+.watcher-layout .workspace-content .premium-card {
+  margin-top: 6px;
+}
+.watcher-layout .watcher-form,
+.watcher-layout .watcher-filters {
+  padding: 12px;
+  flex-wrap: wrap;
+}
+.watcher-layout .watcher-form label:first-child,
+.watcher-layout .watcher-filters label:first-child {
+  flex-basis: 100%;
+}
+.watcher-layout .watcher-row {
+  padding: 10px;
+  gap: 8px;
+}
+.watcher-layout .watcher-row > .muted {
+  display: none;
+}
+.watcher-layout .tv-frame {
+  height: clamp(500px, calc(100vh - 300px), 1000px);
+}
+.watcher-layout #detail {
+  padding: 16px;
+}
+.watcher-layout #detail > h2 {
+  font-size: 23px;
+}
+.watcher-layout .tv-chart {
+  margin-top: 10px;
+}
+.watcher-layout .chart-disclaimer {
+  margin-bottom: 0;
+}
+.watcher-layout .detail-column > .panel {
+  min-height: calc(100vh - 180px);
+}
+@media (max-width: 1350px) {
+  header .version {
+    display: none;
+  }
+  .header-clock {
+    min-width: 130px;
+  }
+  .watcher-layout.terminal {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
+}
+@media (max-width: 1050px) {
+  header {
+    flex-wrap: wrap;
+  }
+  header .demo {
+    display: none;
+  }
+  .header-clocks {
+    order: 5;
+    flex-basis: 100%;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .header-clock {
+    min-width: 0;
+  }
+  header #member {
+    margin-left: auto;
+  }
+}
+@media (max-width: 850px) {
+  .watcher-layout.terminal {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .watcher-layout > .detail-column {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .watcher-layout > .workspace-content {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .watcher-layout .detail-column > .panel {
+    min-height: 0;
+  }
+  .watcher-layout .tv-frame {
+    height: 480px;
+  }
+}
+@media (max-width: 500px) {
+  .header-clocks {
+    gap: 4px;
+  }
+  .header-clock {
+    padding: 6px;
+  }
+  .header-clock-label {
+    font-size: 9px;
+    gap: 4px;
+    flex-wrap: wrap;
+  }
+  .header-clock-label small {
+    font-size: 7px;
+  }
+  .header-clock time {
+    font-size: 16px;
+  }
+  .header-clock-value {
+    gap: 3px;
+    flex-wrap: wrap;
+  }
+  .header-clock-value small {
+    font-size: 7px;
+  }
+  .watcher-layout #detail {
+    padding: 12px;
+  }
+}
+@media (max-width: 500px) {
+  .explorer-layout .utility-column > .panel:first-child {
+    display: block;
+  }
+}

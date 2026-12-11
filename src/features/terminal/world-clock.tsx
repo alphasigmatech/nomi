@@ -1,25 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
+
 const cities = [
-  {
-    name: "Kuala Lumpur",
-    zone: "Asia/Kuala_Lumpur",
-    offset: "UTC+8",
-    country: "Malaysia",
-  },
-  {
-    name: "New York",
-    zone: "America/New_York",
-    offset: "UTC−5 / −4",
-    country: "United States",
-  },
-  {
-    name: "London",
-    zone: "Europe/London",
-    offset: "UTC+0 / +1",
-    country: "United Kingdom",
-  },
+  { name: "Kuala Lumpur", zone: "Asia/Kuala_Lumpur", region: "asia" },
+  { name: "New York", zone: "America/New_York", region: "americas" },
+  { name: "London", zone: "Europe/London", region: "europe" },
 ];
+
 export function WorldClock() {
   const [now, setNow] = useState<Date | null>(null);
   useEffect(() => {
@@ -28,32 +15,54 @@ export function WorldClock() {
     return () => clearInterval(interval);
   }, []);
   return (
-    <section className="panel">
-      <h2>
-        WORLD CLOCK <span className="hint">UTC OFFSETS</span>
-      </h2>
-      {cities.map((city) => (
-        <div key={city.zone} className="clock">
-          <div>
-            {city.name} <span>{city.offset}</span>
+    <section className="header-clocks" aria-label="World clock">
+      {cities.map((city) => {
+        const formatter = new Intl.DateTimeFormat("en-GB", {
+          timeZone: city.zone,
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+          hour12: false,
+          timeZoneName: "shortOffset",
+        });
+        const parts = now ? formatter.formatToParts(now) : [];
+        const offset =
+          parts
+            .find((part) => part.type === "timeZoneName")
+            ?.value.replace("GMT", "UTC") ?? "";
+        const time = parts
+          .filter((part) =>
+            ["hour", "minute", "second", "literal"].includes(part.type),
+          )
+          .map((part) => part.value)
+          .join("")
+          .trim();
+        const date = now
+          ? new Intl.DateTimeFormat("en-GB", {
+              timeZone: city.zone,
+              day: "2-digit",
+              month: "short",
+            }).format(now)
+          : "";
+        return (
+          <div
+            key={city.zone}
+            className={`header-clock clock-${city.region}`}
+            title={`${city.name} · ${date} · ${offset}`}
+          >
+            <div className="header-clock-label">
+              <span>{city.name}</span>
+              <small>{offset}</small>
+            </div>
+            <div className="header-clock-value">
+              <time data-zone={city.zone} dateTime={now?.toISOString()}>
+                {time || "--:--:--"}
+              </time>
+              <small>{date}</small>
+            </div>
           </div>
-          <strong data-zone={city.zone}>
-            {now
-              ? new Intl.DateTimeFormat("en-GB", {
-                  timeZone: city.zone,
-                  hour: "2-digit",
-                  minute: "2-digit",
-                  second: "2-digit",
-                  hour12: false,
-                }).format(now)
-              : "--:--:--"}
-          </strong>
-          <small>{city.country}</small>
-        </div>
-      ))}
-      <div className="panel-foot">
-        Current local times. Market data is supplied in TradingView embeds.
-      </div>
+        );
+      })}
     </section>
   );
 }
