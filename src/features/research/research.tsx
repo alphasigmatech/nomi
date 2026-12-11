@@ -420,7 +420,15 @@ export function ResearchPublisher() {
     if (canEdit)
       memberAPI("/api/research?admin=1")
         .then((d) => {
-          if (active) setPosts(d.posts);
+          if (active) {
+            setPosts(d.posts);
+            const params = new URLSearchParams(window.location.search);
+            const selected = d.posts.find((p: Post) => p.id === params.get("id"));
+            if (selected) {
+              setDraft(selected);
+              setPreview(params.get("preview") === "1");
+            }
+          }
         })
         .catch((e) => {
           if (active) setError(e.message);
