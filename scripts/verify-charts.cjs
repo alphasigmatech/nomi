@@ -35,7 +35,7 @@ const stub = require("./tradingview-stub.cjs");
       await page
         .getByRole("button", { name: "Add & star", exact: true })
         .click();
-      await page.locator(`iframe[data-symbol="${symbol}"]`).waitFor();
+      await page.locator(`.tv-embed iframe[data-symbol="${symbol}"]`).waitFor();
       assert.equal(await page.locator(".tv-embed iframe").count(), 1);
       assert.ok(
         (await page.locator(".tv-chart a").getAttribute("href")).includes(
@@ -48,10 +48,12 @@ const stub = require("./tradingview-stub.cjs");
     await page.getByRole("button", { name: "Retry chart" }).waitFor();
     fail = false;
     await page.getByRole("button", { name: "Retry chart" }).click();
-    await page.locator('iframe[data-symbol="NASDAQ:AAPL"]').waitFor();
+    await page.locator('.tv-embed iframe[data-symbol="NASDAQ:AAPL"]').waitFor();
     fail = true;
     await page.locator('.nav[data-view="screener"]').click();
-    await page.getByRole("button", { name: "Full screener", exact: true }).click();
+    await page
+      .getByRole("button", { name: "Full screener", exact: true })
+      .click();
     await page.getByRole("button", { name: "Retry screener" }).waitFor();
     fail = false;
     await page.getByRole("button", { name: "Retry screener" }).click();

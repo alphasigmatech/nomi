@@ -68,7 +68,10 @@ const stub = require("./tradingview-stub.cjs");
     );
     await page.locator('[data-view="watcher"]').click();
     assert.equal(await page.locator(".market-card iframe").count(), 0);
-    assert.equal(await page.locator(".watcher-row").count(), 0);
+    assert.equal(
+      await page.locator(".watcher-card-grid .market-card").count(),
+      0,
+    );
     await page.setViewportSize({ width: 1823, height: 1301 });
     await page.locator('[data-view="screener"]').click();
     await page.locator('[data-category="Commodities"]').click();
@@ -95,7 +98,10 @@ const stub = require("./tradingview-stub.cjs");
       await page.locator("#detail h2").textContent(),
       "OANDA:XAUUSD",
     );
-    assert.equal(await page.locator(".watcher-row").count(), 1);
+    assert.equal(
+      await page.locator(".watcher-card-grid .market-card").count(),
+      1,
+    );
     await page.locator('[data-view="screener"]').click();
     await gold
       .getByRole("button", {
@@ -113,7 +119,10 @@ const stub = require("./tradingview-stub.cjs");
       await page.locator("#detail h2").textContent(),
       "OANDA:XAUUSD",
     );
-    assert.equal(await page.locator(".watcher-row").count(), 0);
+    assert.equal(
+      await page.locator(".watcher-card-grid .market-card").count(),
+      0,
+    );
     assert.deepEqual(
       await page.evaluate(() =>
         JSON.parse(localStorage.getItem("nomi-watcher-v2")),

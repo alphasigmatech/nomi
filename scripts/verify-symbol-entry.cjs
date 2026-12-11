@@ -54,7 +54,9 @@ const stub = require("./tradingview-stub.cjs");
     await page.reload();
     await page.locator('[data-shortcut="OANDA:XAUUSD"]').waitFor();
     await page.locator('[data-shortcut="OANDA:XAUUSD"]').click();
-    await page.locator('iframe[data-symbol="OANDA:XAUUSD"]').waitFor();
+    await page
+      .locator('.tv-embed iframe[data-symbol="OANDA:XAUUSD"]')
+      .waitFor();
     await page.locator("#symbol-input").fill("aapl");
     await page.getByRole("button", { name: "Add & star", exact: true }).click();
     await page.locator('button[data-symbol="NASDAQ:AAPL"]').waitFor();
@@ -65,7 +67,10 @@ const stub = require("./tradingview-stub.cjs");
       /No saved match/,
     );
     await page.getByRole("button", { name: "Add & star", exact: true }).click();
-    assert.equal(await page.locator(".watcher-row").count(), 3);
+    assert.equal(
+      await page.locator(".watcher-card-grid .market-card").count(),
+      3,
+    );
     await page.locator("#symbol-input").fill("FX_IDC:XAUUSD");
     await page.locator("#symbol-category").selectOption("Commodities");
     await page.getByRole("button", { name: "Add & star", exact: true }).click();

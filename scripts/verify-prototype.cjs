@@ -49,12 +49,21 @@ const stub = require("./tradingview-stub.cjs");
     };
     await add("UNKNOWN", "Stocks");
     assert.match(await page.locator("main").innerText(), /exchange-qualified/);
-    assert.equal(await page.locator(".watcher-row").count(), 0);
+    assert.equal(
+      await page.locator(".watcher-card-grid .market-card").count(),
+      0,
+    );
     await add(" nasdaq:aapl ", "Stocks");
     await page.locator('button[data-symbol="NASDAQ:AAPL"]').waitFor();
-    assert.equal(await page.locator(".watcher-row").count(), 1);
+    assert.equal(
+      await page.locator(".watcher-card-grid .market-card").count(),
+      1,
+    );
     await add("NASDAQ:AAPL", "Stocks");
-    assert.equal(await page.locator(".watcher-row").count(), 1);
+    assert.equal(
+      await page.locator(".watcher-card-grid .market-card").count(),
+      1,
+    );
     assert.match(await page.locator("main").innerText(), /already starred/);
     await add("FX:EURUSD", "Forex");
     await add("COINBASE:BTCUSD", "Crypto");
@@ -65,19 +74,36 @@ const stub = require("./tradingview-stub.cjs");
       () => document.querySelector("#saved-count").textContent === "4",
     );
     await page.locator('.nav[data-view="watcher"]').click();
-    assert.equal(await page.locator(".watcher-row").count(), 4);
+    assert.equal(
+      await page.locator(".watcher-card-grid .market-card").count(),
+      4,
+    );
     await page.getByLabel("Find starred symbols").fill("btc");
-    assert.equal(await page.locator(".watcher-row").count(), 1);
+    assert.equal(
+      await page.locator(".watcher-card-grid .market-card").count(),
+      1,
+    );
     await page.getByLabel("Find starred symbols").fill("");
     await page.getByLabel("Filter Watcher category").selectOption("Stocks");
-    assert.equal(await page.locator(".watcher-row").count(), 1);
+    assert.equal(
+      await page.locator(".watcher-card-grid .market-card").count(),
+      1,
+    );
     await page.getByLabel("Filter Watcher category").selectOption("All");
     await page.locator('button[data-symbol="COINBASE:BTCUSD"]').click();
-    await page.locator('iframe[data-symbol="COINBASE:BTCUSD"]').waitFor();
     await page
-      .getByRole("button", { name: "Unstar COINBASE:BTCUSD", exact: true })
+      .locator('.tv-embed iframe[data-symbol="COINBASE:BTCUSD"]')
+      .waitFor();
+    await page
+      .getByRole("button", {
+        name: "Remove COINBASE:BTCUSD from Watcher",
+        exact: true,
+      })
       .click();
-    assert.equal(await page.locator(".watcher-row").count(), 3);
+    assert.equal(
+      await page.locator(".watcher-card-grid .market-card").count(),
+      3,
+    );
     assert.equal(await page.locator(".tv-embed iframe").count(), 0);
     await page.locator("#unlock").click();
     assert.equal(await page.locator("dialog").isVisible(), true);
@@ -117,7 +143,10 @@ const stub = require("./tradingview-stub.cjs");
     await page.locator('.nav[data-view="watcher"]').click();
     for (const symbol of ["NASDAQ:AAPL", "COINBASE:BTCUSD"])
       await page
-        .getByRole("button", { name: `Unstar ${symbol}`, exact: true })
+        .getByRole("button", {
+          name: `Remove ${symbol} from Watcher`,
+          exact: true,
+        })
         .click();
     await page.reload();
     await page.locator('.nav[data-view="watcher"]').click();

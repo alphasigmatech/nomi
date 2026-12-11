@@ -74,10 +74,12 @@ function MarketCard({
   loaded,
   onToggleStar,
   onOpenChart,
+  selected = false,
 }: {
   instrument: Instrument;
   category: Category;
   starred: boolean;
+  selected?: boolean;
 } & Omit<MarketCardActions, "items">) {
   const host = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState("loading");
@@ -136,11 +138,16 @@ function MarketCard({
       script.onerror = null;
       container.replaceChildren();
     };
-  }, [instrument, attempt]);
+  }, [instrument.symbol, instrument.name, attempt]);
   return (
-    <article className="market-card" data-market-symbol={instrument.symbol}>
+    <article
+      className={`market-card${selected ? " selected" : ""}`}
+      data-market-symbol={instrument.symbol}
+    >
       <button
         className="market-card-open"
+        data-symbol={instrument.symbol}
+        aria-current={selected ? "true" : undefined}
         aria-label={`Open ${instrument.symbol} chart`}
         onClick={() => onOpenChart(instrument.symbol)}
       />
@@ -212,5 +219,30 @@ export function MarketCards({
         follow an instrument, star its card. Click a card to open its chart.
       </p>
     </>
+  );
+}
+
+export function WatcherCards({
+  items,
+  selected,
+  ...actions
+}: MarketCardActions & { selected: string | null }) {
+  return (
+    <div className="market-card-grid watcher-card-grid">
+      {items.map((item) => (
+        <MarketCard
+          key={item.symbol}
+          instrument={
+            instruments[item.category].find(
+              (instrument) => instrument.symbol === item.symbol,
+            ) ?? { symbol: item.symbol, name: item.symbol }
+          }
+          category={item.category}
+          starred={true}
+          selected={selected === item.symbol}
+          {...actions}
+        />
+      ))}
+    </div>
   );
 }

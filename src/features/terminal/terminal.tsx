@@ -13,6 +13,7 @@ import {
 import { TradingViewChart } from "./tradingview-chart";
 import { WorldClock } from "./world-clock";
 import { Screener } from "./screener";
+import { WatcherCards } from "./market-cards";
 import { Overview } from "./overview";
 import { SymbolEntry } from "./symbol-entry";
 
@@ -337,30 +338,13 @@ export default function Terminal() {
                         <h3>
                           {c} <span>{group.length} STARRED</span>
                         </h3>
-                        {group.map((item) => (
-                          <div
-                            key={item.symbol}
-                            className={`watcher-row ${selected === item.symbol ? "selected" : ""}`}
-                          >
-                            <button
-                              className="star saved"
-                              aria-label={`Unstar ${item.symbol}`}
-                              aria-pressed="true"
-                              onClick={() => remove(item.symbol)}
-                            >
-                              ★
-                            </button>
-                            <button
-                              className="watcher-symbol"
-                              data-symbol={item.symbol}
-                              onClick={() => setSelected(item.symbol)}
-                            >
-                              <strong>{item.symbol}</strong>
-                              <small>Open TradingView chart →</small>
-                            </button>
-                            <span className="muted">{item.category}</span>
-                          </div>
-                        ))}
+                        <WatcherCards
+                          items={group}
+                          selected={selected}
+                          loaded={loaded}
+                          onToggleStar={(item) => remove(item.symbol)}
+                          onOpenChart={setSelected}
+                        />
                       </section>
                     ) : null;
                   })
