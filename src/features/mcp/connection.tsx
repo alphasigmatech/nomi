@@ -141,6 +141,73 @@ export function ConsentPage({ authorizationId }: { authorizationId: string }) {
     </AccountShell>
   );
 }
+const connectionPrompts = [
+  {
+    title: "Help me connect",
+    text: "Help me connect Nomi to ChatGPT using OAuth. The MCP URL is https://nomi-pied.vercel.app/mcp. Guide me through ChatGPT web Settings → Apps or Connectors and developer mode if available. Help me find the exact OAuth callback URL to give the Nomi administrator for registration. Do not ask me to paste passwords, tokens or client secrets into chat. Do not claim the connection is active until a Nomi tool succeeds.",
+  },
+  {
+    title: "Check my Watcher",
+    text: "Use the connected Nomi app to read my Watcher. Group my starred symbols by category. If Nomi is not connected or available in this chat, tell me how to enable it first. Do not invent symbols or live prices.",
+  },
+  {
+    title: "Read premium research",
+    text: "Use Nomi to list the latest published research for Commodities. Retrieve the articles I choose, then summarize their thesis, scenarios, invalidation and risk notes with their titles and update dates. If my membership does not allow access, explain the requirement instead of inventing research.",
+  },
+  {
+    title: "Draft from my analysis method",
+    text: "Help me prepare an XAUUSD analysis draft using the strategy instructions and source notes I provide below. Ask me for missing instructions, dated price levels or sources before drafting. Separate observations from scenarios and include invalidation and risk notes. Show the draft here first; do not save or publish yet.\n\nMy analysis method: [paste your instructions]\nSource notes and dates: [paste your notes]",
+  },
+  {
+    title: "Save an admin draft",
+    text: "Save the draft we just reviewed to Nomi as a NEW private research draft. Use the agreed title, category, instrument, research type and content. Generate a UUID request key and reuse it only for retries of this identical draft. If I lack admin access or draft permission, stop and explain. Return the saved draft ID and the Nomi publisher link. Do not publish it.",
+  },
+];
+function PromptGuide() {
+  const [notice, setNotice] = useState("");
+  async function copy(title: string, text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setNotice(title + " copied. Paste it into ChatGPT.");
+    } catch {
+      setNotice(
+        "Copy is unavailable in this browser. Select and copy the prompt text below.",
+      );
+    }
+  }
+  return (
+    <section className="panel account-body" id="prompts">
+      <h2>
+        CHATGPT PROMPTS <span className="hint">COPY / PASTE</span>
+      </h2>
+      <p>
+        A prompt can guide setup, but cannot install or authorize the app for
+        you. After connecting, select or enable Nomi in your ChatGPT
+        conversation before using its tools.
+      </p>
+      {notice && (
+        <p role="status" className="account-message">
+          {notice}
+        </p>
+      )}
+      {connectionPrompts.map((p) => (
+        <div className="mcp-prompt" key={p.title}>
+          <h3>{p.title}</h3>
+          <pre>{p.text}</pre>
+          <button type="button" onClick={() => copy(p.title, p.text)}>
+            Copy {p.title.toLowerCase()} prompt
+          </button>
+        </div>
+      ))}
+      <p className="muted">
+        Your analysis skill is not installed automatically. Supply its
+        instructions in the chat, or configure your own GPT separately. Saving
+        requires current admin access and draft consent; preview and publishing
+        stay in Nomi.
+      </p>
+    </section>
+  );
+}
 type Connection = {
   client_id: string;
   client_name: string;
@@ -198,20 +265,51 @@ export function ConnectionsPage() {
       </div>
       <section className="panel account-body">
         <h2>CONNECT IN CHATGPT</h2>
+        <ol className="mcp-steps">
+          <li>
+            Open{" "}
+            <a href="https://chatgpt.com" target="_blank" rel="noreferrer">
+              chatgpt.com
+            </a>{" "}
+            in a desktop browser, not the Codex app.
+          </li>
+          <li>
+            Go to Settings → Apps (or Connectors) → Advanced settings /
+            Developer mode, if available. Create a custom app with OAuth
+            authentication.
+          </li>
+          <li>
+            Use this MCP server URL:{" "}
+            <code>https://nomi-pied.vercel.app/mcp</code>.
+          </li>
+          <li>
+            Copy the exact OAuth callback URL ChatGPT displays and give it to
+            your Nomi administrator. They must register this specific client
+            before you can finish connecting.
+          </li>
+          <li>
+            Enter the registered OAuth client details only in ChatGPT’s
+            configuration fields. Never paste a client secret into a
+            conversation.
+          </li>
+          <li>
+            Sign in to Nomi and approve access. Admins who want to save research
+            must also select the draft permission checkbox.
+          </li>
+          <li>
+            Enable Nomi in a ChatGPT conversation and try the Watcher prompt
+            below.
+          </li>
+        </ol>
         <p>
-          In ChatGPT’s app settings, use developer mode if available and create
-          a custom app with OAuth authentication.
-        </p>
-        <p>
-          MCP server URL: <code>https://nomi-pied.vercel.app/mcp</code>
-        </p>
-        <p>
-          Authorize your Nomi account when prompted. Availability depends on
-          your ChatGPT plan and workspace settings. This connection does not
-          provide API access to your ChatGPT subscription.
+          Availability depends on your ChatGPT plan and workspace settings. If
+          Apps or developer mode is missing, check your workspace permissions.
+          This connection does not give Nomi API access to your ChatGPT
+          subscription.
         </p>
         <Link href="/research/admin">Open research publisher →</Link>
       </section>
+      <PromptGuide />
       <section className="panel account-body">
         <h2>AUTHORIZED CONNECTIONS</h2>
         {error && <p role="alert">{error}</p>}

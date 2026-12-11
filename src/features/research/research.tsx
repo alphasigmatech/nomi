@@ -483,7 +483,12 @@ export function ResearchPublisher() {
           <h1>Research publisher</h1>
           <p>Draft, preview and publish member research.</p>
         </div>
-        <Link href="/account/admin">IB review queue →</Link>
+        <div className="account-tabs">
+          <Link href="/account/connections#prompts">
+            Connect ChatGPT & prompts →
+          </Link>
+          <Link href="/account/admin">IB review queue →</Link>
+        </div>
       </div>
       {!member.ready ? (
         <p>Checking administrator access…</p>

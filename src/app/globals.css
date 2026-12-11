@@ -2641,3 +2641,8 @@ header #member {
 .research-article h1 { font-size:24px; line-height:1.4; }
 .research-copy { white-space:pre-wrap; line-height:1.9; font-size:14px; color:#d4dfe5; }
 @media(max-width:760px) { .research-workspace { grid-template-columns:1fr; } .research-article { padding:16px; } }
+
+.mcp-steps { padding-left: 22px; line-height: 1.8; }
+.mcp-steps li { margin: 10px 0; overflow-wrap: anywhere; }
+.mcp-prompt { margin: 20px 0; padding: 16px; border: 1px solid #29333a; background: #0b1013; }
+.mcp-prompt pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; line-height: 1.8; color: #cbd8e1; user-select: text; }
