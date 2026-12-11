@@ -19,7 +19,9 @@
     "test:news-data": "node scripts/verify-news-data.mjs",
     "test:news-layout": "node scripts/verify-news-layout.cjs",
     "test:cftc-data": "node scripts/verify-cftc-data.mjs",
-    "test:positioning": "node scripts/verify-positioning.cjs"
+    "test:positioning": "node scripts/verify-positioning.cjs",
+    "test:stress-data": "node scripts/verify-stress-data.mjs",
+    "test:stress": "node scripts/verify-stress.cjs"
   },
   "repository": {
     "type": "git",

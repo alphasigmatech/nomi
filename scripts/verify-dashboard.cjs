@@ -35,6 +35,7 @@ const stub = require("./tradingview-stub.cjs");
       "centralBanks",
       "news",
       "positioning",
+      "stress",
     ]);
     await page.locator('[data-overview-widget="snapshot"] iframe').waitFor();
     await page
@@ -61,6 +62,7 @@ const stub = require("./tradingview-stub.cjs");
       "centralBanks",
       "news",
       "positioning",
+      "stress",
     ]);
     await page.reload();
     await ready();
@@ -74,6 +76,7 @@ const stub = require("./tradingview-stub.cjs");
       "centralBanks",
       "news",
       "positioning",
+      "stress",
     ]);
     assert.equal(
       await page
@@ -100,6 +103,7 @@ const stub = require("./tradingview-stub.cjs");
       "centralBanks",
       "news",
       "positioning",
+      "stress",
     ]);
     await page
       .getByRole("button", { name: "Reset layout", exact: true })
@@ -114,6 +118,7 @@ const stub = require("./tradingview-stub.cjs");
       "centralBanks",
       "news",
       "positioning",
+      "stress",
     ]);
     for (const width of [1440, 850, 390]) {
       await page.setViewportSize({ width, height: 900 });
@@ -137,8 +142,8 @@ const stub = require("./tradingview-stub.cjs");
       await page.reload();
       await ready();
       const values = await order();
-      assert.equal(values.length, 9);
-      assert.equal(new Set(values).size, 9);
+      assert.equal(values.length, 10);
+      assert.equal(new Set(values).size, 10);
     }
     // Persistence failure must leave interactive controls usable and explain the limitation.
     await page.evaluate(() => {
@@ -163,6 +168,7 @@ const stub = require("./tradingview-stub.cjs");
       "centralBanks",
       "news",
       "positioning",
+      "stress",
     ]);
     assert.deepEqual(errors, []);
     console.log(

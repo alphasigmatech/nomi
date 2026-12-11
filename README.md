@@ -207,3 +207,15 @@ Net contracts = long minus short. Weekly change = current net minus previous net
 Each selected instrument shows its current positions-as-of date, prior report date, CFTC dataset link, direct filtered record link and UTC last-check time. Report dates are observation dates, not publication timestamps. Observations older than 14 days receive a visible warning. Each instrument loads independently; one failed source response does not suppress other instruments. Server source requests are cached for six hours, successful responses for one hour, and partial errors for one minute.
 
 The new panel participates in saved order, collapse, resizing and compact layout; existing saved layouts gain it at the end. Initial selection is Gold. Validation: `npm run test:cftc-data` checks report matching, calculation and missing values; `npm run test:positioning` checks all eight live instruments, dates, links, report labels, mobile layout and unavailable-data handling.
+
+### Published financial stress indicator
+
+The Financial stress panel uses the Federal Reserve Bank of St. Louis’s **St. Louis Fed Financial Stress Index, version 4 (STLFSI4)**, retrieved from [FRED](https://fred.stlouisfed.org/series/STLFSI4). This is the published weekly indicator, not a Nomi composite. Citation is retained in the panel. The index combines 18 weekly series (seven interest rates, six yield spreads, five other indicators), is not seasonally adjusted, and is expressed in index units rather than percentages.
+
+The Fed’s interpretation is shown explicitly: zero represents normal conditions; readings above zero suggest above-average financial stress; readings below zero suggest below-average stress. Increasing values indicate increasing stress even when the reading remains negative. No arbitrary crisis thresholds or trading signals are assigned.
+
+`/api/stress` retrieves the official `fredgraph.csv?id=STLFSI4` data and reads the series page’s Dataset JSON-LD `dateModified` metadata for FRED’s update timestamp. Data loading does not depend on metadata availability. Source requests are cached for six hours, with one-hour public response caching; failed data responses cache for only a minute. No API key or invented fallback series is used. The panel separates the observation week ending Friday, FRED’s last update, and Nomi’s last check. Missing publication metadata is labelled unavailable. Values may be revised.
+
+The panel shows up to 13 observations, an exact-value history table, a zero-baseline chart and a weekly difference only for consecutive seven-day observations. Missing values stay missing and break chart segments; future dates are excluded. Observations older than 21 days show a warning. Saved dashboard layouts gain the panel at the end, with the existing collapse, resize and reorder controls.
+
+Checks: `npm run test:stress-data` covers parsing, baseline interpretation, missing/zero/negative values and source metadata; `npm run test:stress` checks the live FRED reading, dates, links, mobile layout, dashboard controls and outage handling.

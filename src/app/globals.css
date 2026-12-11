@@ -2056,5 +2056,84 @@ header #member {
 .position-negative {
   color: #e8bd62;
 }
-.position-table thead th:nth-child(2), .position-table thead th:nth-child(3) { width: 27%; }
-.position-table td { white-space: nowrap; overflow-wrap: normal; }
+.position-table thead th:nth-child(2),
+.position-table thead th:nth-child(3) {
+  width: 27%;
+}
+.position-table td {
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+.stress-reading {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+}
+.stress-reading strong {
+  font-size: 36px;
+  color: #6bbcff;
+}
+.stress-reading span {
+  color: #e8bd62;
+  font-size: 13px;
+}
+.stress-reading small {
+  font-size: 10px;
+  line-height: 1.8;
+  color: var(--muted);
+}
+.stress-chart {
+  width: 100%;
+  max-height: 330px;
+  display: block;
+}
+.stress-chart text {
+  font: 10px monospace;
+  fill: #a8b0b5;
+}
+.stress-explanation {
+  padding: 16px;
+  border-top: 1px solid var(--line);
+  background: #151c20;
+  font-size: 11px;
+  line-height: 1.9;
+}
+.stress-explanation h3 {
+  font-size: 12px;
+  margin-top: 0;
+}
+.stress-explanation p,
+.stress-explanation li {
+  color: #a8b0b5;
+}
+.stress-explanation ul {
+  padding-left: 18px;
+}
+.stress-history {
+  padding: 14px;
+  font-size: 11px;
+}
+.stress-history summary {
+  cursor: pointer;
+  color: #6bbcff;
+}
+.stress-history table {
+  margin-top: 12px;
+}
+.stress-history caption {
+  text-align: left;
+  padding: 8px 0;
+  color: var(--muted);
+}
+.stress-history th:first-child {
+  width: 55%;
+}
+.stress-history td,
+.stress-history th {
+  font-size: 11px;
+  padding: 8px;
+}
+.stress-history td:last-child,
+.stress-history th:last-child {
+  text-align: right;
+}

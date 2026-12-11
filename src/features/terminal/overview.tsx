@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { OfficialPanel } from "./macro-panels";
 import { NewsPanel } from "./news-panel";
 import { PositioningPanel } from "./positioning-panel";
+import { StressPanel } from "./stress-panel";
 import { Dashboard } from "./dashboard";
 import type { WatchItem } from "./watcher-model";
 
@@ -265,6 +266,11 @@ export function Overview({
   return (
     <Dashboard
       panels={{
+        stress: {
+          title: "Financial stress",
+          source: "St. Louis Fed / FRED",
+          content: <StressPanel />,
+        },
         positioning: {
           title: "CFTC positioning",
           source: "CFTC weekly reports",
