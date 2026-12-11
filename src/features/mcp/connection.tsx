@@ -99,7 +99,7 @@ export function ConsentPage({ authorizationId }: { authorizationId: string }) {
                   <li>Read your Watcher symbols and category order.</li>
                   <li>
                     Read published premium research only while you have both
-                    verified IB registration and an active subscription.
+                    verified IB registration and an active subscription. Administrators have research access without these requirements.
                   </li>
                 </ul>
                 {details.canDraft && (

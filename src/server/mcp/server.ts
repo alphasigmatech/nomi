@@ -97,7 +97,7 @@ export function createNomiMcp(client: SupabaseClient, userId: string) {
     {
       title: "Retrieve Nomi premium research",
       description:
-        "List published research or retrieve one article by ID. Requires both verified introducing-broker registration and an active unexpired subscription, including for admins.",
+        "List published research or retrieve one article by ID. Administrators have access; members require both verified introducing-broker registration and an active unexpired subscription.",
       inputSchema: {
         id: z.string().uuid().optional(),
         category: z

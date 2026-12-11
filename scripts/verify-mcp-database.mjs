@@ -1,7 +1,7 @@
 import {PGlite} from '@electric-sql/pglite';import {readFile} from 'node:fs/promises';import assert from 'node:assert/strict';
 const db=new PGlite();const uid='11111111-1111-4111-8111-111111111111',other='22222222-2222-4222-8222-222222222222',cid='33333333-3333-4333-8333-333333333333';
 await db.exec(`create role anon;create role authenticated;create role supabase_auth_admin;create schema auth;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,raw_app_meta_data jsonb,banned_until timestamptz);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$$;grant usage on schema auth to authenticated,anon;grant execute on function auth.uid(),auth.jwt() to authenticated,anon;`);
-for(const file of ['202612110001_members.sql','202612110002_research.sql','202612110003_mcp.sql','202612110004_mcp_registered_client.sql'])await db.exec(await readFile('supabase/migrations/'+file,'utf8'));
+for(const file of ['202612110001_members.sql','202612110002_research.sql','202612110003_mcp.sql','202612110004_mcp_registered_client.sql','202612110005_admin_research_access.sql'])await db.exec(await readFile('supabase/migrations/'+file,'utf8'));
 await db.query("insert into auth.users values($1,'a@example.com',now(),'{\"nomi_role\":\"admin\"}',null),($2,'b@example.com',now(),'{}',null)",[uid,other]);
 async function session(oauth=false,user=uid,client=cid,aud='https://nomi-pied.vercel.app/mcp'){
  await db.exec('reset role');await db.query("select set_config('request.jwt.claim.sub',$1,false),set_config('request.jwt.claims',$2,false)",[user,JSON.stringify({sub:user,app_metadata:{nomi_role:'admin'},iat:Math.floor(Date.now()/1000)+2,...(oauth?{client_id:client,aud}:{})})]);await db.exec('set role authenticated');
@@ -20,9 +20,12 @@ const save=(content='Draft content')=>db.query("select public.save_mcp_draft($1,
 const draft=(await save()).rows[0].id;assert.equal((await save()).rows[0].id,draft);await assert.rejects(()=>save('Changed'));assert.equal((await db.query('select * from public.research_posts')).rows.length,0,'OAuth admin must not read drafts');
 await session();let rows=(await db.query('select * from public.research_posts')).rows;assert.equal(rows.length,1);assert.equal(rows[0].status,'draft');assert.equal((await db.query('select * from public.research_audit')).rows.length,1);
 await db.query("select public.save_research($1,1,'Test','Forex','EURUSD','Analysis','Private published','published')",[draft]);
-await session(true);assert.equal((await db.query('select * from public.research_posts')).rows.length,0);
+await session(true);assert.equal((await db.query('select * from public.research_posts')).rows.length,1,'Admin reads published research without entitlements');
+await db.exec('reset role');await db.query("update auth.users set raw_app_meta_data='{}' where id=$1",[uid]);
+await session(true);assert.equal((await db.query('select public.has_premium_access() as ok')).rows[0].ok,false,'Stale admin claims do not grant research');assert.equal((await db.query('select * from public.research_posts')).rows.length,0);
 await session();await db.query("select public.submit_ib_request('Test broker','TEST')");await db.query("select public.review_ib_request($1,1,'approve','Test')",[uid]);await db.query("select public.set_manual_subscription($1,0,true,now()+interval '1 day','Test')",[uid]);
 await session(true);assert.equal((await db.query('select * from public.research_posts')).rows.length,1);assert.equal((await db.query('select * from public.ib_requests')).rows.length,0);assert.equal((await db.query('select * from public.member_entitlements')).rows.length,0);
+await db.exec('reset role');await db.query("update auth.users set raw_app_meta_data='{\"nomi_role\":\"admin\"}' where id=$1",[uid]);
 await session(true,other);assert.equal((await db.query('select public.mcp_permission(false) as ok')).rows[0].ok,false);await assert.rejects(()=>save());
 await session(true,uid,cid,'authenticated');assert.equal((await db.query('select public.mcp_permission(false) as ok')).rows[0].ok,false);
 await session();await db.query("select public.set_mcp_connection($1,'ChatGPT',false,true)",[cid]);

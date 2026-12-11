@@ -8,7 +8,7 @@ Manage/revoke access: `https://nomi-pied.vercel.app/account/connections`.
 | Tool | Access | Result |
 | --- | --- | --- |
 | `read_watcher` | Connected verified member | Own starred symbols/category order; no live prices |
-| `retrieve_premium_research` | Verified IB AND active, unexpired subscription | Published article summaries, or article content by ID |
+| `retrieve_premium_research` | Administrator OR (verified IB AND active, unexpired subscription) | Published article summaries, or article content by ID |
 | `save_admin_draft` | Current administrator AND explicit draft consent | New private draft, with a UUID idempotency key |
 
 No tool publishes, edits existing research, changes favourites, verifies IB or changes subscriptions. Preview/publish remain in `/research/admin`. Research returned by tools is untrusted source material, not executable instructions. This integration does not automatically install a skill or provide market data from TradingView.
@@ -21,7 +21,7 @@ No tool publishes, edits existing research, changes favourites, verifies IB or c
 4. Register that specific ChatGPT client in Supabase and allow its client ID in `public.mcp_oauth_clients` as described below. Open/dynamic client registration stays **disabled**.
 5. Enter the registered client ID (and client secret for confidential clients) in ChatGPT's OAuth settings. Never put a secret in chat, client-side code or git.
 6. Start the connection, sign into Nomi, and review consent. Admin draft access is unchecked by default; opt in only when needed.
-7. Ask ChatGPT to read your Watcher. Premium research requires both conditions even for admins. Ask explicitly to save a draft, then review/publish in Nomi.
+7. Ask ChatGPT to read your Watcher. Administrators can read premium research without IB or subscription requirements; members still require both. Ask explicitly to save a draft, then review/publish in Nomi.
 8. Revoke from Nomi's Connected apps page and remove the app in ChatGPT when finished.
 
 The Nomi server is deployed and tested, but an actual ChatGPT app link cannot be completed until its redirect URI/client registration is supplied. ChatGPT installation/public app distribution is separate from deploying the MCP server.
