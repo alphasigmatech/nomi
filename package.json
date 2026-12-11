@@ -30,7 +30,9 @@
     "test:member-database": "node scripts/verify-member-database.mjs",
     "test:member-ui": "node scripts/verify-member-ui.cjs",
     "test:ib-flow": "node scripts/verify-ib-flow.cjs",
-    "test:oauth": "node scripts/verify-oauth.cjs"
+    "test:oauth": "node scripts/verify-oauth.cjs",
+    "test:research-database": "node scripts/verify-research-database.mjs",
+    "test:research-ui": "node scripts/verify-research-ui.cjs"
   },
   "repository": {
     "type": "git",

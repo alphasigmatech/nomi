@@ -1,0 +1,653 @@
+"use client";
+import Link from "next/link";
+import { useEffect, useState, type FormEvent } from "react";
+import { AccountShell } from "../member/account-page";
+import { memberAPI, useMember, APIError } from "../member/member-provider";
+type Post = {
+  id: string;
+  version: number;
+  title: string;
+  category: string;
+  instrument: string;
+  kind: string;
+  content: string;
+  status: string;
+  updated_at: string;
+  published_at: string | null;
+};
+type Draft = Omit<Post, "id" | "updated_at" | "published_at"> & {
+  id: string | null;
+};
+const categories = ["Forex", "Commodities", "Stocks", "Crypto"];
+const kinds = ["Analysis", "Signal", "Mapping"];
+const empty = (): Draft => ({
+  id: null,
+  version: 0,
+  title: "",
+  category: "Forex",
+  instrument: "",
+  kind: "Analysis",
+  content: "",
+  status: "draft",
+});
+const date = (s: string | null) => (s ? new Date(s).toLocaleString() : "—");
+function Navigation() {
+  return (
+    <nav className="account-tabs">
+      <Link href="/research">Research library</Link>
+      <Link href="/account">Membership</Link>
+    </nav>
+  );
+}
+function Article({ post }: { post: Draft }) {
+  return (
+    <article className="research-article">
+      <div className="eyebrow">
+        {post.category} / {post.instrument} / {post.kind}
+      </div>
+      <h1>{post.title || "Untitled research"}</h1>
+      <div className="research-copy">
+        {post.content || "Your research preview appears here."}
+      </div>
+    </article>
+  );
+}
+export function ResearchLibrary() {
+  const member = useMember();
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [selected, setSelected] = useState<string | null>(null);
+  const [category, setCategory] = useState("All");
+  const [kind, setKind] = useState("All");
+  const [search, setSearch] = useState("");
+  const [error, setError] = useState("");
+  const [locked, setLocked] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [reload, setReload] = useState(0);
+  useEffect(() => {
+    let active = true;
+    setPosts([]);
+    setSelected(null);
+    setError("");
+    setLocked(false);
+    if (!member.user?.verified) {
+      setLoading(false);
+      return;
+    }
+    async function load() {
+      setLoading(true);
+      try {
+        const data = await memberAPI(
+          `/api/research?category=${category}&kind=${kind}`,
+        );
+        if (active) {
+          setPosts(data.posts);
+          setError("");
+          setLocked(false);
+        }
+      } catch (e) {
+        if (active) {
+          setPosts([]);
+          setSelected(null);
+          setLocked(e instanceof APIError && e.status === 403);
+          setError((e as Error).message);
+        }
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+    void load();
+    const timer = setInterval(load, 60000);
+    window.addEventListener("focus", load);
+    return () => {
+      active = false;
+      clearInterval(timer);
+      window.removeEventListener("focus", load);
+    };
+  }, [member.user?.id, member.user?.verified, category, kind, reload]);
+  const visible = posts.filter((p) =>
+    `${p.title} ${p.instrument}`.toLowerCase().includes(search.toLowerCase()),
+  );
+  const current = visible.find((p) => p.id === selected);
+  return (
+    <AccountShell>
+      <Navigation />
+      <div className="account-heading">
+        <div>
+          <div className="eyebrow">NOMI / PREMIUM RESEARCH</div>
+          <h1>Research library</h1>
+          <p>
+            Signals, chart mapping and analysis for your market preparation.
+          </p>
+        </div>
+        {member.user?.admin && (
+          <Link className="member-link" href="/research/admin">
+            Publisher →
+          </Link>
+        )}
+      </div>
+      {!member.ready ? (
+        <p>Loading membership…</p>
+      ) : !member.user?.verified ? (
+        <section className="panel account-body">
+          <h2>MEMBER ACCESS</h2>
+          <p>
+            Sign in with a verified account. Both verified IB registration and
+            an active subscription are required.
+          </p>
+          <Link href="/account">Sign in / view membership →</Link>
+        </section>
+      ) : (
+        <>
+          {error ? (
+            <section className="panel account-body">
+              <h2>{locked ? "RESEARCH LOCKED" : "RESEARCH UNAVAILABLE"}</h2>
+              <p role="alert">{error}</p>
+              {locked && (
+                <p>
+                  Broker: [BROKER_NAME]. Registration remains unavailable until
+                  a broker is configured. Manual subscription activation does
+                  not verify your IB registration.
+                </p>
+              )}
+              <Link href="/account">View membership requirements →</Link>
+              <button onClick={() => setReload((n) => n + 1)}>
+                Check again
+              </button>
+            </section>
+          ) : (
+            <>
+              <div className="research-filters">
+                <label>
+                  Category
+                  <select
+                    value={category}
+                    onChange={(e) => setCategory(e.target.value)}
+                  >
+                    {["All", ...categories].map((c) => (
+                      <option key={c}>{c}</option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Type
+                  <select
+                    value={kind}
+                    onChange={(e) => setKind(e.target.value)}
+                  >
+                    {["All", ...kinds].map((c) => (
+                      <option key={c}>{c}</option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Find research
+                  <input
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder="Title or instrument"
+                  />
+                </label>
+              </div>
+              {loading && <p role="status">Checking research access…</p>}
+              <div className="research-workspace">
+                <section className="panel">
+                  <h2>
+                    PUBLISHED RESEARCH{" "}
+                    <span className="hint">
+                      {visible.length} RESULTS · LATEST 100
+                    </span>
+                  </h2>
+                  {!loading && !visible.length && (
+                    <p className="account-body">
+                      No published research matches these filters.
+                    </p>
+                  )}
+                  {visible.map((p) => (
+                    <button
+                      className="research-list-item"
+                      aria-pressed={selected === p.id}
+                      key={p.id}
+                      onClick={() => setSelected(p.id)}
+                    >
+                      <span className="eyebrow">
+                        {p.category} / {p.instrument} / {p.kind}
+                      </span>
+                      <strong>{p.title}</strong>
+                      <small>
+                        Published {date(p.published_at)} · Updated{" "}
+                        {date(p.updated_at)}
+                      </small>
+                    </button>
+                  ))}
+                </section>
+                <section className="panel">
+                  <h2>
+                    RESEARCH READER <span className="hint">MEMBERS ONLY</span>
+                  </h2>
+                  {current ? (
+                    <Article post={current} />
+                  ) : (
+                    <p className="account-body">
+                      Select research to read it here.
+                    </p>
+                  )}
+                </section>
+              </div>
+            </>
+          )}
+        </>
+      )}
+    </AccountShell>
+  );
+}
+type Subscriber = {
+  user_id: string;
+  email: string;
+  ib_status: string;
+  subscription_status: string;
+  subscription_expires_at: string | null;
+  version: number;
+};
+function Subscriptions() {
+  const [email, setEmail] = useState("");
+  const [person, setPerson] = useState<Subscriber | null>(null);
+  const [audit, setAudit] = useState<
+    {
+      id: number;
+      new_status: string;
+      expires_at: string | null;
+      note: string;
+      created_at: string;
+    }[]
+  >([]);
+  const [expiry, setExpiry] = useState("");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [message, setMessage] = useState("");
+  async function lookup() {
+    const d = await memberAPI(
+      `/api/member/admin/subscriptions?email=${encodeURIComponent(email.trim())}`,
+    );
+    setPerson(d.members[0] ?? null);
+    setAudit(d.audit);
+    if (!d.members.length)
+      setMessage("No confirmed member found with that email.");
+  }
+  async function find(e: FormEvent) {
+    e.preventDefault();
+    setBusy(true);
+    setMessage("");
+    setPerson(null);
+    setAudit([]);
+    try {
+      await lookup();
+    } catch (e) {
+      setMessage((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  async function save(active: boolean) {
+    if (!person) return;
+    setBusy(true);
+    setMessage("");
+    try {
+      if (active && (!expiry || !Number.isFinite(new Date(expiry).getTime())))
+        throw new Error("Choose a future expiry.");
+      const d = await memberAPI("/api/member/admin/subscriptions", "POST", {
+        userId: person.user_id,
+        version: person.version,
+        active,
+        expiresAt: active ? new Date(expiry).toISOString() : null,
+        note,
+      });
+      await lookup();
+      setMessage(d.message);
+      setNote("");
+    } catch (e) {
+      setMessage((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <section className="panel">
+      <h2>
+        MANUAL SUBSCRIPTIONS <span className="hint">ADMIN ONLY</span>
+      </h2>
+      <div className="account-body">
+        <p>
+          Activate a time-limited subscription after confirming your pilot
+          arrangement. This does not charge the member or change IB
+          verification.
+        </p>
+        <form className="account-form" onSubmit={find}>
+          <label>
+            Member email
+            <input
+              type="email"
+              required
+              value={email}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setPerson(null);
+                setAudit([]);
+              }}
+            />
+          </label>
+          <button disabled={busy}>Find member</button>
+        </form>
+        {message && <p role="status">{message}</p>}
+        {person && (
+          <div className="account-form">
+            <p>
+              <strong>{person.email}</strong>
+              <br />
+              IB: {person.ib_status} · Subscription:{" "}
+              {person.subscription_status}
+              <br />
+              Expires: {date(person.subscription_expires_at)}
+            </p>
+            <label>
+              Expires at (your local time)
+              <input
+                type="datetime-local"
+                value={expiry}
+                onChange={(e) => setExpiry(e.target.value)}
+              />
+            </label>
+            <label>
+              Reason / reference
+              <input
+                maxLength={500}
+                value={note}
+                onChange={(e) => setNote(e.target.value)}
+                placeholder="Pilot activation or cancellation reason"
+              />
+            </label>
+            <div className="account-tabs">
+              <button
+                disabled={busy || !note.trim() || !expiry}
+                onClick={() => save(true)}
+              >
+                Activate / extend
+              </button>
+              <button
+                disabled={
+                  busy ||
+                  !note.trim() ||
+                  person.subscription_status !== "active"
+                }
+                onClick={() => save(false)}
+              >
+                Cancel subscription
+              </button>
+            </div>
+            <h3>Recent subscription changes</h3>
+            {audit.map((a) => (
+              <p key={a.id}>
+                {date(a.created_at)} · {a.new_status} · Expires{" "}
+                {date(a.expires_at)}
+                <br />
+                {a.note}
+              </p>
+            ))}
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+export function ResearchPublisher() {
+  const member = useMember();
+  const [posts, setPosts] = useState<Post[]>([]);
+  const [draft, setDraft] = useState<Draft>(empty);
+  const [preview, setPreview] = useState(false);
+  const [dirty, setDirty] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [message, setMessage] = useState("");
+  const canEdit = member.user?.verified && member.user.admin;
+  async function load() {
+    const d = await memberAPI("/api/research?admin=1");
+    setPosts(d.posts);
+  }
+  useEffect(() => {
+    let active = true;
+    setPosts([]);
+    setDraft(empty());
+    setDirty(false);
+    if (canEdit)
+      memberAPI("/api/research?admin=1")
+        .then((d) => {
+          if (active) setPosts(d.posts);
+        })
+        .catch((e) => {
+          if (active) setError(e.message);
+        });
+    return () => {
+      active = false;
+    };
+  }, [member.user?.id, canEdit]);
+  useEffect(() => {
+    const warn = (e: BeforeUnloadEvent) => {
+      if (dirty) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    };
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
+  function choose(p: Draft) {
+    if (dirty && !window.confirm("Discard unsaved research changes?")) return;
+    setDraft(p);
+    setDirty(false);
+    setPreview(false);
+    setError("");
+    setMessage("");
+  }
+  function change(key: keyof Draft, value: string) {
+    setDraft((d) => ({ ...d, [key]: value }));
+    setDirty(true);
+  }
+  async function save(status: string) {
+    setBusy(true);
+    setError("");
+    setMessage("");
+    try {
+      const d = await memberAPI("/api/research", "POST", { ...draft, status });
+      const fresh = await memberAPI(`/api/research?admin=1&id=${d.id}`);
+      setDraft(fresh.posts[0]);
+      setDirty(false);
+      await load();
+      setMessage(
+        status === "published"
+          ? "Published for eligible members."
+          : status === "archived"
+            ? "Archived. No longer visible in the member library."
+            : "Draft saved.",
+      );
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <AccountShell>
+      <Navigation />
+      <div className="account-heading">
+        <div>
+          <div className="eyebrow">NOMI / EDITORIAL DESK</div>
+          <h1>Research publisher</h1>
+          <p>Draft, preview and publish member research.</p>
+        </div>
+        <Link href="/account/admin">IB review queue →</Link>
+      </div>
+      {!member.ready ? (
+        <p>Checking administrator access…</p>
+      ) : !canEdit ? (
+        <section className="panel account-body">
+          <h2>ADMINISTRATOR ACCESS REQUIRED</h2>
+          <Link href="/account">Sign in with your administrator account →</Link>
+        </section>
+      ) : (
+        <>
+          {error && (
+            <p className="account-error" role="alert">
+              {error}
+            </p>
+          )}
+          {message && (
+            <p className="account-message" role="status">
+              {message}
+            </p>
+          )}
+          <div className="research-workspace">
+            <section className="panel">
+              <h2>
+                EDITORIAL QUEUE <span className="hint">LATEST 100</span>
+              </h2>
+              <div className="account-body">
+                <button disabled={busy} onClick={() => choose(empty())}>
+                  New research
+                </button>
+                <button
+                  disabled={busy}
+                  onClick={() => load().catch((e) => setError(e.message))}
+                >
+                  Refresh queue
+                </button>
+              </div>
+              {!posts.length && (
+                <p className="account-body">
+                  No research yet. Create your first draft.
+                </p>
+              )}
+              {posts.map((p) => (
+                <button
+                  disabled={busy}
+                  className="research-list-item"
+                  key={p.id}
+                  aria-pressed={draft.id === p.id}
+                  onClick={() => choose(p)}
+                >
+                  <span className="eyebrow">
+                    {p.status} / {p.category} / v{p.version}
+                  </span>
+                  <strong>{p.title}</strong>
+                  <small>Updated {date(p.updated_at)}</small>
+                </button>
+              ))}
+            </section>
+            <section className="panel">
+              <h2>
+                {preview ? "ADMIN PREVIEW" : "RESEARCH EDITOR"}{" "}
+                <span className="hint">
+                  {dirty ? "UNSAVED" : draft.status.toUpperCase()}
+                </span>
+              </h2>
+              <div className="account-body">
+                <div className="account-tabs">
+                  <button onClick={() => setPreview(!preview)}>
+                    {preview ? "Back to editor" : "Preview"}
+                  </button>
+                </div>
+                {preview ? (
+                  <Article post={draft} />
+                ) : (
+                  <div className="account-form">
+                    <label>
+                      Title
+                      <input
+                        maxLength={160}
+                        value={draft.title}
+                        onChange={(e) => change("title", e.target.value)}
+                      />
+                    </label>
+                    <div className="research-filters">
+                      <label>
+                        Category
+                        <select
+                          value={draft.category}
+                          onChange={(e) => change("category", e.target.value)}
+                        >
+                          {categories.map((c) => (
+                            <option key={c}>{c}</option>
+                          ))}
+                        </select>
+                      </label>
+                      <label>
+                        Research type
+                        <select
+                          value={draft.kind}
+                          onChange={(e) => change("kind", e.target.value)}
+                        >
+                          {kinds.map((c) => (
+                            <option key={c}>{c}</option>
+                          ))}
+                        </select>
+                      </label>
+                    </div>
+                    <label>
+                      Instrument
+                      <input
+                        maxLength={80}
+                        placeholder="XAUUSD"
+                        value={draft.instrument}
+                        onChange={(e) => change("instrument", e.target.value)}
+                      />
+                    </label>
+                    <label>
+                      Research content
+                      <textarea
+                        rows={16}
+                        maxLength={50000}
+                        value={draft.content}
+                        onChange={(e) => change("content", e.target.value)}
+                        placeholder="Context, thesis, levels, invalidation and risk notes…"
+                      />
+                    </label>
+                    <p className="muted">
+                      Plain text · {draft.content.length.toLocaleString()} /
+                      50,000 characters. Keep private research here; attachments
+                      are not supported in this release.
+                    </p>
+                  </div>
+                )}
+                <div className="account-tabs">
+                  <button disabled={busy} onClick={() => save("draft")}>
+                    Save draft
+                  </button>
+                  <button
+                    className="primary"
+                    disabled={busy}
+                    onClick={() => save("published")}
+                  >
+                    {draft.status === "published"
+                      ? "Update published research"
+                      : "Publish research"}
+                  </button>
+                  <button
+                    disabled={busy || !draft.id}
+                    onClick={() => save("archived")}
+                  >
+                    Archive
+                  </button>
+                </div>
+                {draft.status === "published" && (
+                  <p className="muted">
+                    Saving as a draft or archiving removes this post from the
+                    member library.
+                  </p>
+                )}
+              </div>
+            </section>
+          </div>
+          <Subscriptions key={member.user?.id} />
+        </>
+      )}
+    </AccountShell>
+  );
+}

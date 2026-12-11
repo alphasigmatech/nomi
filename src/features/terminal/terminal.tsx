@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import {
   useEffect,
   useRef,
@@ -123,9 +124,9 @@ export default function Terminal() {
         <a id="member" className="member-link" href="/account">
           {member.user ? "Account" : "Sign in / Join"}
         </a>
-        <button id="research" className="pro-button" onClick={openMembership}>
+        <Link id="research" className="pro-button" href="/research">
           Research <span>PRO</span>
-        </button>
+        </Link>
       </header>
       <MemberSyncStatus />
       <div className="toolbar">

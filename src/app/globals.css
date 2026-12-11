@@ -2628,3 +2628,16 @@ header #member {
 @media (max-width: 540px) {
   .account-social { grid-template-columns: 1fr; }
 }
+
+.research-workspace { display:grid; grid-template-columns:minmax(230px, 1fr) minmax(0, 2fr); gap:12px; margin:16px 0; align-items:start; }
+.research-filters { display:flex; gap:12px; flex-wrap:wrap; margin:16px 0; }
+.research-filters label { display:grid; gap:6px; flex:1; min-width:140px; }
+.research-filters input, .research-filters select, .account-form select { background:#0b1013; color:#dbe6ed; border:1px solid #2a343c; padding:10px; width:100%; }
+.research-list-item { display:grid; width:100%; text-align:left; gap:9px; padding:16px; border:0; border-bottom:1px solid #29333a; white-space:normal; overflow-wrap:anywhere; }
+.research-list-item[aria-pressed=true] { background:#16352c; border-left:3px solid #29dd91; }
+.research-list-item strong { font-size:14px; }
+.research-list-item small { color:#91a0ac; line-height:1.6; }
+.research-article { padding:24px; overflow-wrap:anywhere; }
+.research-article h1 { font-size:24px; line-height:1.4; }
+.research-copy { white-space:pre-wrap; line-height:1.9; font-size:14px; color:#d4dfe5; }
+@media(max-width:760px) { .research-workspace { grid-template-columns:1fr; } .research-article { padding:16px; } }

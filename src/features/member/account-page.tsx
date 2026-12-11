@@ -30,6 +30,9 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
         <Link className="member-link" href="/overview">
           ← Terminal
         </Link>
+        <Link className="member-link" href="/research">
+          Research
+        </Link>
         <Link className="member-link" href="/account">
           Account
         </Link>
@@ -379,7 +382,12 @@ export function AccountPage() {
                   </button>
                   <Link href="/account/password">Change password</Link>
                   {member.user.admin && (
-                    <Link href="/account/admin">IB review queue →</Link>
+                    <>
+                      <Link href="/account/admin">IB review queue →</Link>
+                      <Link href="/research/admin">
+                        Research publisher & subscriptions →
+                      </Link>
+                    </>
                   )}
                 </div>
                 <p className="muted">

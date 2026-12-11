@@ -1,0 +1,93 @@
+import {
+  authenticated,
+  body,
+  failure,
+  MemberError,
+  response,
+  sameOrigin,
+} from "../../../server/member/supabase";
+import { researchAdmin } from "../../../server/member/research";
+export async function GET(request: Request) {
+  try {
+    const { client } = await authenticated();
+    const params = new URL(request.url).searchParams;
+    const admin = params.get("admin") === "1";
+    if (admin) await researchAdmin();
+    else {
+      const access = await client.rpc("has_premium_access");
+      if (access.error) throw access.error;
+      if (access.data !== true)
+        throw new MemberError(
+          "Research requires verified IB registration and an active, unexpired subscription.",
+          403,
+        );
+    }
+    let query = client
+      .from("research_posts")
+      .select("*")
+      .order("updated_at", { ascending: false })
+      .limit(100);
+    if (!admin) query = query.eq("status", "published");
+    const category = params.get("category");
+    const kind = params.get("kind");
+    const id = params.get("id");
+    if (category && category !== "All") query = query.eq("category", category);
+    if (kind && kind !== "All") query = query.eq("kind", kind);
+    if (id) {
+      if (!/^[0-9a-f-]{36}$/i.test(id))
+        throw new MemberError("Invalid research ID.", 400);
+      query = query.eq("id", id);
+    }
+    const { data, error } = await query;
+    if (error) throw error;
+    return response({ posts: data });
+  } catch (error) {
+    return failure(error);
+  }
+}
+export async function POST(request: Request) {
+  try {
+    sameOrigin(request);
+    const { client } = await researchAdmin();
+    const p = await body(request);
+    if (
+      (p.id !== null && !/^[0-9a-f-]{36}$/i.test(p.id || "")) ||
+      !Number.isSafeInteger(p.version) ||
+      p.version < 0 ||
+      typeof p.title !== "string" ||
+      !p.title.trim() ||
+      p.title.length > 160 ||
+      !["Forex", "Commodities", "Stocks", "Crypto"].includes(p.category) ||
+      typeof p.instrument !== "string" ||
+      !p.instrument.trim() ||
+      p.instrument.length > 80 ||
+      !["Analysis", "Signal", "Mapping"].includes(p.kind) ||
+      typeof p.content !== "string" ||
+      !p.content.trim() ||
+      p.content.length > 50000 ||
+      !["draft", "published", "archived"].includes(p.status)
+    )
+      throw new MemberError(
+        "Complete all research fields within their limits.",
+        400,
+      );
+    const { data, error } = await client.rpc("save_research", {
+      p_id: p.id,
+      p_version: p.version,
+      p_title: p.title,
+      p_category: p.category,
+      p_instrument: p.instrument,
+      p_kind: p.kind,
+      p_content: p.content,
+      p_status: p.status,
+    });
+    if (error)
+      throw new MemberError(
+        "Could not save. Reload the post; another administrator may have edited it.",
+        409,
+      );
+    return response({ id: data, message: "Research saved." });
+  } catch (error) {
+    return failure(error);
+  }
+}
