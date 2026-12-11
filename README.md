@@ -169,3 +169,17 @@ Automated signals, trade execution, backtesting, broker-account connections and 
 ![Dashboard desktop](docs/design/dashboard-desktop.png)
 
 [Mobile dashboard](docs/design/dashboard-mobile.png)
+
+### Resizing and official macro context
+
+Each Overview panel has Standard/Full width and Fit content/preset-height controls, plus a bottom grip for pointer/touch height resizing (320–1100px). Sizes persist in `nomi-dashboard-v1`; existing order and collapse preferences migrate without losing settings. Reset layout clears sizes too. Full width becomes a single column on mobile. Fixed-height panels scroll their contents, while hosted chart frames adjust to the selected height.
+
+Two new panels are labelled **United States**; this initial geography does not select Nomi’s eventual target market or broker. Macro indicators use the BLS public API: LNS14000000 (seasonally adjusted unemployment), CUUR0000SA0 (all-items urban CPI, not seasonally adjusted; year-over-year change calculated using the same month one year earlier), and CES0000000001 (seasonally adjusted total nonfarm payrolls; month-over-month difference in thousands). Missing comparison months produce unavailable values, not zeros. BLS observations can be revised.
+
+Yield curve uses the Treasury’s official daily par-yield XML, showing the latest available observation on or before the current UTC date and the preceding available observation. It includes 1M through 30Y maturities, an exact-value table, and the 10Y minus 2Y spread in basis points. Maturity labels are equally spaced; missing points break the chart line. This is a par-yield curve, not a zero-coupon curve or a forecast.
+
+`/api/context` fetches official sources server-side with timeouts and six-hour Next.js fetch caching; responses are publicly cached for an hour (only a minute for partial errors). No API key is required for these selected public endpoints. BLS public API quotas still apply; higher traffic or more series may require registered access and a scheduled shared cache. The source links, observation month/date and UTC last-check time are visible. Last-check time is separate from the source observation period and is not a publication timestamp. Source failures stay unavailable; no synthetic fallback data is used.
+
+Development in a proxy-based Cloud environment may require `NODE_USE_ENV_PROXY=1 npm start` on Node 24. This is an environment setting, not a production provider proxy.
+
+Validation: `node scripts/verify-official-data.mjs` checks source parsing and economic calculations; `node scripts/verify-macro.cjs` checks official data rendering, resize persistence, mobile sizing and partial outages.

@@ -1,12 +1,27 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode, type CSSProperties } from "react";
 
-const ids = ["snapshot", "heatmap", "calendar", "shortcuts"] as const;
+const ids = [
+  "snapshot",
+  "heatmap",
+  "calendar",
+  "shortcuts",
+  "macro",
+  "yield",
+] as const;
 type PanelId = (typeof ids)[number];
-type Preferences = { order: PanelId[]; collapsed: PanelId[] };
+type Preferences = {
+  order: PanelId[];
+  collapsed: PanelId[];
+  sizes: Partial<Record<PanelId, { wide: boolean; height: number | null }>>;
+};
 const storageKey = "nomi-dashboard-v1";
-const defaults = (): Preferences => ({ order: [...ids], collapsed: [] });
+const defaults = (): Preferences => ({
+  order: [...ids],
+  collapsed: [],
+  sizes: {},
+});
 const isId = (id: unknown): id is PanelId => ids.includes(id as PanelId);
 function parsePreferences(raw: string | null): Preferences {
   if (!raw) return defaults();
@@ -16,6 +31,21 @@ function parsePreferences(raw: string | null): Preferences {
     ? [...new Set<PanelId>(value.order.filter(isId))]
     : [];
   return {
+    sizes: Object.fromEntries(
+      ids.map((id) => {
+        const size = value.sizes?.[id];
+        return [
+          id,
+          {
+            wide: size?.wide === true,
+            height:
+              typeof size?.height === "number" && Number.isFinite(size.height)
+                ? Math.max(320, Math.min(1100, size.height))
+                : null,
+          },
+        ];
+      }),
+    ),
     order: [...order, ...ids.filter((id) => !order.includes(id))],
     collapsed: Array.isArray(value.collapsed)
       ? [...new Set<PanelId>(value.collapsed.filter(isId))]
@@ -95,11 +125,25 @@ export function Dashboard({
           {preferences.order.map((id, index) => {
             const panel = panels[id];
             const collapsed = preferences.collapsed.includes(id);
+            const size = preferences.sizes[id] ?? { wide: false, height: null };
+            const resize = (next: typeof size) =>
+              save(
+                { ...preferences, sizes: { ...preferences.sizes, [id]: next } },
+                `${panel.title} resized.`,
+              );
             return (
               <section
                 key={id}
                 data-dashboard-panel={id}
                 className={`panel dashboard-panel ${collapsed ? "is-collapsed" : ""} ${dragged === id ? "is-dragging" : ""}`}
+                style={
+                  {
+                    "--panel-height": size.height
+                      ? `${size.height}px`
+                      : undefined,
+                  } as CSSProperties
+                }
+                data-wide={size.wide}
                 aria-labelledby={`panel-heading-${id}`}
                 onDragOver={(event) => {
                   if (dragged && dragged !== id) event.preventDefault();
@@ -165,9 +209,126 @@ export function Dashboard({
                     </button>
                   </div>
                 </div>
-                <div id={`panel-body-${id}`} hidden={collapsed}>
+                {!collapsed && (
+                  <div className="panel-size-controls">
+                    <label>
+                      Width{" "}
+                      <select
+                        aria-label={`${panel.title} width`}
+                        value={size.wide ? "wide" : "standard"}
+                        onChange={(e) =>
+                          resize({ ...size, wide: e.target.value === "wide" })
+                        }
+                      >
+                        <option value="standard">Standard</option>
+                        <option value="wide">Full width</option>
+                      </select>
+                    </label>
+                    <label>
+                      Height{" "}
+                      <select
+                        aria-label={`${panel.title} height`}
+                        value={size.height ?? "auto"}
+                        onChange={(e) =>
+                          resize({
+                            ...size,
+                            height:
+                              e.target.value === "auto"
+                                ? null
+                                : Number(e.target.value),
+                          })
+                        }
+                      >
+                        <option value="auto">Fit content</option>
+                        {[
+                          ...new Set([
+                            360,
+                            520,
+                            720,
+                            960,
+                            ...(size.height ? [size.height] : []),
+                          ]),
+                        ]
+                          .sort((a, b) => a - b)
+                          .map((h) => (
+                            <option key={h} value={h}>
+                              {h}px
+                            </option>
+                          ))}
+                      </select>
+                    </label>
+                  </div>
+                )}
+                <div
+                  className="resizable-panel-body"
+                  id={`panel-body-${id}`}
+                  hidden={collapsed}
+                >
                   {!collapsed && panel.content}
                 </div>
+                {!collapsed && (
+                  <div
+                    className="panel-resize-grip"
+                    title="Drag to resize height"
+                    aria-hidden="true"
+                    onPointerDown={(event) => {
+                      event.currentTarget.setPointerCapture(event.pointerId);
+                      event.currentTarget.dataset.startY = String(
+                        event.clientY,
+                      );
+                      event.currentTarget.dataset.startHeight = String(
+                        document
+                          .getElementById(`panel-body-${id}`)
+                          ?.getBoundingClientRect().height ?? 520,
+                      );
+                    }}
+                    onPointerMove={(event) => {
+                      if (
+                        !event.currentTarget.hasPointerCapture(event.pointerId)
+                      )
+                        return;
+                      const height = Math.round(
+                        Math.max(
+                          320,
+                          Math.min(
+                            1100,
+                            Number(event.currentTarget.dataset.startHeight) +
+                              event.clientY -
+                              Number(event.currentTarget.dataset.startY),
+                          ),
+                        ),
+                      );
+                      event.currentTarget
+                        .closest("section")
+                        ?.style.setProperty("--panel-height", `${height}px`);
+                    }}
+                    onPointerUp={(event) => {
+                      if (
+                        !event.currentTarget.hasPointerCapture(event.pointerId)
+                      )
+                        return;
+                      const height = parseInt(
+                        event.currentTarget
+                          .closest("section")
+                          ?.style.getPropertyValue("--panel-height") ?? "",
+                      );
+                      event.currentTarget.releasePointerCapture(
+                        event.pointerId,
+                      );
+                      if (Number.isFinite(height)) resize({ ...size, height });
+                    }}
+                    onPointerCancel={(event) => {
+                      event.currentTarget
+                        .closest("section")
+                        ?.style.setProperty(
+                          "--panel-height",
+                          size.height ? `${size.height}px` : "",
+                        );
+                    }}
+                  >
+                    ⋯
+                  </div>
+                )}
                 {collapsed && (
                   <p className="collapsed-summary">
                     {panel.source} · Collapsed

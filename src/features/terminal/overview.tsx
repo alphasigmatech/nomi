@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { OfficialPanel } from "./macro-panels";
 import { Dashboard } from "./dashboard";
 import type { WatchItem } from "./watcher-model";
 
@@ -262,6 +263,16 @@ export function Overview({
   return (
     <Dashboard
       panels={{
+        macro: {
+          title: "Macro indicators",
+          source: "U.S. Bureau of Labor Statistics",
+          content: <OfficialPanel kind="macro" />,
+        },
+        yield: {
+          title: "Yield curve",
+          source: "U.S. Treasury",
+          content: <OfficialPanel kind="yield" />,
+        },
         snapshot: {
           title: "Market snapshot",
           source: "TradingView",
