@@ -1,4 +1,5 @@
 "use client";
+import { validAuthorizationId } from "../../lib/oauth-authorization";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { memberAPI, MemberSyncStatus, useMember } from "./member-provider";
@@ -49,7 +50,7 @@ export function AccountPage() {
     const pending = sessionStorage.getItem("nomi-mcp-resume");
     if (pending) {
       sessionStorage.removeItem("nomi-mcp-resume");
-      if (/^[0-9a-f-]{36}$/i.test(pending))
+      if (validAuthorizationId(pending))
         window.location.assign(
           "/oauth/consent?authorization_id=" + encodeURIComponent(pending),
         );

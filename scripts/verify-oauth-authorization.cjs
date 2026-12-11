@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict');const {spawn}=require('node:child_process');const {chromium}=require('playwright');
+(async()=>{const base='http://localhost:3112',id='abcdef0123456789abcdef0123456789';const server=spawn(process.execPath,['node_modules/next/dist/bin/next','start','-p','3112'],{stdio:'ignore',env:{...process.env,SUPABASE_URL:'https://amtqhvbqtvnerxdjizgk.supabase.co',SUPABASE_PUBLISHABLE_KEY:'test-only-publishable',APP_URL:'https://nomi-pied.vercel.app'}});let browser;
+try{for(let i=0;i<100;i++){try{if((await fetch(base+'/account')).ok)break}catch{}await new Promise(r=>setTimeout(r,100));}
+for(const good of [id,'33333333-3333-4333-8333-333333333333']){
+ assert.equal((await fetch(base+'/api/mcp/consent?authorization_id='+good)).status,401,'Valid ID must reach authentication, not fail format validation');
+ assert.equal((await fetch(base+'/api/mcp/consent',{method:'POST',headers:{Origin:base,'Content-Type':'application/json'},body:JSON.stringify({authorizationId:good,action:'approve',allowDrafts:false})})).status,401);
+}
+for(const bad of ['', '../bad', 'x'.repeat(129),'<script>'])assert.equal((await fetch(base+'/api/mcp/consent?authorization_id='+encodeURIComponent(bad))).status,400);
+browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--no-sandbox']});const context=await browser.newContext();let signedIn=false;
+await context.route('**/api/member',r=>r.fulfill({json:{configured:true,user:signedIn?{id:'22222222-2222-4222-8222-222222222222',email:'test@example.com',verified:true,admin:true}:null,broker:{configured:false}}}));
+await context.route('**/api/member/preferences',r=>r.fulfill({json:{preferences:null,version:0}}));await context.route('**/api/member/ib',r=>r.fulfill({json:{request:null,subscription:{subscription_status:'inactive'},premiumAccess:false}}));await context.route('**/api/member/oauth',r=>r.fulfill({json:{providers:{google:true,github:true}}}));
+await context.route('**/api/mcp/consent**',r=>{assert.equal(new URL(r.request().url()).searchParams.get('authorization_id'),id);return r.fulfill({json:{authorizationId:id,clientId:'test',clientName:'ChatGPT',redirectURI:'https://chatgpt.com/connector/oauth/test',scopes:'email',canDraft:true}})});
+const page=await context.newPage();await page.goto(base+'/oauth/consent?authorization_id='+id);await page.getByRole('link',{name:'Sign in to Nomi →'}).click();assert.equal(await page.evaluate(()=>sessionStorage.getItem('nomi-mcp-resume')),id);signedIn=true;await page.goto(base+'/account');await page.waitForURL('**/oauth/consent?authorization_id='+id);await page.getByRole('button',{name:'Connect to Nomi',exact:true}).waitFor();assert.equal(await page.evaluate(()=>sessionStorage.getItem('nomi-mcp-resume')),null);
+console.log('PASS: opaque 32-character and UUID authorization IDs reach GET/POST authentication; malformed IDs rejected; guest login resumes the original consent request.');
+}finally{await browser?.close();server.kill();}})().catch(e=>{console.error(e);process.exitCode=1});

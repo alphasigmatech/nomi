@@ -6,8 +6,7 @@ import {
   response,
   sameOrigin,
 } from "../../../../server/member/supabase";
-const validId = (id: unknown) =>
-  typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id);
+import { validAuthorizationId as validId } from "../../../../lib/oauth-authorization";
 function allowedRedirect(url: string) {
   try {
     const u = new URL(url);

@@ -1,4 +1,5 @@
 "use client";
+import { validAuthorizationId } from "../../lib/oauth-authorization";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AccountShell } from "../member/account-page";
@@ -67,7 +68,7 @@ export function ConsentPage({ authorizationId }: { authorizationId: string }) {
             <Link
               href="/account"
               onClick={() => {
-                if (/^[0-9a-f-]{36}$/i.test(authorizationId))
+                if (validAuthorizationId(authorizationId))
                   sessionStorage.setItem("nomi-mcp-resume", authorizationId);
               }}
             >
