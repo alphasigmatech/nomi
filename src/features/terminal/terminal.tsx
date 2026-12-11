@@ -259,7 +259,25 @@ export default function Terminal() {
               }}
             />
           ) : view === "screener" ? (
-            <Screener category={category} />
+            <Screener
+              category={category}
+              items={items}
+              loaded={loaded}
+              onToggleStar={(item) => {
+                if (items.some((existing) => existing.symbol === item.symbol)) {
+                  remove(item.symbol);
+                } else {
+                  save([...items, item]);
+                  setNotice(`${item.symbol} added and starred.`);
+                }
+              }}
+              onOpenChart={(symbol) => {
+                setSelected(symbol);
+                setWatchCategory("All");
+                setFilter("");
+                setView("watcher");
+              }}
+            />
           ) : (
             <>
               <section className="panel">

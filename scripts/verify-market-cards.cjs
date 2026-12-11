@@ -69,6 +69,57 @@ const stub = require("./tradingview-stub.cjs");
     await page.locator('[data-view="watcher"]').click();
     assert.equal(await page.locator(".market-card iframe").count(), 0);
     assert.equal(await page.locator(".watcher-row").count(), 0);
+    await page.setViewportSize({ width: 1823, height: 1301 });
+    await page.locator('[data-view="screener"]').click();
+    await page.locator('[data-category="Commodities"]').click();
+    const gold = page.locator('[data-market-symbol="OANDA:XAUUSD"]');
+    await gold
+      .getByRole("button", { name: "Add OANDA:XAUUSD to Watcher", exact: true })
+      .click();
+    assert.equal(
+      await gold.locator(".market-card-star").getAttribute("aria-pressed"),
+      "true",
+    );
+    assert.equal(await page.locator(".market-card-grid").count(), 1);
+    await page.reload();
+    await page.locator('[data-view="screener"]').click();
+    await page.locator('[data-category="Commodities"]').click();
+    assert.equal(
+      await gold.locator(".market-card-star").getAttribute("aria-pressed"),
+      "true",
+    );
+    await gold
+      .locator(".market-card-open")
+      .click({ position: { x: 30, y: 95 } });
+    assert.equal(
+      await page.locator("#detail h2").textContent(),
+      "OANDA:XAUUSD",
+    );
+    assert.equal(await page.locator(".watcher-row").count(), 1);
+    await page.locator('[data-view="screener"]').click();
+    await gold
+      .getByRole("button", {
+        name: "Remove OANDA:XAUUSD from Watcher",
+        exact: true,
+      })
+      .click();
+    assert.equal(
+      await gold.locator(".market-card-star").getAttribute("aria-pressed"),
+      "false",
+    );
+    await gold.locator(".market-card-open").focus();
+    await page.keyboard.press("Enter");
+    assert.equal(
+      await page.locator("#detail h2").textContent(),
+      "OANDA:XAUUSD",
+    );
+    assert.equal(await page.locator(".watcher-row").count(), 0);
+    assert.deepEqual(
+      await page.evaluate(() =>
+        JSON.parse(localStorage.getItem("nomi-watcher-v2")),
+      ),
+      [],
+    );
     assert.deepEqual(errors, []);
     console.log(
       "PASS: all four card categories, responsive columns, full screener toggle, widget cleanup and independent Watcher.",

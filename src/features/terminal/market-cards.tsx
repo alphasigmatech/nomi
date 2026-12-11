@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import type { Category } from "./watcher-model";
+import type { Category, WatchItem } from "./watcher-model";
 
 type Instrument = { name: string; symbol: string };
 const instruments: Record<Category, Instrument[]> = {
@@ -60,7 +60,25 @@ const instruments: Record<Category, Instrument[]> = {
   ],
 };
 
-function MarketCard({ instrument }: { instrument: Instrument }) {
+export interface MarketCardActions {
+  items: WatchItem[];
+  loaded: boolean;
+  onToggleStar: (item: WatchItem) => void;
+  onOpenChart: (symbol: string) => void;
+}
+
+function MarketCard({
+  instrument,
+  category,
+  starred,
+  loaded,
+  onToggleStar,
+  onOpenChart,
+}: {
+  instrument: Instrument;
+  category: Category;
+  starred: boolean;
+} & Omit<MarketCardActions, "items">) {
   const host = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState("loading");
   const [attempt, setAttempt] = useState(0);
@@ -85,6 +103,7 @@ function MarketCard({ instrument }: { instrument: Instrument }) {
         frame?.removeEventListener("load", ready);
         frame = next;
         frame.title = `${instrument.name} TradingView mini chart`;
+        frame.tabIndex = -1;
         frame.addEventListener("load", ready);
       }
     });
@@ -120,9 +139,24 @@ function MarketCard({ instrument }: { instrument: Instrument }) {
   }, [instrument, attempt]);
   return (
     <article className="market-card" data-market-symbol={instrument.symbol}>
+      <button
+        className="market-card-open"
+        aria-label={`Open ${instrument.symbol} chart`}
+        onClick={() => onOpenChart(instrument.symbol)}
+      />
       <div className="market-card-heading">
         <h3 title={instrument.name}>{instrument.name}</h3>
         <span>1D</span>
+        <button
+          className="market-card-star"
+          disabled={!loaded}
+          aria-pressed={starred}
+          aria-label={`${starred ? "Remove" : "Add"} ${instrument.symbol} ${starred ? "from" : "to"} Watcher`}
+          title={starred ? "Remove from Watcher" : "Add to Watcher"}
+          onClick={() => onToggleStar({ symbol: instrument.symbol, category })}
+        >
+          {starred ? "★" : "☆"}
+        </button>
       </div>
       <div className="market-card-chart">
         <div ref={host} className="tradingview-widget-container" />
@@ -150,7 +184,11 @@ function MarketCard({ instrument }: { instrument: Instrument }) {
   );
 }
 
-export function MarketCards({ category }: { category: Category }) {
+export function MarketCards({
+  category,
+  items,
+  ...actions
+}: { category: Category } & MarketCardActions) {
   return (
     <>
       <p className="note">
@@ -160,12 +198,18 @@ export function MarketCards({ category }: { category: Category }) {
       </p>
       <div className="market-card-grid">
         {instruments[category].map((instrument) => (
-          <MarketCard key={instrument.symbol} instrument={instrument} />
+          <MarketCard
+            key={instrument.symbol}
+            instrument={instrument}
+            category={category}
+            starred={items.some((item) => item.symbol === instrument.symbol)}
+            {...actions}
+          />
         ))}
       </div>
       <p className="note">
         Cards are a curated snapshot, not an exhaustive symbol universe. To
-        follow an instrument, add its exchange-qualified symbol to Nomi Watcher.
+        follow an instrument, star its card. Click a card to open its chart.
       </p>
     </>
   );

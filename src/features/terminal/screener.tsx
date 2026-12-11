@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { MarketCards } from "./market-cards";
+import { MarketCards, type MarketCardActions } from "./market-cards";
 import type { Category } from "./watcher-model";
 
 const feeds = {
@@ -64,7 +64,10 @@ const feeds = {
   },
 } as const;
 
-export function Screener({ category }: { category: Category }) {
+export function Screener({
+  category,
+  ...actions
+}: { category: Category } & MarketCardActions) {
   const [mode, setMode] = useState<"cards" | "full">("cards");
   return (
     <div className="screener-workspace">
@@ -94,7 +97,9 @@ export function Screener({ category }: { category: Category }) {
               : "EXPLORE & FILTER"}
           </span>
         </div>
-        {mode === "cards" && <MarketCards key={category} category={category} />}
+        {mode === "cards" && (
+          <MarketCards key={category} category={category} {...actions} />
+        )}
       </section>
       {mode === "full" && (
         <EmbeddedScreener key={category} category={category} />

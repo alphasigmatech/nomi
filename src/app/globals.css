@@ -2193,3 +2193,42 @@ header #member {
     display: none;
   }
 }
+
+.market-card-open {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.market-card-open:hover {
+  background: rgba(255, 255, 255, 0.025);
+}
+.market-card-open:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: -2px;
+}
+.market-card-star {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 20px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.market-card-star[aria-pressed="true"] {
+  color: var(--amber);
+}
+.market-card-star:focus-visible {
+  outline: 2px solid var(--green);
+}
+.market-card-status {
+  position: relative;
+  z-index: 2;
+}
