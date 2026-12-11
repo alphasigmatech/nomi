@@ -2335,3 +2335,59 @@ header #member {
     flex-wrap: wrap;
   }
 }
+
+.watcher-category-divider {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 6px 0 0;
+  padding: 4px 2px;
+  font-size: 11px;
+  color: var(--muted);
+}
+.watcher-category-divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+.watcher-category-divider span {
+  font-size: 9px;
+}
+.watcher-card-slot {
+  min-width: 0;
+}
+.watcher-card-slot.drop-target {
+  outline: 2px solid var(--green);
+  outline-offset: 1px;
+}
+.watcher-drag-handle {
+  position: relative;
+  z-index: 2;
+  flex-shrink: 0;
+  border: 0;
+  padding: 0 3px;
+  background: transparent;
+  color: var(--muted);
+  cursor: grab;
+  touch-action: none;
+  min-height: 28px;
+}
+.watcher-drag-handle:active {
+  cursor: grabbing;
+}
+.watcher-drag-handle:focus-visible {
+  outline: 2px solid var(--green);
+}
+.watcher-order-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.watcher-card-grid[data-dragging] iframe {
+  pointer-events: none;
+}

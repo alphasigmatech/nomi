@@ -68,3 +68,23 @@ export function knownSymbol(input: string) {
     (item) => item.alias === query || item.symbol === query,
   );
 }
+
+export function reorderWatchlist(
+  items: WatchItem[],
+  source: string,
+  target: string,
+): WatchItem[] {
+  const from = items.findIndex((item) => item.symbol === source);
+  const to = items.findIndex((item) => item.symbol === target);
+  if (
+    from < 0 ||
+    to < 0 ||
+    from === to ||
+    items[from].category !== items[to].category
+  )
+    return items;
+  const next = [...items];
+  const [moved] = next.splice(from, 1);
+  next.splice(to, 0, moved);
+  return next;
+}

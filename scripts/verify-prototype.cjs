@@ -72,7 +72,7 @@ const stub = require("./tradingview-stub.cjs");
     await add("FX:EURUSD", "Forex");
     await add("COINBASE:BTCUSD", "Crypto");
     await add("COMEX:GC1!", "Commodities");
-    assert.equal(await page.locator(".watcher-group").count(), 4);
+    assert.equal(await page.locator(".watcher-category-divider").count(), 4);
     await page.reload();
     await page.waitForFunction(
       () => document.querySelector("#saved-count").textContent === "4",

@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import type { Category, WatchItem } from "./watcher-model";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import { categories, type Category, type WatchItem } from "./watcher-model";
 
 type Instrument = { name: string; symbol: string };
 const instruments: Record<Category, Instrument[]> = {
@@ -75,11 +75,13 @@ function MarketCard({
   onToggleStar,
   onOpenChart,
   selected = false,
+  reorderHandle,
 }: {
   instrument: Instrument;
   category: Category;
   starred: boolean;
   selected?: boolean;
+  reorderHandle?: ReactNode;
 } & Omit<MarketCardActions, "items">) {
   const host = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState("loading");
@@ -152,6 +154,7 @@ function MarketCard({
         onClick={() => onOpenChart(instrument.symbol)}
       />
       <div className="market-card-heading">
+        {reorderHandle}
         <h3 title={instrument.name}>{instrument.name}</h3>
         <span>1D</span>
         <button
@@ -225,24 +228,152 @@ export function MarketCards({
 export function WatcherCards({
   items,
   selected,
+  onReorder,
   ...actions
-}: MarketCardActions & { selected: string | null }) {
+}: MarketCardActions & {
+  selected: string | null;
+  onReorder: (source: string, target: string) => void;
+}) {
+  const [target, setTarget] = useState<string | null>(null);
+  const [dragging, setDragging] = useState<string | null>(null);
+  const [announcement, setAnnouncement] = useState("");
+  const dropTarget = useRef<string | null>(null);
+  const activePointer = useRef<number | null>(null);
+  const finish = () => {
+    activePointer.current = null;
+    dropTarget.current = null;
+    setTarget(null);
+    setDragging(null);
+  };
+  const move = (source: string, destination: string) => {
+    onReorder(source, destination);
+    setAnnouncement(`${source} moved. Order saved in this browser.`);
+  };
   return (
-    <div className="market-card-grid watcher-card-grid">
-      {items.map((item) => (
-        <MarketCard
-          key={item.symbol}
-          instrument={
-            instruments[item.category].find(
-              (instrument) => instrument.symbol === item.symbol,
-            ) ?? { symbol: item.symbol, name: item.symbol }
-          }
-          category={item.category}
-          starred={true}
-          selected={selected === item.symbol}
-          {...actions}
-        />
-      ))}
-    </div>
+    <>
+      <p className="note">
+        Drag ⋮⋮ to reorder within a category. Arrow keys also move cards.
+      </p>
+      <span className="watcher-order-status" role="status">
+        {announcement}
+      </span>
+      <div
+        className="market-card-grid watcher-card-grid"
+        data-dragging={dragging || undefined}
+      >
+        {categories.flatMap((category) => {
+          const group = items.filter((item) => item.category === category);
+          if (!group.length) return [];
+          return [
+            <h3 className="watcher-category-divider" key={category}>
+              {category}
+              <span>{group.length}</span>
+            </h3>,
+            ...group.map((item, index) => (
+              <div
+                className={`watcher-card-slot${target === item.symbol ? " drop-target" : ""}`}
+                key={item.symbol}
+                data-reorder-symbol={item.symbol}
+              >
+                <MarketCard
+                  instrument={
+                    instruments[item.category].find(
+                      (instrument) => instrument.symbol === item.symbol,
+                    ) ?? { symbol: item.symbol, name: item.symbol }
+                  }
+                  category={item.category}
+                  starred={true}
+                  selected={selected === item.symbol}
+                  {...actions}
+                  reorderHandle={
+                    <button
+                      type="button"
+                      className="watcher-drag-handle"
+                      aria-label={`Reorder ${item.symbol}`}
+                      title="Drag to reorder; use arrow keys"
+                      onPointerDown={(event) => {
+                        if (event.button !== 0) return;
+                        event.preventDefault();
+                        event.currentTarget.focus();
+                        event.currentTarget.setPointerCapture(event.pointerId);
+                        activePointer.current = event.pointerId;
+                        setDragging(item.symbol);
+                      }}
+                      onPointerMove={(event) => {
+                        if (
+                          activePointer.current !== event.pointerId ||
+                          !event.currentTarget.hasPointerCapture(
+                            event.pointerId,
+                          )
+                        )
+                          return;
+                        const scroll = event.currentTarget.closest(
+                          ".watcher-favourites-content",
+                        );
+                        if (scroll) {
+                          const box = scroll.getBoundingClientRect();
+                          if (event.clientY < box.top + 40)
+                            scroll.scrollBy(0, -20);
+                          else if (event.clientY > box.bottom - 40)
+                            scroll.scrollBy(0, 20);
+                        }
+                        const symbol = document
+                          .elementFromPoint(event.clientX, event.clientY)
+                          ?.closest<HTMLElement>("[data-reorder-symbol]")
+                          ?.dataset.reorderSymbol;
+                        const valid =
+                          group.some(
+                            (candidate) => candidate.symbol === symbol,
+                          ) && symbol !== item.symbol
+                            ? symbol!
+                            : null;
+                        dropTarget.current = valid;
+                        setTarget(valid);
+                      }}
+                      onPointerUp={(event) => {
+                        if (
+                          activePointer.current !== event.pointerId ||
+                          !event.currentTarget.hasPointerCapture(
+                            event.pointerId,
+                          )
+                        )
+                          return;
+                        const destination = dropTarget.current;
+                        event.currentTarget.releasePointerCapture(
+                          event.pointerId,
+                        );
+                        finish();
+                        if (destination) move(item.symbol, destination);
+                      }}
+                      onPointerCancel={finish}
+                      onLostPointerCapture={finish}
+                      onKeyDown={(event) => {
+                        if (event.key === "Escape") {
+                          finish();
+                          return;
+                        }
+                        const direction = ["ArrowLeft", "ArrowUp"].includes(
+                          event.key,
+                        )
+                          ? -1
+                          : ["ArrowRight", "ArrowDown"].includes(event.key)
+                            ? 1
+                            : 0;
+                        if (!direction) return;
+                        event.preventDefault();
+                        const destination = group[index + direction];
+                        if (destination) move(item.symbol, destination.symbol);
+                      }}
+                    >
+                      ⋮⋮
+                    </button>
+                  }
+                />
+              </div>
+            )),
+          ];
+        })}
+      </div>
+    </>
   );
 }

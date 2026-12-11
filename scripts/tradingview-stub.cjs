@@ -1,6 +1,7 @@
 // A deterministic stand-in for the external widget, used only in browser tests.
 module.exports = `(() => {
  const script = document.currentScript;
+ if (!script?.parentElement) return;
  const config = JSON.parse(script.textContent);
  const frame = document.createElement('iframe');
  frame.dataset.symbol = config.symbol;

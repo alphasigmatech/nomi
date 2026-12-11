@@ -10,6 +10,7 @@ import {
   categories,
   legacySymbols,
   parseWatchlist,
+  reorderWatchlist,
   validSymbol,
   knownSymbol,
   watcherKey,
@@ -354,25 +355,16 @@ export default function Terminal() {
                         : "Star market cards in Screener to add favourites."}
                     </div>
                   ) : (
-                    categories.map((c) => {
-                      const group = visible.filter(
-                        (item) => item.category === c,
-                      );
-                      return group.length ? (
-                        <section key={c} className="watcher-group">
-                          <h3>
-                            {c} <span>{group.length} STARRED</span>
-                          </h3>
-                          <WatcherCards
-                            items={group}
-                            selected={activeSymbol}
-                            loaded={loaded}
-                            onToggleStar={(item) => remove(item.symbol)}
-                            onOpenChart={setSelected}
-                          />
-                        </section>
-                      ) : null;
-                    })
+                    <WatcherCards
+                      items={visible}
+                      selected={activeSymbol}
+                      loaded={loaded}
+                      onToggleStar={(item) => remove(item.symbol)}
+                      onOpenChart={setSelected}
+                      onReorder={(source, target) =>
+                        save(reorderWatchlist(items, source, target))
+                      }
+                    />
                   )}
                 </div>
                 <WatcherResizeHandle
