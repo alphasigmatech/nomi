@@ -28,6 +28,8 @@ Screener opens with a dark, three-column market-card grid inspired by a terminal
 
 ### Overview
 
+Overview is a configurable full-width dashboard with Market snapshot, Sector heatmap, Economic calendar and Watcher shortcuts. Drag a panel handle or use its earlier/later arrow buttons to reorder it; use the minus/plus button to collapse or expand it. **Reset layout** restores the default order and expands all panels. Order and collapse preferences are saved in this browser under `nomi-dashboard-v1`, separately from Watcher symbols. Collapsed widgets unmount and reload on expansion. Keyboard controls, screen-reader announcements and mobile buttons provide alternatives to dragging. Invalid preferences recover to valid panels; storage failures display a notice and retain controls for the current visit. Preferences do not sync between devices.
+
 Overview is the default landing view at `/` and is also available at `/overview`. Its market snapshot has tabs for selected index CFDs, forex pairs, spot-metal/energy feeds and crypto. The sector heatmap starts with S&P 500 constituents, grouped by sector, sized by market capitalisation and coloured by daily price change. The economic calendar exposes TradingView’s event details and controls; consult the widget’s dates/times and importance indicators.
 
 Watcher shortcuts include an always-visible Add & star form, so symbols can be added directly on Overview even when stars already exist. Validation, duplicate notices and storage warnings appear beside the form. Watcher shortcuts show up to eight existing Nomi stars. Clicking one opens Watcher with that symbol selected and clears any Watcher filters that could hide it. Empty Watchers offer an add-symbol action. Widget clicks do not create Nomi stars or sync selection across embeds. Each Overview widget has an independent loading state, retry option and direct source link. Coverage and data delays depend on TradingView; no Nomi stress/sentiment scores are calculated.
@@ -137,6 +139,7 @@ npm run test:overview
 npm run test:symbols
 npm run test:layout
 npm run test:cards
+npm run test:dashboard
 ```
 
 Set `BASE_URL` to test a different running server. Tests use `/usr/bin/chromium` where available, or Playwright's Chromium (`npx playwright install chromium`). `CHROMIUM_PATH` overrides the executable.
@@ -160,3 +163,9 @@ Automated browser tests stub TradingView so provider outages do not hide applica
 [14 issues](https://github.com/alphasigmatech/nomi/issues) are organised into [five milestones](https://github.com/alphasigmatech/nomi/milestones): foundations, public discovery/Watcher, membership, premium publishing, and beta operations. The [original backlog](docs/github-issues.md) describes the eventual custom screener and backend. The current embedded-widget approach is the interim product while licensing is pursued; it does not complete the custom data-ingestion or authentication issues.
 
 Automated signals, trade execution, backtesting, broker-account connections and community chat remain outside the initial scope.
+
+### Configurable dashboard screenshots
+
+![Dashboard desktop](docs/design/dashboard-desktop.png)
+
+[Mobile dashboard](docs/design/dashboard-mobile.png)

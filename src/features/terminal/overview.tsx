@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Dashboard } from "./dashboard";
 import type { WatchItem } from "./watcher-model";
 
 type WidgetDefinition = {
@@ -157,10 +158,7 @@ function OverviewWidget({ definition }: { definition: WidgetDefinition }) {
       className={`panel overview-${definition.id}`}
       data-overview-widget={definition.id}
     >
-      <h2>
-        {definition.title}
-        <span className="hint">TRADINGVIEW</span>
-      </h2>
+      <div className="dashboard-source">TRADINGVIEW / HOSTED WIDGET</div>
       <p className="note">{definition.note}</p>
       {status === "loading" && (
         <p className="widget-status" role="status">
@@ -206,67 +204,85 @@ export function Overview({
   onOpenWatcher: () => void;
   onSelect: (symbol: string) => void;
 }) {
-  return (
-    <div className="overview-grid" data-overview>
-      {widgets.map((definition) => (
-        <OverviewWidget key={definition.id} definition={definition} />
-      ))}
-      <section className="panel overview-shortcuts">
-        <h2>
-          WATCHER SHORTCUTS<span className="hint">{items.length} STARRED</span>
-        </h2>
-        <p className="note">
-          Your Nomi stars, saved in this browser. Select a symbol to open its
-          chart in Watcher.
-        </p>
-        {symbolEntry}
-        {!loaded ? (
-          <p className="empty">Loading saved symbols…</p>
-        ) : !items.length ? (
-          <div className="empty">
-            <b>No starred symbols yet.</b>
-            <p>Add your first symbol to build a personal Watcher.</p>
-            <button className="add-star" onClick={onOpenWatcher}>
-              Add symbols to Watcher →
-            </button>
+  const shortcuts = (
+    <section className="panel overview-shortcuts">
+      <div className="dashboard-source">
+        {items.length} STARRED / LOCAL WATCHER
+      </div>
+      <p className="note">
+        Your Nomi stars, saved in this browser. Select a symbol to open its
+        chart in Watcher.
+      </p>
+      {symbolEntry}
+      {!loaded ? (
+        <p className="empty">Loading saved symbols…</p>
+      ) : !items.length ? (
+        <div className="empty">
+          <b>No starred symbols yet.</b>
+          <p>Add your first symbol to build a personal Watcher.</p>
+          <button className="add-star" onClick={onOpenWatcher}>
+            Add symbols to Watcher →
+          </button>
+        </div>
+      ) : (
+        <>
+          <div className="shortcut-list">
+            {items.slice(0, 8).map((item) => (
+              <button
+                key={item.symbol}
+                data-shortcut={item.symbol}
+                className="watcher-shortcut"
+                onClick={() => onSelect(item.symbol)}
+              >
+                <span className="shortcut-star" aria-hidden="true">
+                  ★
+                </span>
+                <span>
+                  <strong>{item.symbol}</strong>
+                  <small>{item.category}</small>
+                </span>
+                <span aria-hidden="true">→</span>
+              </button>
+            ))}
           </div>
-        ) : (
-          <>
-            <div className="shortcut-list">
-              {items.slice(0, 8).map((item) => (
-                <button
-                  key={item.symbol}
-                  data-shortcut={item.symbol}
-                  className="watcher-shortcut"
-                  onClick={() => onSelect(item.symbol)}
-                >
-                  <span className="shortcut-star" aria-hidden="true">
-                    ★
-                  </span>
-                  <span>
-                    <strong>{item.symbol}</strong>
-                    <small>{item.category}</small>
-                  </span>
-                  <span aria-hidden="true">→</span>
-                </button>
-              ))}
-            </div>
-            {items.length > 8 && (
-              <p className="note">
-                Showing 8 of {items.length} starred symbols.
-              </p>
-            )}
-          </>
-        )}
-        <button className="panel-action" onClick={onOpenWatcher}>
-          Open Nomi Watcher →
-        </button>
-        <p className="note">
-          TradingView widgets do not add or remove Nomi stars. Data availability
-          and delays vary by provider; no custom Nomi scores are calculated
-          here.
-        </p>
-      </section>
-    </div>
+          {items.length > 8 && (
+            <p className="note">Showing 8 of {items.length} starred symbols.</p>
+          )}
+        </>
+      )}
+      <button className="panel-action" onClick={onOpenWatcher}>
+        Open Nomi Watcher →
+      </button>
+      <p className="note">
+        TradingView widgets do not add or remove Nomi stars. Data availability
+        and delays vary by provider; no custom Nomi scores are calculated here.
+      </p>
+    </section>
+  );
+  return (
+    <Dashboard
+      panels={{
+        snapshot: {
+          title: "Market snapshot",
+          source: "TradingView",
+          content: <OverviewWidget definition={widgets[0]} />,
+        },
+        heatmap: {
+          title: "Sector heatmap",
+          source: "TradingView",
+          content: <OverviewWidget definition={widgets[1]} />,
+        },
+        calendar: {
+          title: "Economic calendar",
+          source: "TradingView",
+          content: <OverviewWidget definition={widgets[2]} />,
+        },
+        shortcuts: {
+          title: "Watcher shortcuts",
+          source: `${items.length} starred symbols`,
+          content: shortcuts,
+        },
+      }}
+    />
   );
 }
