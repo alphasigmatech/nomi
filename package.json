@@ -26,7 +26,10 @@
     "test:watcher-panels": "node scripts/verify-watcher-panels.cjs",
     "test:watcher-order": "node scripts/verify-watcher-order.cjs",
     "test:watcher-category-order": "node scripts/verify-watcher-category-order.cjs",
-    "test:card-search": "node scripts/verify-card-search.cjs"
+    "test:card-search": "node scripts/verify-card-search.cjs",
+    "test:member-database": "node scripts/verify-member-database.mjs",
+    "test:member-ui": "node scripts/verify-member-ui.cjs",
+    "test:ib-flow": "node scripts/verify-ib-flow.cjs"
   },
   "repository": {
     "type": "git",
@@ -39,11 +42,14 @@
   },
   "homepage": "https://github.com/alphasigmatech/nomi#readme",
   "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.120.0",
     "next": "^16.5.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.3",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",

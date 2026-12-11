@@ -1,40 +1,17 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useRef } from "react";
+import { useMember } from "../member/member-provider";
+import { defaultLayout } from "../member/preferences";
 
-const defaults = { split: 50, listHeight: 620, chartHeight: 760 };
-const key = "nomi-watcher-layout-v1";
 const clamp = (n: number, min: number, max: number) =>
   Math.max(min, Math.min(max, n));
 export function useWatcherSizing() {
-  const [size, setSize] = useState(defaults);
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(key) || "null");
-      if (saved)
-        setSize({
-          split: Number.isFinite(saved.split) ? clamp(saved.split, 25, 70) : 50,
-          listHeight: Number.isFinite(saved.listHeight)
-            ? clamp(saved.listHeight, 280, 1600)
-            : 620,
-          chartHeight: Number.isFinite(saved.chartHeight)
-            ? clamp(saved.chartHeight, 420, 1600)
-            : 760,
-        });
-    } catch {
-      /* Use defaults when browser storage is unavailable. */
-    }
-    setReady(true);
-  }, []);
-  useEffect(() => {
-    if (ready)
-      try {
-        localStorage.setItem(key, JSON.stringify(size));
-      } catch {
-        /* Session-only layout. */
-      }
-  }, [size, ready]);
-  return { size, setSize, reset: () => setSize(defaults) };
+  const member = useMember();
+  return {
+    size: member.preferences.layout,
+    setSize: member.setLayout,
+    reset: () => member.setLayout({ ...defaultLayout }),
+  };
 }
 export function WatcherResizeHandle({
   axis,

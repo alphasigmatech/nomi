@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { categories, type Category, type WatchItem } from "./watcher-model";
 
+import { useMember } from "../member/member-provider";
+
 type Instrument = { name: string; symbol: string };
 const instruments: Record<Category, Instrument[]> = {
   Forex: [
@@ -284,24 +286,9 @@ export function WatcherCards({
   selected: string | null;
   onReorder: (source: string, target: string) => void;
 }) {
-  const [categoryOrder, setCategoryOrder] = useState<Category[]>([
-    ...categories,
-  ]);
-  useEffect(() => {
-    try {
-      const saved: unknown = JSON.parse(
-        localStorage.getItem("nomi-watcher-categories-v1") || "null",
-      );
-      if (Array.isArray(saved)) {
-        const valid = saved.filter((value): value is Category =>
-          categories.includes(value),
-        );
-        setCategoryOrder([...new Set([...valid, ...categories])]);
-      }
-    } catch {
-      /* Keep the default order if storage cannot be read. */
-    }
-  }, []);
+  const member = useMember();
+  const categoryOrder = member.preferences.categoryOrder;
+  const setCategoryOrder = member.setCategoryOrder;
   const visibleCategories = categoryOrder.filter((category) =>
     items.some((item) => item.category === category),
   );
@@ -313,14 +300,7 @@ export function WatcherCards({
     next.splice(from, 1);
     next.splice(to, 0, source);
     setCategoryOrder(next);
-    try {
-      localStorage.setItem("nomi-watcher-categories-v1", JSON.stringify(next));
-      setAnnouncement(`${source} category moved. Order saved in this browser.`);
-    } catch {
-      setAnnouncement(
-        "Category order changed for this session; browser storage is unavailable.",
-      );
-    }
+    setAnnouncement(`${source} category moved.`);
   };
   const [target, setTarget] = useState<string | null>(null);
   const [dragging, setDragging] = useState<string | null>(null);
@@ -335,7 +315,7 @@ export function WatcherCards({
   };
   const move = (source: string, destination: string) => {
     onReorder(source, destination);
-    setAnnouncement(`${source} moved. Order saved in this browser.`);
+    setAnnouncement(`${source} moved.`);
   };
   return (
     <>

@@ -225,3 +225,7 @@ Checks: `npm run test:stress-data` covers parsing, baseline interpretation, miss
 Each expanded desktop panel has a right-edge resize handle. Drag horizontally for a custom pixel width, or focus the handle and use Left/Right arrows in 20px steps (Home for minimum width, End for the workspace width). Custom widths are saved independently with each panel’s height, order and collapse preferences. Standard/Full width presets and Reset layout clear custom widths. The minimum custom desktop width is 320px; widths are bounded by the workspace. On mobile, panels use the full available width and hide width handles, retaining desktop preferences for the next desktop visit.
 
 The layout places variable-size panels into available non-overlapping spaces instead of assuming two equal columns. `npm run test:panel-width` covers pointer/keyboard resizing, saved custom widths, independent panel dimensions, collision checks, mobile bounds and preset/reset recovery.
+
+## Member accounts and IB onboarding
+
+The app includes Supabase-backed email accounts, private Watcher sync, and a manual IB verification workflow. Activation requires a Supabase project, the included database migration and Vercel environment settings. Broker details remain placeholders and registration is disabled until configured. See [member setup](docs/setup/member-accounts.md). Guest Watcher settings continue to work without the backend. Billing remains unconnected; premium eligibility requires active subscription plus verified IB registration.

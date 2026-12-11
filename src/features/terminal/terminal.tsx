@@ -8,12 +8,9 @@ import {
 } from "react";
 import {
   categories,
-  legacySymbols,
-  parseWatchlist,
   reorderWatchlist,
   validSymbol,
   knownSymbol,
-  watcherKey,
   type Category,
   type WatchItem,
 } from "./watcher-model";
@@ -24,6 +21,7 @@ import { useWatcherSizing, WatcherResizeHandle } from "./watcher-sizing";
 import { WatcherCards } from "./market-cards";
 import { Overview } from "./overview";
 import { SymbolEntry } from "./symbol-entry";
+import { useMember, MemberSyncStatus } from "../member/member-provider";
 
 export default function Terminal() {
   const { size, setSize, reset } = useWatcherSizing();
@@ -31,54 +29,21 @@ export default function Terminal() {
     "overview",
   );
   const [category, setCategory] = useState<Category>("Forex");
-  const [items, setItems] = useState<WatchItem[]>([]);
-  const [loaded, setLoaded] = useState(false);
+  const member = useMember();
+  const items = member.preferences.items;
+  const loaded = member.ready;
+  const save = member.setItems;
+  const storageNotice = member.error;
   const [entry, setEntry] = useState("");
   const [entryCategory, setEntryCategory] = useState<Category>("Forex");
   const [filter, setFilter] = useState("");
   const [watchCategory, setWatchCategory] = useState<Category | "All">("All");
   const [selected, setSelected] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
-  const [storageNotice, setStorageNotice] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
-    try {
-      const stored = localStorage.getItem(watcherKey);
-      if (stored !== null) {
-        setItems(parseWatchlist(JSON.parse(stored)));
-      } else {
-        const legacy: unknown = JSON.parse(
-          localStorage.getItem("nomi-watchlist") ?? "null",
-        );
-        const migrated = parseWatchlist(
-          Array.isArray(legacy)
-            ? legacy
-                .filter((s): s is string => typeof s === "string")
-                .map((s) => legacySymbols[s])
-                .filter(Boolean)
-            : [],
-        );
-        setItems(migrated);
-        localStorage.setItem(watcherKey, JSON.stringify(migrated));
-      }
-    } catch {
-      setStorageNotice(
-        "Browser storage is unavailable or invalid. New changes will remain in this session unless saving succeeds.",
-      );
-    }
-    setLoaded(true);
-  }, []);
-  function save(next: WatchItem[]) {
-    setItems(next);
-    try {
-      localStorage.setItem(watcherKey, JSON.stringify(next));
-      setStorageNotice("");
-    } catch {
-      setStorageNotice(
-        "Could not save to browser storage. Changes are available in this session only.",
-      );
-    }
-  }
+    setSelected(null);
+  }, [member.user?.id]);
   function add(event: FormEvent) {
     event.preventDefault();
     const match = knownSymbol(entry);
@@ -155,13 +120,14 @@ export default function Terminal() {
           <i /> TRADINGVIEW FEEDS
         </div>
         <WorldClock />
-        <button id="member" onClick={openMembership}>
-          Membership
-        </button>
+        <a id="member" className="member-link" href="/account">
+          {member.user ? "Account" : "Sign in / Join"}
+        </a>
         <button id="research" className="pro-button" onClick={openMembership}>
           Research <span>PRO</span>
         </button>
       </header>
+      <MemberSyncStatus />
       <div className="toolbar">
         <nav aria-label="Workspace views">
           <button
@@ -204,7 +170,7 @@ export default function Terminal() {
           <span className="muted">
             {view === "overview"
               ? "MARKET CONTEXT · YOUR WATCHER"
-              : "YOUR STARRED SYMBOLS · SAVED IN THIS BROWSER"}
+              : "YOUR STARRED SYMBOLS"}
           </span>
         )}
       </div>
@@ -238,7 +204,8 @@ export default function Terminal() {
         <aside className="utility-column">
           <section className="panel">
             <h2>
-              NOMI WATCHER <span className="hint">LOCAL</span>
+              NOMI WATCHER{" "}
+              <span className="hint">{member.user ? "CLOUD" : "LOCAL"}</span>
             </h2>
             {categories.map((c) => (
               <div className="watcher-count" key={c}>
@@ -261,8 +228,8 @@ export default function Terminal() {
               or broker affiliation is implied.
             </p>
             <p className="note">
-              Member accounts, broker verification and billing are planned.
-              Watcher currently saves on this browser only.
+              Sign in to sync your Watcher across devices. Premium research
+              requires both an active subscription and verified IB registration.
             </p>
           </section>
         </aside>
@@ -437,7 +404,10 @@ export default function Terminal() {
       <footer>
         <span>NOMI / COMMUNITY WORKSPACE</span>
         <span>Data supplied in TradingView embeds · May be delayed</span>
-        <span>{items.length} STARRED / LOCAL BROWSER</span>
+        <span>
+          {items.length} STARRED /{" "}
+          {member.user ? "MEMBER CLOUD" : "LOCAL BROWSER"}
+        </span>
       </footer>
       <dialog ref={dialog} id="membership" aria-labelledby="membership-title">
         <button
@@ -447,7 +417,8 @@ export default function Terminal() {
         >
           ×
         </button>
-        <div className="eyebrow">MEMBERSHIP / PLANNED</div>
+        <div className="eyebrow">MEMBERSHIP</div>
+        <a href="/account">Manage account and IB registration →</a>
         <h2 id="membership-title">Two steps. Deeper insight.</h2>
         <p>
           Premium signals, mapping and analysis require both verified

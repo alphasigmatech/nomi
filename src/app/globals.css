@@ -2428,3 +2428,177 @@ header #member {
     margin-bottom: 8px;
   }
 }
+/* Member workspace shares the terminal palette and typography. */
+.member-link {
+  padding: 9px 12px;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 11px;
+}
+.member-sync {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 10px;
+}
+.member-error,
+.account-error {
+  color: var(--red);
+}
+.account-workspace {
+  max-width: 1200px;
+  width: calc(100% - 32px);
+  margin: 32px auto;
+  display: grid;
+  gap: 20px;
+}
+.account-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+.account-heading h1 {
+  font-size: clamp(22px, 3vw, 32px);
+  margin: 10px 0;
+}
+.account-heading p {
+  color: var(--muted);
+  line-height: 1.8;
+}
+.account-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.account-body {
+  padding: 24px;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
+.account-body h3 {
+  font-size: 18px;
+}
+.account-form {
+  display: grid;
+  gap: 18px;
+}
+.account-form label {
+  display: grid;
+  gap: 7px;
+  font-size: 12px;
+  color: var(--muted);
+}
+.account-form input,
+.account-form textarea {
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+  width: 100%;
+  min-width: 0;
+}
+.account-form textarea {
+  min-height: 80px;
+  resize: vertical;
+}
+.account-form .account-check {
+  display: flex;
+  align-items: start;
+  gap: 10px;
+}
+.account-check input {
+  width: auto;
+  margin-top: 5px;
+}
+.account-primary {
+  background: var(--green);
+  color: #07160d;
+  border: 1px solid var(--green);
+  padding: 11px 16px;
+  text-decoration: none;
+  font-weight: bold;
+  text-align: center;
+}
+.account-primary:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.account-tabs,
+.account-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+  align-items: center;
+}
+.account-tabs button[aria-pressed="true"] {
+  border-color: var(--green);
+  color: var(--green);
+}
+.account-message,
+.account-error {
+  padding: 12px;
+  border: 1px solid var(--line);
+  line-height: 1.8;
+}
+.account-message {
+  color: var(--amber);
+}
+.membership-steps {
+  padding-left: 20px;
+  display: grid;
+  gap: 18px;
+}
+.membership-steps p {
+  color: var(--muted);
+  margin-top: 5px;
+}
+.account-status-list {
+  margin: 0;
+}
+.account-status-list > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 15px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--line);
+}
+.account-status-list dd {
+  margin: 0;
+  color: var(--amber);
+  text-transform: uppercase;
+}
+.broker-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 18px;
+}
+.ib-current {
+  padding: 16px;
+  border-left: 2px solid var(--green);
+  margin: 20px 0;
+}
+.account-narrow {
+  width: 100%;
+  max-width: 600px;
+  margin: 0 auto;
+}
+@media (max-width: 700px) {
+  .account-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .account-body {
+    padding: 16px;
+  }
+  .account-heading {
+    align-items: start;
+  }
+}
