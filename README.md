@@ -22,6 +22,10 @@ TradingView handles the data inside its embeds. Nomi does not scrape, extract or
 
 Embedded TradingView filters, selections and watchlists do **not** synchronise with Nomi. Users must manually enter a symbol in Nomi Watcher. Stock/forex/crypto widgets expose the symbol universes available to those particular widgets; this is not a promise of universal coverage across all exchanges.
 
+### Screener market cards
+
+Screener opens with a dark, three-column market-card grid inspired by a terminal market board. Forex, Commodities, Stocks and Crypto each show nine selected instruments with TradingView mini charts, quotes and changes over a one-day chart range. Cards collapse to two columns on tablets and one on phones. Commodities use labelled spot and CFD feeds. Cards are a curated snapshot, not all symbols in a category. **Full screener** retains the embedded screeners described above for broader discovery. Only the active category and display mode mount widgets; every card has a TradingView link and load-failure retry. Nomi does not extract or recolour widget data.
+
 ### Overview
 
 Overview is the default landing view at `/` and is also available at `/overview`. Its market snapshot has tabs for selected index CFDs, forex pairs, spot-metal/energy feeds and crypto. The sector heatmap starts with S&P 500 constituents, grouped by sector, sized by market capitalisation and coloured by daily price change. The economic calendar exposes TradingView’s event details and controls; consult the widget’s dates/times and importance indicators.
@@ -132,6 +136,7 @@ npm run test:charts
 npm run test:overview
 npm run test:symbols
 npm run test:layout
+npm run test:cards
 ```
 
 Set `BASE_URL` to test a different running server. Tests use `/usr/bin/chromium` where available, or Playwright's Chromium (`npx playwright install chromium`). `CHROMIUM_PATH` overrides the executable.

@@ -26,6 +26,9 @@ const stub = require("./tradingview-stub.cjs");
     const url = process.env.BASE_URL || "http://localhost:3000";
     await page.goto(url);
     await page.locator('.nav[data-view="screener"]').click();
+    await page
+      .getByRole("button", { name: "Full screener", exact: true })
+      .click();
     for (const c of ["Forex", "Stocks", "Crypto", "Commodities"]) {
       await page.locator(`[data-category="${c}"]`).click();
       await page.locator(`[data-screener="${c}"] iframe`).waitFor();

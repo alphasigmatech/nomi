@@ -11,7 +11,8 @@
     "test:charts": "node scripts/verify-charts.cjs",
     "test:overview": "node scripts/verify-overview.cjs",
     "test:symbols": "node scripts/verify-symbol-entry.cjs",
-    "test:layout": "node scripts/verify-layout.cjs"
+    "test:layout": "node scripts/verify-layout.cjs",
+    "test:cards": "node scripts/verify-market-cards.cjs"
   },
   "repository": {
     "type": "git",

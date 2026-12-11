@@ -211,7 +211,7 @@ export default function Terminal() {
         <span>PROTOTYPE / LICENSING APPLICATION</span>
       </div>
       <main
-        className={`terminal explorer-layout ${view === "watcher" ? "watcher-layout" : ""}`}
+        className={`terminal explorer-layout ${view === "watcher" ? "watcher-layout" : view === "screener" ? "screener-layout" : ""}`}
       >
         <aside className="utility-column">
           <section className="panel">

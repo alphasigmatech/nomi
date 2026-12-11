@@ -1,0 +1,77 @@
+const { chromium } = require("playwright");
+const assert = require("node:assert/strict");
+const stub = require("./tradingview-stub.cjs");
+(async () => {
+  const browser = await chromium.launch({
+    executablePath: "/usr/bin/chromium",
+    headless: true,
+    args: ["--no-sandbox"],
+  });
+  try {
+    const page = await browser.newPage({
+      viewport: { width: 1823, height: 1301 },
+    });
+    const errors = [];
+    page.on("pageerror", (e) => errors.push(e.message));
+    await page.route("https://s3.tradingview.com/external-embedding/*", (r) =>
+      r.fulfill({ contentType: "application/javascript", body: stub }),
+    );
+    await page.goto(process.env.BASE_URL || "http://localhost:3000");
+    await page.locator('[data-view="screener"]').click();
+    for (const category of ["Forex", "Commodities", "Stocks", "Crypto"]) {
+      await page.locator(`[data-category="${category}"]`).click();
+      await page.waitForFunction(
+        () => document.querySelectorAll(".market-card iframe").length === 9,
+      );
+      assert.equal(await page.locator(".market-card").count(), 9);
+      assert.equal(await page.locator(".screener-frame").count(), 0);
+      const symbols = await page
+        .locator(".market-card")
+        .evaluateAll((nodes) => nodes.map((n) => n.dataset.marketSymbol));
+      assert.equal(new Set(symbols).size, 9);
+    }
+    for (const [width, columns] of [
+      [1823, 3],
+      [1000, 2],
+      [390, 1],
+    ]) {
+      await page.setViewportSize({ width, height: 1000 });
+      assert.equal(
+        await page
+          .locator(".market-card-grid")
+          .evaluate(
+            (n) => getComputedStyle(n).gridTemplateColumns.split(" ").length,
+          ),
+        columns,
+      );
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+    }
+    await page
+      .getByRole("button", { name: "Full screener", exact: true })
+      .click();
+    await page.locator(".screener-frame iframe").waitFor();
+    assert.equal(await page.locator(".market-card").count(), 0);
+    await page
+      .getByRole("button", { name: "Market cards", exact: true })
+      .click();
+    await page.waitForFunction(
+      () => document.querySelectorAll(".market-card iframe").length === 9,
+    );
+    await page.locator('[data-view="watcher"]').click();
+    assert.equal(await page.locator(".market-card iframe").count(), 0);
+    assert.equal(await page.locator(".watcher-row").count(), 0);
+    assert.deepEqual(errors, []);
+    console.log(
+      "PASS: all four card categories, responsive columns, full screener toggle, widget cleanup and independent Watcher.",
+    );
+  } finally {
+    await browser.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

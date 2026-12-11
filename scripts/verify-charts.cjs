@@ -51,6 +51,7 @@ const stub = require("./tradingview-stub.cjs");
     await page.locator('iframe[data-symbol="NASDAQ:AAPL"]').waitFor();
     fail = true;
     await page.locator('.nav[data-view="screener"]').click();
+    await page.getByRole("button", { name: "Full screener", exact: true }).click();
     await page.getByRole("button", { name: "Retry screener" }).waitFor();
     fail = false;
     await page.getByRole("button", { name: "Retry screener" }).click();

@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { MarketCards } from "./market-cards";
 import type { Category } from "./watcher-model";
 
 const feeds = {
@@ -64,7 +65,42 @@ const feeds = {
 } as const;
 
 export function Screener({ category }: { category: Category }) {
-  return <EmbeddedScreener key={category} category={category} />;
+  const [mode, setMode] = useState<"cards" | "full">("cards");
+  return (
+    <div className="screener-workspace">
+      <section className="panel market-board">
+        <h2>
+          {category === "Commodities"
+            ? "METALS, ENERGY & MATERIALS"
+            : `${category.toUpperCase()} MARKETS`}
+          <span className="hint">TRADINGVIEW</span>
+        </h2>
+        <div className="market-board-toolbar" aria-label="Screener display">
+          <button
+            aria-pressed={mode === "cards"}
+            onClick={() => setMode("cards")}
+          >
+            Market cards
+          </button>
+          <button
+            aria-pressed={mode === "full"}
+            onClick={() => setMode("full")}
+          >
+            Full screener
+          </button>
+          <span className="muted">
+            {mode === "cards"
+              ? "SELECTED INSTRUMENTS / 1D"
+              : "EXPLORE & FILTER"}
+          </span>
+        </div>
+        {mode === "cards" && <MarketCards key={category} category={category} />}
+      </section>
+      {mode === "full" && (
+        <EmbeddedScreener key={category} category={category} />
+      )}
+    </div>
+  );
 }
 function EmbeddedScreener({ category }: { category: Category }) {
   const host = useRef<HTMLDivElement>(null);

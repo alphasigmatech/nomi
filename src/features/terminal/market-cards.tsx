@@ -1,0 +1,172 @@
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+import type { Category } from "./watcher-model";
+
+type Instrument = { name: string; symbol: string };
+const instruments: Record<Category, Instrument[]> = {
+  Forex: [
+    { name: "Euro / US Dollar", symbol: "FX:EURUSD" },
+    { name: "British Pound / US Dollar", symbol: "FX:GBPUSD" },
+    { name: "US Dollar / Japanese Yen", symbol: "FX:USDJPY" },
+    { name: "Australian Dollar / US Dollar", symbol: "FX:AUDUSD" },
+    { name: "US Dollar / Canadian Dollar", symbol: "FX:USDCAD" },
+    { name: "US Dollar / Swiss Franc", symbol: "FX:USDCHF" },
+    { name: "New Zealand Dollar / US Dollar", symbol: "FX:NZDUSD" },
+    { name: "Euro / British Pound", symbol: "FX:EURGBP" },
+    { name: "Euro / Japanese Yen", symbol: "FX:EURJPY" },
+  ],
+  Commodities: [
+    { name: "Gold · spot", symbol: "OANDA:XAUUSD" },
+    { name: "Silver · spot", symbol: "OANDA:XAGUSD" },
+    { name: "Copper · CFD", symbol: "OANDA:XCUUSD" },
+    { name: "Platinum · spot", symbol: "OANDA:XPTUSD" },
+    { name: "Palladium · spot", symbol: "OANDA:XPDUSD" },
+    { name: "WTI crude · CFD", symbol: "TVC:USOIL" },
+    { name: "Brent crude · CFD", symbol: "TVC:UKOIL" },
+    { name: "Natural gas · CFD", symbol: "OANDA:NATGASUSD" },
+    { name: "Wheat · CFD", symbol: "OANDA:WHEATUSD" },
+  ],
+  Stocks: [
+    { name: "Apple", symbol: "NASDAQ:AAPL" },
+    { name: "Microsoft", symbol: "NASDAQ:MSFT" },
+    { name: "NVIDIA", symbol: "NASDAQ:NVDA" },
+    { name: "Amazon", symbol: "NASDAQ:AMZN" },
+    { name: "Alphabet", symbol: "NASDAQ:GOOGL" },
+    { name: "Meta", symbol: "NASDAQ:META" },
+    { name: "Tesla", symbol: "NASDAQ:TSLA" },
+    { name: "JPMorgan Chase", symbol: "NYSE:JPM" },
+    { name: "Exxon Mobil", symbol: "NYSE:XOM" },
+  ],
+  Crypto: [
+    { name: "Bitcoin / USD", symbol: "COINBASE:BTCUSD" },
+    { name: "Ethereum / USD", symbol: "COINBASE:ETHUSD" },
+    { name: "Solana / USD", symbol: "COINBASE:SOLUSD" },
+    { name: "XRP / USD", symbol: "COINBASE:XRPUSD" },
+    { name: "Cardano / USD", symbol: "COINBASE:ADAUSD" },
+    { name: "Dogecoin / USD", symbol: "COINBASE:DOGEUSD" },
+    { name: "Avalanche / USD", symbol: "COINBASE:AVAXUSD" },
+    { name: "Chainlink / USD", symbol: "COINBASE:LINKUSD" },
+    { name: "Litecoin / USD", symbol: "COINBASE:LTCUSD" },
+  ],
+};
+
+function MarketCard({ instrument }: { instrument: Instrument }) {
+  const host = useRef<HTMLDivElement>(null);
+  const [status, setStatus] = useState("loading");
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    const container = host.current;
+    if (!container) return;
+    let disposed = false;
+    let frame: HTMLIFrameElement | null = null;
+    const failed = () => {
+      if (!disposed) setStatus("unavailable");
+    };
+    const timeout = setTimeout(failed, 20000);
+    const ready = () => {
+      if (!disposed) {
+        clearTimeout(timeout);
+        setStatus("ready");
+      }
+    };
+    const observer = new MutationObserver(() => {
+      const next = container.querySelector("iframe");
+      if (next && next !== frame) {
+        frame?.removeEventListener("load", ready);
+        frame = next;
+        frame.title = `${instrument.name} TradingView mini chart`;
+        frame.addEventListener("load", ready);
+      }
+    });
+    observer.observe(container, { childList: true, subtree: true });
+    const widget = document.createElement("div");
+    widget.className = "tradingview-widget-container__widget";
+    const script = document.createElement("script");
+    script.src =
+      "https://s3.tradingview.com/external-embedding/embed-widget-mini-symbol-overview.js";
+    script.async = true;
+    script.onerror = failed;
+    script.textContent = JSON.stringify({
+      symbol: instrument.symbol,
+      width: "100%",
+      height: "100%",
+      locale: "en",
+      dateRange: "1D",
+      colorTheme: "dark",
+      isTransparent: false,
+      autosize: true,
+      chartOnly: false,
+      noTimeScale: true,
+    });
+    container.append(widget, script);
+    return () => {
+      disposed = true;
+      clearTimeout(timeout);
+      observer.disconnect();
+      frame?.removeEventListener("load", ready);
+      script.onerror = null;
+      container.replaceChildren();
+    };
+  }, [instrument, attempt]);
+  return (
+    <article className="market-card" data-market-symbol={instrument.symbol}>
+      <div className="market-card-heading">
+        <h3>{instrument.name}</h3>
+        <span>1D</span>
+      </div>
+      <div className="market-card-chart">
+        <div ref={host} className="tradingview-widget-container" />
+      </div>
+      {status !== "ready" && (
+        <div className="market-card-status" role="status">
+          {status === "loading" ? (
+            "Loading chart…"
+          ) : (
+            <>
+              Chart unavailable.{" "}
+              <button
+                onClick={() => {
+                  setStatus("loading");
+                  setAttempt((v) => v + 1);
+                }}
+              >
+                Retry
+              </button>
+            </>
+          )}
+        </div>
+      )}
+      <div className="tradingview-widget-copyright">
+        <a
+          href={`https://www.tradingview.com/chart/?symbol=${encodeURIComponent(instrument.symbol)}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          {instrument.symbol} on TradingView ↗
+        </a>
+      </div>
+    </article>
+  );
+}
+
+export function MarketCards({ category }: { category: Category }) {
+  return (
+    <>
+      <p className="note">
+        Selected {category.toLowerCase()} instruments · 1-day charts. Quotes and
+        changes are supplied by TradingView and may be delayed or unavailable.
+        Use Full screener for broader coverage.
+      </p>
+      <div className="market-card-grid">
+        {instruments[category].map((instrument) => (
+          <MarketCard key={instrument.symbol} instrument={instrument} />
+        ))}
+      </div>
+      <p className="note">
+        Cards are a curated snapshot, not an exhaustive symbol universe. To
+        follow an instrument, add its exchange-qualified symbol to Nomi Watcher.
+      </p>
+    </>
+  );
+}
