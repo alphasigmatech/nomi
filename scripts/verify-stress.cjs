@@ -61,6 +61,7 @@ const assert = require("node:assert/strict");
           json: {
             checkedAt: "2026-12-11T00:00:00Z",
             sourceUpdatedAt: null,
+            delivery: "snapshot",
             status: "ok",
             observations: [
               { date: "2026-12-04", value },
@@ -71,6 +72,7 @@ const assert = require("node:assert/strict");
       );
       await p.reload();
       await panel.locator(".stress-reading").waitFor();
+      assert.match(await panel.innerText(), /Saved official snapshot/);
       assert.match(
         await panel.locator(".stress-reading").innerText(),
         new RegExp(label),

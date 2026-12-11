@@ -5,6 +5,7 @@ import {
   parseStressUpdated,
   type StressData,
 } from "../../../server/stress-data";
+import snapshot from "../../../data/stress-snapshot.json";
 export const runtime = "nodejs";
 async function read(url: string) {
   const r = await fetch(url, {
@@ -31,15 +32,17 @@ export async function GET() {
   const sourceUpdatedAt =
     metadata.status === "fulfilled" ? parseStressUpdated(metadata.value) : null;
   const status = observations[0]?.value != null ? "ok" : "unavailable";
-  return Response.json(
-    { checkedAt, sourceUpdatedAt, observations, status } satisfies StressData,
-    {
-      headers: {
-        "Cache-Control":
-          status === "ok"
-            ? "public, s-maxage=3600, stale-while-revalidate=3600"
-            : "public, s-maxage=60",
-      },
+  const fallback =
+    status === "unavailable" && snapshot.observations[0]?.value != null;
+  const result: StressData = fallback
+    ? { ...snapshot, status: "ok", delivery: "snapshot" }
+    : { checkedAt, sourceUpdatedAt, observations, status, delivery: "live" };
+  return Response.json(result, {
+    headers: {
+      "Cache-Control":
+        status === "ok"
+          ? "public, s-maxage=3600, stale-while-revalidate=3600"
+          : "public, s-maxage=60",
     },
-  );
+  });
 }

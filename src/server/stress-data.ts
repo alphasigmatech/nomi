@@ -4,6 +4,7 @@ export const stressDownload =
 export type StressObservation = { date: string; value: number | null };
 export type StressData = {
   checkedAt: string;
+  delivery?: "live" | "snapshot";
   sourceUpdatedAt: string | null;
   observations: StressObservation[];
   status: "ok" | "unavailable";

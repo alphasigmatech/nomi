@@ -133,6 +133,13 @@ export function StressPanel() {
           <button onClick={retry}>Retry stress data</button>
         </p>
       )}
+      {data?.delivery === "snapshot" && (
+        <p className="news-notice" role="status">
+          Saved official snapshot · FRED could not be refreshed from this
+          server. Retrieved {timestamp(data.checkedAt)}. Observation and
+          source-update dates below are retained from that snapshot.
+        </p>
+      )}
       {available && (
         <>
           <div className="stress-reading">
