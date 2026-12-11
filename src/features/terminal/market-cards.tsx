@@ -234,6 +234,44 @@ export function WatcherCards({
   selected: string | null;
   onReorder: (source: string, target: string) => void;
 }) {
+  const [categoryOrder, setCategoryOrder] = useState<Category[]>([
+    ...categories,
+  ]);
+  useEffect(() => {
+    try {
+      const saved: unknown = JSON.parse(
+        localStorage.getItem("nomi-watcher-categories-v1") || "null",
+      );
+      if (Array.isArray(saved)) {
+        const valid = saved.filter((value): value is Category =>
+          categories.includes(value),
+        );
+        setCategoryOrder([...new Set([...valid, ...categories])]);
+      }
+    } catch {
+      /* Keep the default order if storage cannot be read. */
+    }
+  }, []);
+  const visibleCategories = categoryOrder.filter((category) =>
+    items.some((item) => item.category === category),
+  );
+  const moveCategory = (source: Category, destination: Category) => {
+    if (source === destination) return;
+    const next = [...categoryOrder];
+    const from = next.indexOf(source),
+      to = next.indexOf(destination);
+    next.splice(from, 1);
+    next.splice(to, 0, source);
+    setCategoryOrder(next);
+    try {
+      localStorage.setItem("nomi-watcher-categories-v1", JSON.stringify(next));
+      setAnnouncement(`${source} category moved. Order saved in this browser.`);
+    } catch {
+      setAnnouncement(
+        "Category order changed for this session; browser storage is unavailable.",
+      );
+    }
+  };
   const [target, setTarget] = useState<string | null>(null);
   const [dragging, setDragging] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
@@ -252,7 +290,8 @@ export function WatcherCards({
   return (
     <>
       <p className="note">
-        Drag ⋮⋮ to reorder within a category. Arrow keys also move cards.
+        Drag ⋮⋮ on a category to move its section, or on a card to reorder
+        within it. Arrow keys also work.
       </p>
       <span className="watcher-order-status" role="status">
         {announcement}
@@ -261,11 +300,91 @@ export function WatcherCards({
         className="market-card-grid watcher-card-grid"
         data-dragging={dragging || undefined}
       >
-        {categories.flatMap((category) => {
+        {categoryOrder.flatMap((category) => {
           const group = items.filter((item) => item.category === category);
           if (!group.length) return [];
           return [
-            <h3 className="watcher-category-divider" key={category}>
+            <h3
+              className={`watcher-category-divider${target === category ? " category-drop-target" : ""}`}
+              key={category}
+              data-reorder-category={category}
+            >
+              <button
+                type="button"
+                className="watcher-drag-handle"
+                aria-label={`Reorder ${category} category`}
+                title="Drag category; use up/down arrows"
+                onPointerDown={(event) => {
+                  if (event.button !== 0) return;
+                  event.preventDefault();
+                  event.currentTarget.focus();
+                  event.currentTarget.setPointerCapture(event.pointerId);
+                  activePointer.current = event.pointerId;
+                  setDragging(category);
+                }}
+                onPointerMove={(event) => {
+                  if (
+                    activePointer.current !== event.pointerId ||
+                    !event.currentTarget.hasPointerCapture(event.pointerId)
+                  )
+                    return;
+                  const scroll = event.currentTarget.closest(
+                    ".watcher-favourites-content",
+                  );
+                  if (scroll) {
+                    const box = scroll.getBoundingClientRect();
+                    if (event.clientY < box.top + 40) scroll.scrollBy(0, -20);
+                    else if (event.clientY > box.bottom - 40)
+                      scroll.scrollBy(0, 20);
+                  }
+                  const destination = document
+                    .elementFromPoint(event.clientX, event.clientY)
+                    ?.closest<HTMLElement>("[data-reorder-category]")
+                    ?.dataset.reorderCategory;
+                  const valid =
+                    visibleCategories.find(
+                      (value) => value === destination && value !== category,
+                    ) ?? null;
+                  dropTarget.current = valid;
+                  setTarget(valid);
+                }}
+                onPointerUp={(event) => {
+                  if (
+                    activePointer.current !== event.pointerId ||
+                    !event.currentTarget.hasPointerCapture(event.pointerId)
+                  )
+                    return;
+                  const destination = visibleCategories.find(
+                    (value) => value === dropTarget.current,
+                  );
+                  event.currentTarget.releasePointerCapture(event.pointerId);
+                  finish();
+                  if (destination) moveCategory(category, destination);
+                }}
+                onPointerCancel={finish}
+                onLostPointerCapture={finish}
+                onKeyDown={(event) => {
+                  if (event.key === "Escape") {
+                    finish();
+                    return;
+                  }
+                  const direction =
+                    event.key === "ArrowUp" || event.key === "ArrowLeft"
+                      ? -1
+                      : event.key === "ArrowDown" || event.key === "ArrowRight"
+                        ? 1
+                        : 0;
+                  if (!direction) return;
+                  event.preventDefault();
+                  const destination =
+                    visibleCategories[
+                      visibleCategories.indexOf(category) + direction
+                    ];
+                  if (destination) moveCategory(category, destination);
+                }}
+              >
+                ⋮⋮
+              </button>
               {category}
               <span>{group.length}</span>
             </h3>,
@@ -274,6 +393,7 @@ export function WatcherCards({
                 className={`watcher-card-slot${target === item.symbol ? " drop-target" : ""}`}
                 key={item.symbol}
                 data-reorder-symbol={item.symbol}
+                data-reorder-category={category}
               >
                 <MarketCard
                   instrument={

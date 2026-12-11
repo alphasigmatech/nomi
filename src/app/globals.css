@@ -2391,3 +2391,9 @@ header #member {
 .watcher-card-grid[data-dragging] iframe {
   pointer-events: none;
 }
+
+.watcher-category-divider.category-drop-target {
+  color: var(--green);
+  outline: 1px solid var(--green);
+  outline-offset: 2px;
+}
