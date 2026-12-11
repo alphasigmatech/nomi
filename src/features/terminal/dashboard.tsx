@@ -2,6 +2,8 @@
 
 import { useEffect, useState, type ReactNode, type CSSProperties } from "react";
 
+import { usePackedPanels } from "./use-packed-panels";
+
 const ids = [
   "snapshot",
   "heatmap",
@@ -9,6 +11,8 @@ const ids = [
   "shortcuts",
   "macro",
   "yield",
+  "centralBanks",
+  "news",
 ] as const;
 type PanelId = (typeof ids)[number];
 type Preferences = {
@@ -74,6 +78,7 @@ export function Dashboard({
     }
     setReady(true);
   }, []);
+  const gridRef = usePackedPanels(ready ? preferences : null);
   function save(next: Preferences, message: string) {
     setPreferences(next);
     setAnnouncement(message);
@@ -121,7 +126,7 @@ export function Dashboard({
       {!ready ? (
         <p className="note">Loading your dashboard…</p>
       ) : (
-        <div className="overview-grid">
+        <div ref={gridRef} className="overview-grid packed-panels">
           {preferences.order.map((id, index) => {
             const panel = panels[id];
             const collapsed = preferences.collapsed.includes(id);

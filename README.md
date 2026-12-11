@@ -183,3 +183,15 @@ Yield curve uses the Treasury’s official daily par-yield XML, showing the late
 Development in a proxy-based Cloud environment may require `NODE_USE_ENV_PROXY=1 npm start` on Node 24. This is an environment setting, not a production provider proxy.
 
 Validation: `node scripts/verify-official-data.mjs` checks source parsing and economic calculations; `node scripts/verify-macro.cjs` checks official data rendering, resize persistence, mobile sizing and partial outages.
+
+### Compact layout and official news
+
+Dashboard panels now pack into the shortest available desktop column instead of sharing a row height. Resizing, collapse, filter changes and async content loading trigger remeasurement. Mobile uses one column in saved order. Full-width panels start below both columns; intentional space above a full-width panel can remain when preceding columns have different heights. The DOM retains saved order for keyboard navigation; no panel overlaps another. Existing layout preferences migrate with the two new panels appended.
+
+Central bank announcements use ECB and Federal Reserve RSS. Market news combines those official macro announcements with SEC press releases and EIA Today in Energy. This is selected regulatory, policy and energy coverage, not a comprehensive commercial news wire. Both panels filter by All, Forex, Commodities, Stocks and Crypto. Tags are deterministic Nomi topic matches: bank sources default to Forex, SEC to Stocks, EIA to Commodities, with additional keyword matches. They are not publisher labels or investment signals. The same official story can appear in both panels.
+
+The app displays headline text, publisher, original source link and publication time in UTC. It does not republish full articles or descriptions. Source requests are cached server-side for 30 minutes, with a five-minute public response cache; timestamps refer to original publication, while Last checked refers to Nomi’s fetch/check cycle. Unknown publication times remain unavailable rather than using the current time. Source failures are isolated and shown individually. Only HTTPS links on each configured publisher host are accepted; duplicate links and future-dated entries are removed.
+
+Sources: [ECB RSS](https://www.ecb.europa.eu/rss/press.html), [Federal Reserve RSS](https://www.federalreserve.gov/feeds/press_all.xml), [SEC RSS](https://www.sec.gov/news/pressreleases.rss), [EIA RSS](https://www.eia.gov/rss/todayinenergy.xml). Publisher terms apply; ECB attribution is retained ([notice](https://www.ecb.europa.eu/services/disclaimer/html/index.en.html)). No publisher affiliation is implied.
+
+Checks: `npm run test:news-data` verifies feed parsing, links, date handling and categories. `npm run test:news-layout` exercises live feeds, category filtering, compact placement, full-width/mobile layouts and source outages.

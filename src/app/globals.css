@@ -1878,3 +1878,110 @@ header #member {
 .official-panel .official-source {
   display: block;
 }
+/* Panels pack independently instead of inheriting the tallest neighbour's row. */
+.dashboard .packed-panels {
+  display: block;
+  position: relative;
+}
+.packed-panels > .dashboard-panel {
+  margin: 0;
+  box-sizing: border-box;
+}
+.news-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+}
+.news-filters button {
+  font-size: 10px;
+  padding: 8px;
+}
+.news-filters button[aria-pressed="true"] {
+  color: var(--green);
+  border-color: var(--green);
+  background: #15241d;
+}
+.news-source-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 12px;
+  font-size: 9px;
+}
+.news-source-status a {
+  color: #6bbcff;
+}
+.news-source-status .feed-unavailable {
+  color: var(--amber);
+}
+.news-notice {
+  padding: 0 12px;
+  color: var(--amber);
+  font-size: 10px;
+  line-height: 1.8;
+}
+.news-notice button {
+  padding: 3px 7px;
+}
+.news-count {
+  color: var(--muted);
+  font-size: 10px;
+  padding: 0 12px;
+}
+.news-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  max-height: 480px;
+  overflow: auto;
+}
+.news-list li {
+  padding: 14px;
+  border-bottom: 1px solid var(--line);
+}
+.news-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 7px;
+  font-size: 9px;
+  color: var(--muted);
+  margin-bottom: 9px;
+}
+.news-list li > a {
+  color: var(--ink);
+  font-size: 12px;
+  line-height: 1.7;
+  text-decoration: none;
+}
+.news-list li > a:hover {
+  color: #6bbcff;
+  text-decoration: underline;
+}
+.news-tags {
+  display: flex;
+  gap: 5px;
+  margin-top: 8px;
+}
+.news-tags span {
+  padding: 2px 5px;
+  border: 1px solid #37444b;
+  font-size: 9px;
+  color: #a8b7bf;
+}
+.packed-panels > .dashboard-panel {
+  width: calc((100% - 8px) / 2);
+  left: calc(var(--panel-column, 0) * (100% + 8px) / 2);
+}
+.packed-panels > .dashboard-panel[data-wide="true"] {
+  width: 100%;
+  left: 0;
+}
+@media (max-width: 850px) {
+  .packed-panels > .dashboard-panel {
+    width: 100%;
+    left: 0;
+  }
+}

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { OfficialPanel } from "./macro-panels";
+import { NewsPanel } from "./news-panel";
 import { Dashboard } from "./dashboard";
 import type { WatchItem } from "./watcher-model";
 
@@ -263,6 +264,16 @@ export function Overview({
   return (
     <Dashboard
       panels={{
+        centralBanks: {
+          title: "Central bank announcements",
+          source: "ECB / Federal Reserve",
+          content: <NewsPanel kind="bank" />,
+        },
+        news: {
+          title: "Market news",
+          source: "Official publisher feeds",
+          content: <NewsPanel kind="market" />,
+        },
         macro: {
           title: "Macro indicators",
           source: "U.S. Bureau of Labor Statistics",
