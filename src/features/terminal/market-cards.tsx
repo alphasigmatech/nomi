@@ -15,6 +15,15 @@ const instruments: Record<Category, Instrument[]> = {
     { name: "New Zealand Dollar / US Dollar", symbol: "FX:NZDUSD" },
     { name: "Euro / British Pound", symbol: "FX:EURGBP" },
     { name: "Euro / Japanese Yen", symbol: "FX:EURJPY" },
+    { name: "British Pound / Japanese Yen", symbol: "FX:GBPJPY" },
+    { name: "Australian Dollar / Japanese Yen", symbol: "FX:AUDJPY" },
+    { name: "Euro / Australian Dollar", symbol: "FX:EURAUD" },
+    { name: "Euro / Canadian Dollar", symbol: "FX:EURCAD" },
+    { name: "Euro / Swiss Franc", symbol: "FX:EURCHF" },
+    { name: "British Pound / Australian Dollar", symbol: "FX:GBPAUD" },
+    { name: "British Pound / Canadian Dollar", symbol: "FX:GBPCAD" },
+    { name: "Canadian Dollar / Japanese Yen", symbol: "FX:CADJPY" },
+    { name: "Australian Dollar / New Zealand Dollar", symbol: "FX:AUDNZD" },
   ],
   Commodities: [
     { name: "Gold · spot", symbol: "OANDA:XAUUSD" },
@@ -112,7 +121,7 @@ function MarketCard({ instrument }: { instrument: Instrument }) {
   return (
     <article className="market-card" data-market-symbol={instrument.symbol}>
       <div className="market-card-heading">
-        <h3>{instrument.name}</h3>
+        <h3 title={instrument.name}>{instrument.name}</h3>
         <span>1D</span>
       </div>
       <div className="market-card-chart">
@@ -137,15 +146,6 @@ function MarketCard({ instrument }: { instrument: Instrument }) {
           )}
         </div>
       )}
-      <div className="tradingview-widget-copyright">
-        <a
-          href={`https://www.tradingview.com/chart/?symbol=${encodeURIComponent(instrument.symbol)}`}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {instrument.symbol} on TradingView ↗
-        </a>
-      </div>
     </article>
   );
 }

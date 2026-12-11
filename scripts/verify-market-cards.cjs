@@ -20,19 +20,24 @@ const stub = require("./tradingview-stub.cjs");
     await page.locator('[data-view="screener"]').click();
     for (const category of ["Forex", "Commodities", "Stocks", "Crypto"]) {
       await page.locator(`[data-category="${category}"]`).click();
+      const count = category === "Forex" ? 18 : 9;
       await page.waitForFunction(
-        () => document.querySelectorAll(".market-card iframe").length === 9,
+        (count) =>
+          document.querySelectorAll(".market-card iframe").length === count,
+        count,
       );
-      assert.equal(await page.locator(".market-card").count(), 9);
+      assert.equal(await page.locator(".market-card").count(), count);
       assert.equal(await page.locator(".screener-frame").count(), 0);
       const symbols = await page
         .locator(".market-card")
         .evaluateAll((nodes) => nodes.map((n) => n.dataset.marketSymbol));
-      assert.equal(new Set(symbols).size, 9);
+      assert.equal(new Set(symbols).size, count);
     }
     for (const [width, columns] of [
-      [1823, 3],
-      [1000, 2],
+      [1823, 6],
+      [1400, 4],
+      [1000, 3],
+      [800, 2],
       [390, 1],
     ]) {
       await page.setViewportSize({ width, height: 1000 });
