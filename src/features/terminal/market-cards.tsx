@@ -94,7 +94,7 @@ function MarketCard({ instrument }: { instrument: Instrument }) {
       locale: "en",
       dateRange: "1D",
       colorTheme: "dark",
-      isTransparent: false,
+      isTransparent: true,
       autosize: true,
       chartOnly: false,
       noTimeScale: true,

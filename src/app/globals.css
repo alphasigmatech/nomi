@@ -1515,21 +1515,17 @@ header #member {
 .market-card {
   min-width: 0;
   position: relative;
-  background: #23272b;
-  border: 1px solid #2b3035;
-  border-radius: 2px;
+  background: #0f0f0f;
+  border: 0;
+  border-radius: 0;
   overflow: hidden;
-}
-.market-card:hover {
-  border-color: #5c6c79;
-  background: #282d32;
 }
 .market-card-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 12px 12px 0;
+  padding: 6px 8px 0;
   color: #a8b0b5;
 }
 .market-card-heading h3 {
@@ -1544,19 +1540,26 @@ header #member {
   color: #8c989e;
 }
 .market-card-chart {
-  height: 180px;
-  padding: 0 6px;
+  height: 140px;
+  padding: 0;
 }
 .market-card-chart > div,
 .market-card-chart .tradingview-widget-container__widget {
   height: 100%;
   width: 100%;
 }
+.market-card-chart iframe {
+  display: block;
+  border: 0;
+  /* Let the transparent widget inherit our background across color schemes. */
+  color-scheme: normal;
+}
 .market-card .tradingview-widget-copyright {
-  padding: 7px 10px;
+  padding: 3px 8px 6px;
   text-align: left;
-  font-size: 9px;
-  border-top: 1px solid #30363b;
+  font-size: 10px;
+  line-height: 1.4;
+  border: 0;
 }
 .market-card-status {
   padding: 6px 12px;
