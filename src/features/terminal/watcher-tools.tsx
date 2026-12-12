@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { memberAPI, APIError, useMember } from "../member/member-provider";
 
 type Note = {
@@ -116,7 +116,7 @@ export function WatcherTools({
   onMembership: () => void;
 }) {
   const [chat, setChat] = useState(false);
-  const [question, setQuestion] = useState("");
+
   const ticker = symbol.split(":").pop()!;
   return (
     <section
@@ -133,43 +133,136 @@ export function WatcherTools({
         <strong>{ticker}</strong>
       </div>
       <div className="watcher-tools-body">
-        {chat ? (
-          <form
-            action="https://chatgpt.com/"
-            method="get"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <label>
-              Ask about {symbol}
-              <textarea
-                required
-                maxLength={1200}
-                value={question}
-                onChange={(e) => setQuestion(e.target.value)}
-                placeholder="What could invalidate the latest analysis?"
-              />
-            </label>
-            <input
-              type="hidden"
-              name="q"
-              value={`For ${symbol}, use the Nomi app to check the latest published research if available. State its date and flag missing data. ${question.trim()}`}
-            />
-            <p>
-              Your question and symbol open in ChatGPT in a new tab. Select Nomi
-              there to use your research access.
-            </p>
-            <div className="watcher-actions">
-              <button className="primary" disabled={!question.trim()}>
-                Open in ChatGPT ↗
-              </button>
-              <Link href="/account/connections">Connect Nomi</Link>
-            </div>
-          </form>
-        ) : (
+        <div hidden={!chat}>
+          <WatcherChat key={symbol} symbol={symbol} visible={chat} />
+        </div>
+        {!chat && (
           <Research key={ticker} symbol={ticker} onMembership={onMembership} />
         )}
       </div>
     </section>
+  );
+}
+
+type Turn = {
+  question: string;
+  answer: string;
+  source: { title: string; published: string } | null;
+};
+
+function WatcherChat({
+  symbol,
+  visible,
+}: {
+  symbol: string;
+  visible: boolean;
+}) {
+  const { user, ready } = useMember();
+  const [question, setQuestion] = useState("");
+  const [turns, setTurns] = useState<Turn[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const log = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (visible && log.current)
+      log.current.scrollTop = log.current.scrollHeight;
+  }, [turns, busy, visible]);
+  async function send(event: FormEvent) {
+    event.preventDefault();
+    const message = question.trim();
+    if (!message || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      const result = await memberAPI("/api/watcher/chat", "POST", {
+        symbol,
+        question: message,
+        history: turns
+          .slice(-4)
+          .map((t) => ({
+            question: t.question,
+            answer: t.answer.slice(0, 5000),
+          })),
+      });
+      if (!result.answer) throw new Error("No reply. Please retry.");
+      setTurns((old) => [...old, { question: message, ...result }]);
+      setQuestion("");
+    } catch (e) {
+      if (e instanceof APIError && [401, 403].includes(e.status)) setTurns([]);
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  if (!ready) return <p>Checking access…</p>;
+  if (!user?.verified)
+    return <Link href="/account">Sign in to chat about {symbol} →</Link>;
+  return (
+    <form onSubmit={send}>
+      <div className="watcher-actions">
+        <strong>Ask about {symbol}</strong>
+        {turns.length > 0 && (
+          <button
+            type="button"
+            disabled={busy}
+            onClick={() => {
+              setTurns([]);
+              setError("");
+              setQuestion("");
+            }}
+          >
+            Clear chat
+          </button>
+        )}
+      </div>
+      <div
+        className="watcher-chat-log"
+        role="log"
+        ref={log}
+        aria-label="Conversation"
+      >
+        {turns.map((t, i) => (
+          <div key={i}>
+            <b>You</b>
+            <div>{t.question}</div>
+            <b>Nomi AI</b>
+            <div>{t.answer}</div>
+            {t.source && (
+              <small>
+                Research ·{" "}
+                {new Date(t.source.published).toLocaleDateString("en-GB")} ·{" "}
+                {t.source.title}
+              </small>
+            )}
+          </div>
+        ))}
+        {busy && <p>Preparing a reply…</p>}
+      </div>
+      {error && <p role="alert">{error}</p>}
+      <textarea
+        aria-label={`Ask about ${symbol}`}
+        maxLength={1200}
+        value={question}
+        disabled={busy}
+        onChange={(e) => setQuestion(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+            e.preventDefault();
+            e.currentTarget.form?.requestSubmit();
+          }
+        }}
+        placeholder="What could invalidate the latest analysis?"
+      />
+      <div className="watcher-actions">
+        <button className="primary" disabled={busy || !question.trim()}>
+          {busy ? "Sending…" : "Send"}
+        </button>
+        <span>Enter to send · Shift + Enter for a new line</span>
+      </div>
+      <small>
+        Uses OpenAI via Vercel with recent messages and available Nomi research.
+        No live chart access. Changing symbols clears this chat.
+      </small>
+    </form>
   );
 }

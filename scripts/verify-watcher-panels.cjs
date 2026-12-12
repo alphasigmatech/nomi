@@ -54,11 +54,7 @@ const stub = require("./tradingview-stub.cjs");
     await page.getByRole("button", { name: "Expand favourites" }).click();
     assert.ok(await page.locator("#favourite-cards").isVisible());
     await page.getByRole("button", { name: "Chat with AI" }).click();
-    await page.getByLabel("Ask about FX:EURUSD").fill("Check support");
-    const prompt = await page
-      .locator(".watcher-tools input[name=q]")
-      .inputValue();
-    assert.match(prompt, /FX:EURUSD.*Check support/);
+    await page.getByText("Sign in to chat", { exact: false }).waitFor();
     await page.getByRole("button", { name: "Research", exact: true }).click();
     await page.locator("#unlock").waitFor();
     const drag = async (label, x, y) => {
@@ -159,6 +155,27 @@ const stub = require("./tradingview-stub.cjs");
     await open();
     await page.getByText("Gold note", { exact: false }).click();
     await page.getByText("Member text").waitFor();
+    const chats = [];
+    await page.route("**/api/watcher/chat", (r) => {
+      chats.push(r.request().postDataJSON());
+      return r.fulfill({
+        json: { answer: "Reply " + chats.length, source: null },
+      });
+    });
+    await page.getByRole("button", { name: "Chat with AI" }).click();
+    const box = page.getByLabel("Ask about OANDA:XAUUSD");
+    await box.fill("Check support");
+    await box.press("Enter");
+    await page.getByText("Reply 1").waitFor();
+    await box.fill("Explain");
+    await page.getByRole("button", { name: "Send", exact: true }).click();
+    await page.getByText("Reply 2").waitFor();
+    assert.equal(chats[1].symbol, "OANDA:XAUUSD");
+    assert.deepEqual(chats[1].history, [
+      { question: "Check support", answer: "Reply 1" },
+    ]);
+    assert.equal(page.context().pages().length, 1);
+    await page.getByRole("button", { name: "Research", exact: true }).click();
     locked = true;
     await page.evaluate(() => window.dispatchEvent(new Event("focus")));
     await page.locator("#unlock").waitFor();

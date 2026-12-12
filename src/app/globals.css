@@ -2693,3 +2693,27 @@ header #member {
   border:1px solid var(--line);
   padding:10px;
 }
+
+.watcher-chat-log {
+  max-height: clamp(220px, 38vh, 480px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  font-size: 13px;
+  white-space: pre-wrap;
+}
+.watcher-chat-log b {
+  display: block;
+  margin: 12px 0 4px;
+  color: var(--green);
+  text-transform: uppercase;
+  font-size: 11px;
+}
+.watcher-chat-log b:first-child { color: var(--muted); }
+.watcher-tools form small {
+  display:block;
+  margin-top: 9px;
+  font-size:11px;
+  color:var(--muted);
+}
+.watcher-tools form [role=alert] {color:var(--amber);margin-top:10px;}
+.watcher-tools textarea:focus-visible {outline:1px solid var(--green);}
