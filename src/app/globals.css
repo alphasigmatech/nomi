@@ -2693,3 +2693,17 @@ header #member {
   border:1px solid var(--line);
   padding:10px;
 }
+
+.chart-views, .quote-readout {
+  padding:6px 10px;
+  color:var(--muted);
+  border-bottom:1px solid var(--line);
+  line-height:1.6;
+}
+.chart-views {display:flex; align-items:center; flex-wrap:wrap; gap:6px;}
+.chart-views a {margin-right:auto; color:var(--ink);}
+.chart-views button {padding:4px 8px;}
+.chart-views button[aria-pressed=true] {color:var(--green); background:#13261c; border-color:#286243;}
+.chart-views button:disabled {opacity:.5;cursor:default;}
+.quote-readout strong {font-size:14px;color:var(--ink);}
+.native-chart {flex:1;min-height:160px;min-width:0;position:relative;overflow:hidden;}

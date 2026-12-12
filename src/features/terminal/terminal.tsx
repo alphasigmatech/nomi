@@ -15,7 +15,7 @@ import {
   type Category,
   type WatchItem,
 } from "./watcher-model";
-import { TradingViewChart } from "./tradingview-chart";
+import { WatcherChart } from "./watcher-chart";
 import { WorldClock } from "./world-clock";
 import { Screener } from "./screener";
 import { useWatcherSizing, WatcherResizeHandle } from "./watcher-sizing";
@@ -238,7 +238,7 @@ export default function Terminal() {
           <section className="panel">
             <h2>DATA & ACCESS</h2>
             <p className="note">
-              Market tables and charts are hosted by TradingView. Nomi does not
+              TradingView hosts embedded charts and tables. Nomi does not
               extract their prices or sync their watchlists.
             </p>
             <p className="note">
@@ -403,11 +403,11 @@ export default function Terminal() {
           <aside className="detail-column" aria-label="Watcher chart display">
             <section className="panel watcher-monitor">
               <h2>
-                INSTRUMENT MONITOR <span className="hint">TRADINGVIEW</span>
+                INSTRUMENT MONITOR <span className="hint">CHART FEED</span>
               </h2>
               <div id="detail">
                 <h2>{activeSymbol}</h2>
-                <TradingViewChart symbol={activeSymbol} />
+                <WatcherChart symbol={activeSymbol} />
               </div>
               <WatcherResizeHandle
                 axis="height"
@@ -425,7 +425,7 @@ export default function Terminal() {
       </main>
       <footer>
         <span>NOMI / COMMUNITY WORKSPACE</span>
-        <span>Data supplied in TradingView embeds · May be delayed</span>
+        <span>Market data varies by source · May be delayed</span>
         <span>
           {items.length} STARRED /{" "}
           {member.user ? "MEMBER CLOUD" : "LOCAL BROWSER"}
