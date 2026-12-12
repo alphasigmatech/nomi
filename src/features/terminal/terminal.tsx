@@ -19,6 +19,7 @@ import { TradingViewChart } from "./tradingview-chart";
 import { WorldClock } from "./world-clock";
 import { Screener } from "./screener";
 import { useWatcherSizing, WatcherResizeHandle } from "./watcher-sizing";
+import { WatcherTools } from "./watcher-tools";
 import { WatcherCards } from "./market-cards";
 import { Overview } from "./overview";
 import { SymbolEntry } from "./symbol-entry";
@@ -41,6 +42,22 @@ export default function Terminal() {
   const [watchCategory, setWatchCategory] = useState<Category | "All">("All");
   const [selected, setSelected] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
+  const [minimized, setMinimized] = useState(false);
+  useEffect(() => {
+    try {
+      setMinimized(localStorage.getItem("nomi-favourites-minimized") === "1");
+    } catch {
+      /* Storage is optional. */
+    }
+  }, []);
+  function toggleFavourites() {
+    setMinimized(!minimized);
+    try {
+      localStorage.setItem("nomi-favourites-minimized", minimized ? "0" : "1");
+    } catch {
+      /* Keep the current session usable. */
+    }
+  }
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     setSelected(null);
@@ -270,14 +287,32 @@ export default function Terminal() {
             />
           ) : (
             <>
-              <section className="panel watcher-favourites">
+              <section
+                className="panel watcher-favourites"
+                data-minimized={minimized}
+              >
                 <h2>
-                  FAVOURITES{" "}
+                  <button
+                    className="favourites-toggle"
+                    aria-expanded={!minimized}
+                    aria-controls="favourite-cards"
+                    onClick={toggleFavourites}
+                    aria-label={
+                      minimized ? "Expand favourites" : "Minimize favourites"
+                    }
+                  >
+                    <span aria-hidden="true">{minimized ? "+" : "−"}</span>{" "}
+                    FAVOURITES · {items.length}
+                  </button>
                   <button className="hint" onClick={reset}>
                     Reset sizes
                   </button>
                 </h2>
-                <div className="watcher-favourites-content">
+                <div
+                  id="favourite-cards"
+                  hidden={minimized}
+                  className="watcher-favourites-content"
+                >
                   {storageNotice && (
                     <p className="note" role="status">
                       {storageNotice}
@@ -346,25 +381,11 @@ export default function Terminal() {
                   }
                 />
               </section>
-              <section className="panel premium-card">
-                <h2>
-                  PREMIUM RESEARCH <span className="pro">PRO</span>
-                </h2>
-                <div className="premium-body">
-                  <h3>
-                    Signals. Mapping.
-                    <br />
-                    Deeper analysis.
-                  </h3>
-                  <p>
-                    Both verified introducing-broker registration and an active
-                    subscription will be required.
-                  </p>
-                  <button id="unlock" onClick={openMembership}>
-                    View requirements →
-                  </button>
-                </div>
-              </section>
+              <WatcherTools
+                key={member.user?.id ?? "guest"}
+                symbol={activeSymbol}
+                onMembership={openMembership}
+              />
             </>
           )}
         </div>

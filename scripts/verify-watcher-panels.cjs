@@ -47,6 +47,20 @@ const stub = require("./tradingview-stub.cjs");
       })
       .click();
     assert.equal(await page.locator("#detail h2").textContent(), "FX:EURUSD");
+    await page.getByRole("button", { name: "Minimize favourites" }).click();
+    assert.ok(!(await page.locator("#favourite-cards").isVisible()));
+    await page.reload();
+    await open();
+    await page.getByRole("button", { name: "Expand favourites" }).click();
+    assert.ok(await page.locator("#favourite-cards").isVisible());
+    await page.getByRole("button", { name: "Chat with AI" }).click();
+    await page.getByLabel("Ask about FX:EURUSD").fill("Check support");
+    const prompt = await page
+      .locator(".watcher-tools input[name=q]")
+      .inputValue();
+    assert.match(prompt, /FX:EURUSD.*Check support/);
+    await page.getByRole("button", { name: "Research", exact: true }).click();
+    await page.locator("#unlock").waitFor();
     const drag = async (label, x, y) => {
       const box = await page
         .getByRole("button", { name: label, exact: true })
@@ -106,6 +120,49 @@ const stub = require("./tradingview-stub.cjs");
         ),
       );
     }
+    await page.route("**/api/member", (r) =>
+      r.fulfill({
+        json: {
+          configured: true,
+          broker: { configured: false },
+          user: {
+            id: "test",
+            email: "member@example.com",
+            verified: true,
+            admin: true,
+          },
+        },
+      }),
+    );
+    await page.route("**/api/member/preferences", (r) =>
+      r.fulfill({ json: { preferences: null, version: 0 } }),
+    );
+    let locked = false;
+    await page.route("**/api/research?symbol=XAUUSD", (r) =>
+      locked
+        ? r.fulfill({ status: 403, json: { error: "Locked" } })
+        : r.fulfill({
+            json: {
+              posts: [
+                {
+                  id: "gold",
+                  title: "Gold note",
+                  kind: "Analysis",
+                  published_at: new Date().toISOString(),
+                  content: "Member text",
+                },
+              ],
+            },
+          }),
+    );
+    await page.reload();
+    await open();
+    await page.getByText("Gold note", { exact: false }).click();
+    await page.getByText("Member text").waitFor();
+    locked = true;
+    await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+    await page.locator("#unlock").waitFor();
+    assert.equal(await page.getByText("Member text").count(), 0);
     console.log(
       "PASS: simplified Watcher, gold/default favourite selection, removal fallback, width/height dragging, persistence, keyboard resize, reset and mobile layout.",
     );

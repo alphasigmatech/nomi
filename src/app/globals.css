@@ -2646,3 +2646,50 @@ header #member {
 .mcp-steps li { margin: 10px 0; overflow-wrap: anywhere; }
 .mcp-prompt { margin: 20px 0; padding: 16px; border: 1px solid #29333a; background: #0b1013; }
 .mcp-prompt pre { white-space: pre-wrap; overflow-wrap: anywhere; font: inherit; line-height: 1.8; color: #cbd8e1; user-select: text; }
+
+.watcher-favourites[data-minimized=true] {
+  height: auto;
+  padding-bottom: 0;
+}
+.watcher-favourites[data-minimized=true] > :not(h2) { display:none; }
+.favourites-toggle {
+  background:transparent;
+  border:0;
+  padding:4px 0;
+  font-weight:bold;
+  letter-spacing:inherit;
+}
+.favourites-toggle span, .watcher-actions a, .watcher-tools-bar strong { color:var(--green); }
+.watcher-tools { margin-top:6px; overflow-wrap:anywhere; }
+.watcher-tools-bar, .watcher-actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px; }
+.watcher-tools-bar { padding:0 12px; background:#1a1e20; border-bottom:1px solid var(--line); }
+.watcher-tools-bar strong { margin-left:auto; }
+.watcher-tools-bar button {
+  padding:11px 2px;
+  border:0;
+  background:transparent;
+  border-bottom:2px solid transparent;
+  text-transform:uppercase;
+  font-weight:bold;
+  color:var(--muted);
+}
+.watcher-tools-bar button[aria-pressed=true], .watcher-tools-bar button:hover { color:white; border-color:var(--green); }
+.watcher-tools-body { padding:14px; line-height:1.6; }
+.watcher-tools-body p { color:var(--muted); margin:0 0 12px; }
+.watcher-tools summary { cursor:pointer; padding:10px 0; font-size:13px; }
+.watcher-tools summary span { color:var(--amber); font-size:11px; margin-right:8px; }
+.watcher-tools details { border-bottom:1px solid var(--line); }
+.watcher-tools details + .watcher-actions { margin-top:12px; }
+.watcher-tools .research-copy { max-height:50vh; overflow:auto; padding:10px 8px 10px 0; }
+.watcher-tools textarea {
+  display:block;
+  width:100%;
+  min-height:78px;
+  resize:vertical;
+  margin:8px 0;
+  font:inherit;
+  color:var(--ink);
+  background:var(--bg);
+  border:1px solid var(--line);
+  padding:10px;
+}

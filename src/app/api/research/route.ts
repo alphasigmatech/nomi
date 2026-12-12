@@ -22,11 +22,18 @@ export async function GET(request: Request) {
           403,
         );
     }
+    const symbol = params.get("symbol")?.toUpperCase();
+    if (symbol && !/^[A-Z0-9._!/-]{1,80}$/.test(symbol))
+      throw new MemberError("Invalid instrument.", 400);
     let query = client
       .from("research_posts")
       .select("*")
-      .order("updated_at", { ascending: false })
-      .limit(100);
+      .order(symbol ? "published_at" : "updated_at", { ascending: false })
+      .limit(symbol ? 5 : 100);
+    if (symbol)
+      query = query.or(
+        `instrument.ilike.${symbol},instrument.ilike.*:${symbol}`,
+      );
     if (!admin) query = query.eq("status", "published");
     const category = params.get("category");
     const kind = params.get("kind");
