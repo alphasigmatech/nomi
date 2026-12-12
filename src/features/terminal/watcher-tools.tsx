@@ -115,6 +115,7 @@ export function WatcherTools({
   symbol: string;
   onMembership: () => void;
 }) {
+  const [connected, setConnected] = useState(false);
   const [chat, setChat] = useState(false);
 
   const ticker = symbol.split(":").pop()!;
@@ -134,7 +135,13 @@ export function WatcherTools({
       </div>
       <div className="watcher-tools-body">
         <div hidden={!chat}>
-          <WatcherChat key={symbol} symbol={symbol} visible={chat} />
+          <WatcherChat
+            connected={connected}
+            setConnected={setConnected}
+            key={symbol}
+            symbol={symbol}
+            visible={chat}
+          />
         </div>
         {!chat && (
           <Research key={ticker} symbol={ticker} onMembership={onMembership} />
@@ -151,46 +158,67 @@ type Turn = {
 };
 
 function WatcherChat({
+  connected,
+  setConnected,
   symbol,
   visible,
 }: {
   symbol: string;
   visible: boolean;
+  connected: boolean;
+  setConnected: (value: boolean) => void;
 }) {
   const { user, ready } = useMember();
   const [question, setQuestion] = useState("");
   const [turns, setTurns] = useState<Turn[]>([]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [checking, setChecking] = useState(false);
+  const [verification, setVerification] = useState(false);
   const log = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (visible && log.current)
       log.current.scrollTop = log.current.scrollHeight;
   }, [turns, busy, visible]);
-  async function send(event: FormEvent) {
-    event.preventDefault();
+  async function send(connectOnly = false) {
     const message = question.trim();
-    if (!message || busy) return;
+    if ((!message && !connectOnly) || busy) return;
+    setChecking(connectOnly);
+    setVerification(false);
     setBusy(true);
     setError("");
     try {
-      const result = await memberAPI("/api/watcher/chat", "POST", {
-        symbol,
-        question: message,
-        history: turns
-          .slice(-4)
-          .map((t) => ({
-            question: t.question,
-            answer: t.answer.slice(0, 5000),
-          })),
-      });
+      const result = await memberAPI(
+        "/api/watcher/chat",
+        "POST",
+        connectOnly
+          ? { action: "connect" }
+          : {
+              symbol,
+              question: message,
+              history: turns.slice(-4).map((t) => ({
+                question: t.question,
+                answer: t.answer.slice(0, 5000),
+              })),
+            },
+      );
+      if (connectOnly) {
+        if (result.connected !== true)
+          throw new Error("Connection could not be confirmed.");
+        setConnected(true);
+        return;
+      }
       if (!result.answer) throw new Error("No reply. Please retry.");
+      setConnected(true);
       setTurns((old) => [...old, { question: message, ...result }]);
       setQuestion("");
     } catch (e) {
+      setConnected(false);
+      setVerification(e instanceof APIError && e.status === 424);
       if (e instanceof APIError && [401, 403].includes(e.status)) setTurns([]);
       setError((e as Error).message);
     } finally {
+      setChecking(false);
       setBusy(false);
     }
   }
@@ -198,7 +226,12 @@ function WatcherChat({
   if (!user?.verified)
     return <Link href="/account">Sign in to chat about {symbol} →</Link>;
   return (
-    <form onSubmit={send}>
+    <form
+      onSubmit={(event: FormEvent) => {
+        event.preventDefault();
+        void send();
+      }}
+    >
       <div className="watcher-actions">
         <strong>Ask about {symbol}</strong>
         {turns.length > 0 && (
@@ -236,7 +269,7 @@ function WatcherChat({
             )}
           </div>
         ))}
-        {busy && <p>Preparing a reply…</p>}
+        {busy && !checking && <p>Preparing a reply…</p>}
       </div>
       {error && <p role="alert">{error}</p>}
       <textarea
@@ -255,9 +288,31 @@ function WatcherChat({
       />
       <div className="watcher-actions">
         <button className="primary" disabled={busy || !question.trim()}>
-          {busy ? "Sending…" : "Send"}
+          {busy && !checking ? "Sending…" : "Send"}
         </button>
         <span>Enter to send · Shift + Enter for a new line</span>
+      </div>
+      <div className="watcher-actions ai-connection">
+        {connected ? (
+          <span role="status">● AI connected</span>
+        ) : (
+          <button type="button" onClick={() => void send(true)} disabled={busy}>
+            {checking ? "Connecting…" : "Connect AI"}
+          </button>
+        )}
+        {verification && user.admin ? (
+          <a
+            href="https://vercel.com/jordans-projects-c61c0d6a/~/settings/billing"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Verify billing in Vercel ↗
+          </a>
+        ) : (
+          !connected && (
+            <span>Uses your Nomi login. No ChatGPT login needed.</span>
+          )
+        )}
       </div>
       <small>
         Uses OpenAI via Vercel with recent messages and available Nomi research.

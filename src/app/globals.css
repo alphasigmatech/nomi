@@ -2717,3 +2717,11 @@ header #member {
 }
 .watcher-tools form [role=alert] {color:var(--amber);margin-top:10px;}
 .watcher-tools textarea:focus-visible {outline:1px solid var(--green);}
+
+.ai-connection {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  color: var(--muted);
+}
+.ai-connection button, .ai-connection [role=status] { color: var(--green); }

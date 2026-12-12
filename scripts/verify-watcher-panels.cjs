@@ -156,8 +156,19 @@ const stub = require("./tradingview-stub.cjs");
     await page.getByText("Gold note", { exact: false }).click();
     await page.getByText("Member text").waitFor();
     const chats = [];
+    let needsVerification = true;
     await page.route("**/api/watcher/chat", (r) => {
-      chats.push(r.request().postDataJSON());
+      const payload = r.request().postDataJSON();
+      if (payload.action === "connect") {
+        assert.deepEqual(payload, { action: "connect" });
+        if (needsVerification)
+          return r.fulfill({
+            status: 424,
+            json: { error: "Verification required" },
+          });
+        return r.fulfill({ json: { connected: true } });
+      }
+      chats.push(payload);
       return r.fulfill({
         json: { answer: "Reply " + chats.length, source: null },
       });
@@ -165,6 +176,13 @@ const stub = require("./tradingview-stub.cjs");
     await page.getByRole("button", { name: "Chat with AI" }).click();
     const box = page.getByLabel("Ask about OANDA:XAUUSD");
     await box.fill("Check support");
+    await page.getByRole("button", { name: "Connect AI" }).click();
+    await page.getByRole("link", { name: /Verify billing/ }).waitFor();
+    assert.equal(await box.inputValue(), "Check support");
+    needsVerification = false;
+    await page.getByRole("button", { name: "Connect AI" }).click();
+    await page.getByText("AI connected", { exact: false }).waitFor();
+    assert.equal(await box.inputValue(), "Check support");
     await box.press("Enter");
     await page.getByText("Reply 1").waitFor();
     await box.fill("Explain");
