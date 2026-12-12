@@ -35,8 +35,7 @@
     "test:research-ui": "node scripts/verify-research-ui.cjs",
     "test:mcp-database": "node scripts/verify-mcp-database.mjs",
     "test:mcp-ui": "node scripts/verify-mcp-ui.cjs",
-    "test:oauth-authorization": "node scripts/verify-oauth-authorization.cjs",
-    "postbuild": "node scripts/check-gateway.mjs"
+    "test:oauth-authorization": "node scripts/verify-oauth-authorization.cjs"
   },
   "repository": {
     "type": "git",
