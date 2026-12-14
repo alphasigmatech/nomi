@@ -16,9 +16,21 @@ const stub = require("./tradingview-stub.cjs");
     await page.route("https://s3.tradingview.com/external-embedding/*", (r) =>
       r.fulfill({ contentType: "application/javascript", body: stub }),
     );
+    let release;
+    const pending = new Promise((resolve) => {
+      release = resolve;
+    });
+    await page.route("**/api/member", async (route) => {
+      await pending;
+      await route.continue();
+    });
     await page.goto(
       (process.env.BASE_URL || "http://localhost:3000") + "/overview",
     );
+    await page.locator("#symbol-input").waitFor();
+    assert.ok(await page.locator("#symbol-input").isDisabled());
+    assert.ok(await page.locator("#symbol-category").isDisabled());
+    release();
     await page.locator("#symbol-input").fill("XAUUSD");
     await page
       .getByRole("button", { name: /Gold \/ US Dollar OANDA:XAUUSD/ })

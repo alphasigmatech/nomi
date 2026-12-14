@@ -49,9 +49,14 @@ export function SymbolEntry({
           Symbol
           <input
             id="symbol-input"
+            disabled={!loaded}
             value={symbol}
             onChange={(event) => onSymbolChange(event.target.value)}
-            placeholder="XAUUSD, AAPL or exchange:symbol"
+            placeholder={
+              loaded
+                ? "XAUUSD, AAPL or exchange:symbol"
+                : "Waiting for Watcher…"
+            }
             maxLength={80}
             autoCapitalize="characters"
             autoComplete="off"
@@ -63,6 +68,7 @@ export function SymbolEntry({
           Category
           <select
             id="symbol-category"
+            disabled={!loaded}
             value={category}
             onChange={(event) =>
               onCategoryChange(event.target.value as Category)
