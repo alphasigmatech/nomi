@@ -20,13 +20,17 @@ Nomi uses hosted TradingView widgets. Advanced Charts licensing, automated billi
 | `/trust` | Beta disclosures, privacy controls and source limitations |
 | `/admin/analytics` | Admin-only aggregate registration, IB and unexpired subscription counts |
 
-Apply migrations in filename order. The workspace uses `202612140004` through `202612140008`. Journal and Vault policies exclude third-party OAuth clients. Run `node scripts/verify-workspace-db.mjs` against disposable local PostgreSQL via PGlite. With the production server on port 3000 and Chromium at /usr/bin/chromium, run `node scripts/verify-workspace.cjs` for desktop and mobile checks with simulated sessions.
+Apply migrations in filename order. The workspace uses `202612140004` through `202612140010`. Journal and Vault policies exclude third-party OAuth clients. Run `node scripts/verify-workspace-db.mjs` against disposable local PostgreSQL via PGlite. With the production server on port 3000 and Chromium at /usr/bin/chromium, run `node scripts/verify-workspace.cjs` for desktop and mobile checks with simulated sessions.
 
 See the [beta operations guide](docs/setup/beta-operations.md) for deployment checks, recovery drills, moderation and launch dependencies.
 
 ## Intelligence
 
-Open `/intelligence` or use **Overview → Choose panels** to enable Fundamental drivers, News sentiment, Currency strength and Market regime. Panel visibility and layout are local browser preferences. The XAUUSD and EURUSD profiles use dated official observations. A headline score requires at least three distinct directional headlines within 48 hours. The rules weight recent items more heavily and invert explicit USD moves. Insufficient coverage produces no score.
+Open `/intelligence` or use **Overview → Choose panels** to enable Fundamental drivers, News sentiment, Currency strength and Market regime. Panel visibility and layout are local browser preferences. The profiles cover XAUUSD, EURUSD, GBPUSD, USDJPY, BTCUSD, XAGUSD and USOIL. US releases are common context. CFTC positioning appears only where the feed has a relevant contract. Other selectable panels include Central bank monitor, Rates and risk, Economic surprise, Daily Brief and Premium scenarios.
+
+The BIS policy monitor uses daily Fed, ECB, BoE and BoJ observations. Spreads compare the same observation date. The dated snapshot in `src/data/bis-policy.json` comes from [BIS policy rates](https://data.bis.org/topics/CBPOL). Real yields come directly from Treasury. Forecast and prior inputs are manually entered in the browser. BLS actuals may be revised. The public checklist is temporary. Verified members can explicitly save by instrument and date, revisit entries in `/journal/briefs` and remove them independently of trades. Daily briefs are excluded from OAuth access.
+
+The [SOFIA Tech education guide](https://github.com/sofiatechnology/fundamentals-analysis-forex) informed these workflows. See the included [MIT attribution](public/sofia-license.txt). A headline score requires at least three distinct directional headlines within 48 hours. The rules weight recent items more heavily and account for whether USD is the base or quote currency. Insufficient coverage produces no score.
 
 For private historical analysis, run the read-only [candle exporter](public/nomi_candles.py) on Windows with a connected MT5 terminal and the MetaTrader5 Python package. Only use prices you may process. Load the JSON on the page where you want to use it. This file is separate from account snapshots. The technical panels share the in-memory file, which never uploads to Nomi. Check the timestamps and broker suffix. Daily bars reflect broker sessions.
 

@@ -41,6 +41,8 @@ const base = process.env.BASE_URL || "http://localhost:3000",
           { date: date.slice(0, 10), points: [{ label: "10Y", value: 4.2 }] },
         ],
       });
+      const data = require("../src/data/bis-policy.json");
+      await mock("policy", { data, saved: Object.keys(data) });
       await mock("stress", { status: "unavailable", observations: [] });
       await mock("positioning", { reports: [] });
       await mock("news", {
@@ -150,6 +152,21 @@ const base = process.env.BASE_URL || "http://localhost:3000",
         .getByText("Premium", { exact: true })
         .click();
       await p.locator(".premium-teaser").first().waitFor();
+      await p.getByText("PREMIUM PREVIEW · EURUSD", { exact: true }).waitFor();
+      await button("Scenario analysis").click();
+      await p.getByText("ALTERNATIVE OUTCOME", { exact: true }).waitFor();
+      await button("USDJPY").click();
+      await p.getByText(/temporary intervention move/).waitFor();
+      await button("Personalised brief").click();
+      await p.getByText(/reads no private notes/).waitFor();
+      await button("Policy divergence").click();
+      await p
+        .locator(".intel-preview")
+        .getByText(/Fed vs BoJ/)
+        .waitFor();
+      await button("Weekly outlook").click();
+      await p.getByText("FRIDAY REVIEW", { exact: true }).waitFor();
+      await button("EURUSD").click();
       assert.equal(await p.locator(".premium-teaser").count(), 4);
       assert.equal(await p.locator(".premium-teaser button").count(), 0);
       await overflow();
@@ -168,6 +185,7 @@ const base = process.env.BASE_URL || "http://localhost:3000",
       await toggle("Rates and risk").check();
       await toggle("Economic surprise").check();
       await toggle("Daily Brief").check();
+      await toggle("Premium scenarios").check();
       await toggle("Currency strength").check();
       await toggle("Market regime").check();
       await button("Done").click();

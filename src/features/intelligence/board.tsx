@@ -1,4 +1,5 @@
 "use client";
+import { Preview } from "./preview";
 import { Brief } from "./brief";
 
 import { Surprise } from "./surprise";
@@ -35,8 +36,12 @@ const previews = [
   ],
 ];
 function Premium() {
+  const profile = useProfile();
   return (
     <>
+      <ProfilePicker {...profile} />
+      <Preview symbol={profile.symbol} />
+      <strong>Models and automation</strong>
       <p>
         These four premium features are planned. There are no live forecasts,
         model results or trading controls here. Nomi cannot place orders.

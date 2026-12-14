@@ -257,3 +257,27 @@
   height: 16px;
   accent-color: #66edb3;
 }
+.intel-preview {
+  background: linear-gradient(115deg, #201f17, #0e1518);
+  border-top: 2px solid #e7b654;
+}
+.preview-label,
+.intel-preview .intel-story small {
+  color: #f0bf62;
+  font-weight: bold;
+  font-size: 11px;
+  letter-spacing: 0.07em;
+}
+.intel-preview .intel-story {
+  font: 15px/1.5 system-ui;
+  max-width: 85ch;
+}
+.intel-preview .intel-story small {
+  font-family: monospace;
+}
+.intel-preview .intel-switch button[aria-pressed="true"],
+.desk .intel-preview .intel-switch button[aria-pressed="true"] {
+  color: #ffd778;
+  border-color: #bc9849;
+  background: #302719;
+}

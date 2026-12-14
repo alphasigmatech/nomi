@@ -1,4 +1,5 @@
 "use client";
+import { Preview } from "../intelligence/preview";
 import { Brief } from "../intelligence/brief";
 
 import { Surprise } from "../intelligence/surprise";
@@ -322,6 +323,16 @@ export function Overview({
               <>
                 <ProfilePicker {...profile} />
                 <Brief symbol={profile.symbol} />
+              </>
+            ),
+          },
+          premiumPreview: {
+            title: "Premium scenarios",
+            source: "Illustration only",
+            content: (
+              <>
+                <ProfilePicker {...profile} />
+                <Preview symbol={profile.symbol} />
               </>
             ),
           },
