@@ -5,6 +5,7 @@ import { useEffect, useState, type ReactNode, type CSSProperties } from "react";
 
 import { usePackedPanels } from "./use-packed-panels";
 
+const optional = ["drivers", "sentiment"] as const;
 const ids = [
   "snapshot",
   "heatmap",
@@ -16,10 +17,12 @@ const ids = [
   "news",
   "positioning",
   "stress",
+  ...optional,
 ] as const;
 type PanelId = (typeof ids)[number];
 type Preferences = {
   order: PanelId[];
+  hidden: PanelId[];
   collapsed: PanelId[];
   sizes: Partial<
     Record<
@@ -31,6 +34,7 @@ type Preferences = {
 const storageKey = "nomi-dashboard-v1";
 const defaults = (): Preferences => ({
   order: [...ids],
+  hidden: [...optional],
   collapsed: [],
   sizes: {},
 });
@@ -43,6 +47,13 @@ function parsePreferences(raw: string | null): Preferences {
     ? [...new Set<PanelId>(value.order.filter(isId))]
     : [];
   return {
+    hidden: Array.isArray(value.hidden)
+      ? ids.filter(
+          (id) =>
+            value.hidden.includes(id) ||
+            (!order.includes(id) && optional.some((o) => o === id)),
+        )
+      : [...optional],
     sizes: Object.fromEntries(
       ids.map((id) => {
         const size = value.sizes?.[id];
@@ -103,11 +114,20 @@ export function Dashboard({
       );
     }
   }
+  const [picking, pick] = useState(false);
+  const visible = preferences.order.filter(
+    (id) => !preferences.hidden.includes(id),
+  );
   function move(id: PanelId, target: number) {
-    const order = preferences.order.filter((item) => item !== id);
+    const order = visible.filter((item) => item !== id);
     order.splice(target, 0, id);
     save(
-      { ...preferences, order },
+      {
+        ...preferences,
+        order: preferences.order.map((v) =>
+          preferences.hidden.includes(v) ? v : order.shift()!,
+        ),
+      },
       `${panels[id].title} moved to position ${target + 1}.`,
     );
   }
@@ -120,13 +140,67 @@ export function Dashboard({
             Drag a handle or use the arrows to reorder · Saved in this browser
           </span>
         </div>
-        <button
-          disabled={!ready}
-          onClick={() => save(defaults(), "Default layout restored.")}
-        >
-          Reset layout
-        </button>
+        <div className="layout-choices">
+          <button
+            disabled={!ready}
+            aria-expanded={picking}
+            aria-controls="choose-panels"
+            onClick={() => pick(!picking)}
+          >
+            Choose panels · {visible.length}/{ids.length}
+          </button>
+          <button
+            disabled={!ready}
+            onClick={() => save(defaults(), "Default layout restored.")}
+          >
+            Reset layout
+          </button>
+        </div>
       </div>
+      <section id="choose-panels" hidden={!picking}>
+        <div className="pick-top">
+          <strong>VISIBLE PANELS</strong>
+          <button
+            onClick={() =>
+              save({ ...preferences, hidden: [] }, "All panels visible")
+            }
+          >
+            Show all
+          </button>
+          <button onClick={() => pick(false)}>Done</button>
+        </div>
+        <div className="pick-grid">
+          {ids.map((id) => (
+            <label key={id}>
+              <input
+                type="checkbox"
+                checked={visible.includes(id)}
+                onChange={(e) => {
+                  const show = e.currentTarget.checked;
+                  save(
+                    {
+                      ...preferences,
+                      hidden: show
+                        ? preferences.hidden.filter((v) => v !== id)
+                        : [...preferences.hidden, id],
+                    },
+                    panels[id].title + (show ? " shown" : " hidden"),
+                  );
+                }}
+              />
+              {panels[id].title}
+              {optional.some((v) => v === id) && (
+                <small aria-hidden>INTEL</small>
+              )}
+            </label>
+          ))}
+        </div>
+      </section>
+      {!visible.length && (
+        <p className="note">
+          Your dashboard is empty. Choose panels above to add them.
+        </p>
+      )}
       <DataStatus />
       {warning && (
         <p className="dashboard-warning" role="status">
@@ -140,7 +214,7 @@ export function Dashboard({
         <p className="note">Loading your dashboard…</p>
       ) : (
         <div ref={gridRef} className="overview-grid packed-panels">
-          {preferences.order.map((id, index) => {
+          {visible.map((id, index) => {
             const panel = panels[id];
             const collapsed = preferences.collapsed.includes(id);
             const size = preferences.sizes[id] ?? { wide: false, height: null };
@@ -286,7 +360,7 @@ export function Dashboard({
                       ↑
                     </button>
                     <button
-                      disabled={index === preferences.order.length - 1}
+                      disabled={index === visible.length - 1}
                       aria-label={`Move ${panel.title} later`}
                       title="Move later"
                       onClick={() => move(id, index + 1)}

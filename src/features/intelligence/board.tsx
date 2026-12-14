@@ -1,0 +1,101 @@
+"use client";
+import Link from "next/link";
+import { Workspace } from "../workspace/shell";
+import { DashboardSources, DataStatus } from "../terminal/data-status";
+import { Drivers, Sentiment, ProfilePicker, useProfile } from "./panels";
+const previews = [
+  [
+    "AI predictions",
+    "Compare model outlooks across 1H, 4H and daily horizons. Each forecast would show its creation time and uncertainty.",
+    "Horizon · Outlook · Uncertainty",
+  ],
+  [
+    "Adaptive learning",
+    "Inspect how new observations change model weights and when an unreliable model is excluded.",
+    "Model · Weight change · Reason",
+  ],
+  [
+    "Performance validation",
+    "Compare historical forecasts against later outcomes and a baseline on unseen periods.",
+    "Sample size · Error · Baseline",
+  ],
+  [
+    "Automated trading",
+    "Review proposed execution rules, risk limits and stop controls before any future connection.",
+    "Execution disabled · No order access",
+  ],
+];
+function Premium() {
+  return (
+    <>
+      <p>
+        These four premium features are planned. There are no live forecasts,
+        model results or trading controls here. Nomi cannot place orders.
+      </p>
+      <div className="intel-grid">
+        {previews.map(([title, info, fields], i) => (
+          <article className="tile premium-teaser" key={title}>
+            <small>0{i + 1}　/　PREMIUM PREVIEW</small>
+            <strong>{title}</strong>
+            <p>{info}</p>
+            <small>{fields}</small>
+          </article>
+        ))}
+      </div>
+      <p>
+        Member access will require verified introducing broker registration and
+        an active subscription. Broker registration is currently closed.
+      </p>
+      <Link href="/account">Check membership →</Link>
+    </>
+  );
+}
+function Markets() {
+  const profile = useProfile();
+  return (
+    <DashboardSources>
+      <div className="home-line">
+        <ProfilePicker {...profile} />
+        <Link href="/overview">Overview · Choose panels →</Link>
+      </div>
+      <DataStatus />
+      <div className="intel-grid">
+        <section>
+          <h2>Fundamental drivers</h2>
+          <Drivers symbol={profile.symbol} />
+        </section>
+        <section>
+          <h2>News sentiment</h2>
+          <Sentiment symbol={profile.symbol} />
+        </section>
+      </div>
+      <p>
+        Stars mark Watcher favourites. Readings reflect different reporting
+        periods. Check the source date before comparing them.
+      </p>
+      <div className="tools">
+        <Link href="/overview?view=watcher">Open Watcher →</Link>
+        <Link href="/research">Research Hub →</Link>
+        <Link href="/calendar">Economic calendar →</Link>
+      </div>
+    </DashboardSources>
+  );
+}
+export function Intelligence({ premium = false }: { premium?: boolean }) {
+  return (
+    <Workspace title="Market Intelligence" access="public">
+      <nav className="intel-nav" aria-label="Intelligence views">
+        <Link href="/intelligence" aria-current={!premium ? "page" : undefined}>
+          Markets
+        </Link>
+        <Link
+          href="/intelligence/premium"
+          aria-current={premium ? "page" : undefined}
+        >
+          Premium
+        </Link>
+      </nav>
+      {premium ? <Premium /> : <Markets />}
+    </Workspace>
+  );
+}

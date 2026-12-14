@@ -19,6 +19,7 @@ jobs:
           npm run test:cftc-data
           npm run test:stress-data
           node scripts/verify-share-text.mjs
+          node scripts/verify-intelligence-data.mjs
       - name: Check membership, research and OAuth access rules
         run: |
           npm run test:member-database

@@ -5,6 +5,12 @@ import { OfficialPanel } from "./macro-panels";
 import { NewsPanel } from "./news-panel";
 import { PositioningPanel } from "./positioning-panel";
 import { StressPanel } from "./stress-panel";
+import {
+  Drivers,
+  Sentiment,
+  useProfile,
+  ProfilePicker,
+} from "../intelligence/panels";
 import { Dashboard } from "./dashboard";
 import type { WatchItem } from "./watcher-model";
 
@@ -214,6 +220,7 @@ export function Overview({
   onBrowse: () => void;
   onSelect: (symbol: string) => void;
 }) {
+  const profile = useProfile();
   const shortcuts = (
     <section className="panel overview-shortcuts">
       <div className="dashboard-source">
@@ -269,6 +276,26 @@ export function Overview({
   return (
     <Dashboard
       panels={{
+        drivers: {
+          title: "Fundamental drivers",
+          source: "Treasury / BLS / CFTC / FRED",
+          content: (
+            <>
+              <ProfilePicker {...profile} />
+              <Drivers symbol={profile.symbol} />
+            </>
+          ),
+        },
+        sentiment: {
+          title: "News sentiment",
+          source: "Official headlines",
+          content: (
+            <>
+              <ProfilePicker {...profile} />
+              <Sentiment symbol={profile.symbol} />
+            </>
+          ),
+        },
         stress: {
           title: "Financial stress",
           source: "St. Louis Fed / FRED",
