@@ -9,7 +9,9 @@ export function useProfile() {
   const [symbol, select] = useState<Profile>("XAUUSD");
   useEffect(() => {
     try {
-      const v = localStorage.getItem("nomi-profile");
+      const v =
+        new URLSearchParams(location.search).get("symbol") ||
+        localStorage.getItem("nomi-profile");
       if (v && Object.hasOwn(profiles, v)) select(v as Profile);
     } catch {}
   }, []);

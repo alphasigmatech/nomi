@@ -2,45 +2,11 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { tradingHours, countdown } from "./sessions";
-import type { Calendar } from "../../server/event-calendar";
+import { useAlerts } from "../alerts";
 import "./radar.css";
-export function useEvents() {
-  const [data, set] = useState<Calendar>(),
-    [error, fail] = useState(false),
-    [attempt, retry] = useState(0);
-  useEffect(() => {
-    const abort = new AbortController();
-    const refresh = () => retry((v) => v + 1);
-    fail(false);
-    fetch("/api/events", {
-      signal: AbortSignal.any([abort.signal, AbortSignal.timeout(15000)]),
-      cache: "no-store",
-    })
-      .then(async (r) => {
-        if (!r.ok) throw Error();
-        const d = await r.json();
-        if (!Array.isArray(d.events)) throw Error();
-        if (!abort.signal.aborted) set(d);
-      })
-      .catch(() => {
-        if (!abort.signal.aborted) {
-          set(undefined);
-          fail(true);
-        }
-      });
-    const timer = setTimeout(refresh, 300000);
-    window.addEventListener("online", refresh);
-    return () => {
-      abort.abort();
-      clearTimeout(timer);
-      window.removeEventListener("online", refresh);
-    };
-  }, [attempt]);
-  return { data, error, retry: () => retry((v) => v + 1) };
-}
 export function Radar({ expanded = false }: { expanded?: boolean }) {
   const [now, tick] = useState(0);
-  const { data, error, retry } = useEvents();
+  const { data, error, retry } = useAlerts().calendar;
   useEffect(() => {
     const update = () => tick(Date.now());
     update();

@@ -1,4 +1,5 @@
 "use client";
+import { AlertLink } from "./alerts";
 import Link from "next/link";
 import { WorldClock } from "./terminal/world-clock";
 import { Navigation, type MarketView } from "./navigation";
@@ -13,7 +14,6 @@ export function TerminalHeader({
   const member = useMember();
   return (
     <>
-      {" "}
       <header>
         <Link
           className="brand"
@@ -32,6 +32,7 @@ export function TerminalHeader({
           <i /> MARKET DATA
         </div>
         <WorldClock />
+        <AlertLink />
         <Link id="member" className="member-link" href="/account">
           {member.user ? "Account" : "Sign in / Join"}
         </Link>

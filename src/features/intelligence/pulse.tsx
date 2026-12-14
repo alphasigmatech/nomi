@@ -1,4 +1,5 @@
 "use client";
+import { useBiasAlert } from "../alerts";
 import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useDashboardData } from "../terminal/data-status";
@@ -31,6 +32,11 @@ export function Pulse({
   );
   const waiting =
     !now || context.loading || news.loading || (!!code && positioning.loading);
+  useBiasAlert(
+    symbol,
+    result.label,
+    !waiting && !context.error && !news.error && !positioning.error,
+  );
   const reading =
     stress.data?.status === "ok" ? stress.data.observations[0] : null;
   const liveStress =

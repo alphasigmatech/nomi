@@ -260,3 +260,11 @@ The layout places variable-size panels into available non-overlapping spaces ins
 ## Member accounts and IB onboarding
 
 The app includes Supabase-backed email accounts, private Watcher sync, and a manual IB verification workflow. Activation requires a Supabase project, the included database migration and Vercel environment settings. Broker details remain placeholders and registration is disabled until configured. See [member setup](docs/setup/member-accounts.md). Guest Watcher settings continue to work without the backend. Billing remains unconnected; premium eligibility requires active subscription plus verified IB registration.
+
+## Market summary, sessions and alerts
+
+Overview and Intelligence show a rule-based instrument bias. Two agreeing factors are required and opposing votes give a mixed result. Inputs are Treasury rate changes, weekly CFTC net changes where relevant and directional headlines. US stress and curve readings give context. No TradingView prices are extracted. The model has no validated predictive accuracy.
+
+Overview and /calendar show indicative weekday FX hours with daylight saving and selected US BLS and BEA releases. Holidays and broker closures can differ. The server checks official schedules with hourly caching. A labelled saved schedule may be used for up to seven days if retrieval fails. Only future releases are shown.
+
+The /alerts inbox is in-app only. It shows public research, release reminders, current session overlaps and changes between observed bias readings. Read state, topic settings and observed bias history are scoped to this browser and account. No background delivery, trading actions or private research data are involved.

@@ -5,6 +5,7 @@ const checks = [
   ...[
     "/",
     "/trust",
+    "/alerts",
     "/overview",
     "/intelligence",
     "/intelligence/premium",

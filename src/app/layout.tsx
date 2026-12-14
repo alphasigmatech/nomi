@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import "./globals.css";
+import { AlertsProvider } from "../features/alerts";
 import { MemberProvider } from "../features/member/member-provider";
 export const metadata: Metadata = {
   title: "Nomi — Market terminal",
@@ -11,7 +12,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
       <body>
-        <MemberProvider>{children}</MemberProvider>
+        <MemberProvider>
+          <AlertsProvider>{children}</AlertsProvider>
+        </MemberProvider>
       </body>
     </html>
   );
