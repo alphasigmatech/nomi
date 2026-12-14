@@ -241,6 +241,12 @@ export function MemberProvider({ children }: { children: ReactNode }) {
     }
   };
   useEffect(() => {
+    if (user?.verified)
+      void memberAPI("/api/research/engagement", "POST", {
+        action: "claim",
+      }).catch(() => {});
+  }, [user?.verified, user?.id]);
+  useEffect(() => {
     void refresh();
     const storage = (event: StorageEvent) => {
       if (

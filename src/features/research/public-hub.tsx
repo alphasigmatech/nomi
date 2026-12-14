@@ -302,34 +302,110 @@ function MemberText({ id, publicChart }: { id: string; publicChart: boolean }) {
     </section>
   );
 }
+function record(id: string, action: string) {
+  void fetch("/api/research/engagement", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ id, action }),
+    keepalive: true,
+  }).catch(() => {});
+}
+function Distribution({ post, url }: { post: Preview; url: string }) {
+  const { id, title } = post;
+  const [copy, setCopy] = useState("");
+  useEffect(() => {
+    function count() {
+      if (document.visibilityState !== "visible") return;
+      const key = "nomi-read-" + id;
+      try {
+        if (sessionStorage.getItem(key)) return;
+        sessionStorage.setItem(key, "1");
+      } catch {}
+      record(id, "view");
+    }
+    count();
+    document.addEventListener("visibilitychange", count);
+    return () => document.removeEventListener("visibilitychange", count);
+  }, [id]);
+  async function share() {
+    try {
+      await navigator.clipboard.writeText(url);
+      setCopy("Link copied");
+      record(id, "copy");
+    } catch {
+      setCopy(url);
+    }
+  }
+  const encoded = encodeURIComponent(url);
+  const links = {
+    Telegram:
+      "https://t.me/share/url?url=" +
+      encoded +
+      "&text=" +
+      encodeURIComponent(title),
+    WhatsApp: "https://wa.me/?text=" + encodeURIComponent(title + " " + url),
+    Facebook: "https://www.facebook.com/sharer/sharer.php?u=" + encoded,
+  };
+  return (
+    <section className="desk-box share-panel">
+      <div className="eyebrow">SHARE RESEARCH</div>
+      <img
+        src={"/research/" + id + "/card"}
+        width="1200"
+        height="630"
+        style={{ height: "auto" }}
+        alt={"Social card for " + title}
+      />
+      <div className="hub-controls">
+        <button onClick={share}>Copy link</button>
+        <a
+          download={"nomi-" + id + ".png"}
+          href={"/research/" + id + "/card"}
+          onClick={() => record(id, "download")}
+        >
+          Download PNG ↓
+        </a>
+      </div>
+      <span role="status" style={{ overflowWrap: "anywhere" }}>
+        {copy}
+      </span>
+      <div className="hub-controls">
+        {Object.entries(links).map(([name, href]) => (
+          <a
+            key={name}
+            target="_blank"
+            rel="noopener noreferrer"
+            href={href}
+            onClick={() => record(id, name.toLowerCase())}
+          >
+            {name} ↗
+          </a>
+        ))}
+      </div>
+      <small>
+        Shares the public preview only. Nomi measures views and share clicks and
+        links visits to sign-ups and IB requests for seven days.
+      </small>
+    </section>
+  );
+}
 export function PublicArticle({
+  url,
   id,
   post,
   unavailable,
 }: {
   id: string;
   post?: Preview;
+  url: string;
   unavailable: boolean;
 }) {
   const { user, ready } = useMember();
-  const [copy, setCopy] = useState("");
-  async function share() {
-    try {
-      await navigator.clipboard.writeText(location.origin + "/research/" + id);
-      setCopy("Link copied");
-    } catch {
-      setCopy(location.origin + "/research/" + id);
-    }
-  }
   return (
     <AccountShell>
       <div className="hub-controls">
         <Link href="/research">← Research Hub</Link>
         <Link href={"/research/library?id=" + id}>Member library →</Link>
-        {post && <button onClick={share}>Copy link</button>}
-        <span role="status" style={{ overflowWrap: "anywhere" }}>
-          {copy}
-        </span>
       </div>
       <div className="desk">
         <div>
@@ -356,6 +432,7 @@ export function PublicArticle({
             ))}
         </div>
         <aside>
+          {post && <Distribution key={id} post={post} url={url} />}
           <section className="desk-box">
             <div className="eyebrow">MARKET CONTEXT</div>
             <p>

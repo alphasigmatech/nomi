@@ -1,3 +1,4 @@
+import { appURL } from "../../../server/member/supabase";
 import { notFound } from "next/navigation";
 import { previews } from "../../../server/member/previews";
 import { PublicArticle } from "../../../features/research/public-hub";
@@ -9,15 +10,48 @@ async function read({ params }: Props) {
   return { id, rows: await previews(id) };
 }
 export async function generateMetadata(props: Props) {
-  const post = (await read(props)).rows?.[0];
+  const { rows, id } = await read(props);
+  const post = rows?.[0];
+  const url =
+    (process.env.APP_URL ? appURL() : "http://localhost:3000") +
+    "/research/" +
+    id;
+  const image = url + "/card";
   return post
     ? {
         title: post.title + " · Nomi Research",
         description: post.summary.slice(0, 190),
+        alternates: { canonical: url },
+        openGraph: {
+          type: "article",
+          url,
+          siteName: "Nomi Research",
+          title: post.title,
+          description: post.summary.slice(0, 190),
+          publishedTime: post.published_at,
+          images: [{ url: image, width: 1200, height: 630, alt: post.title }],
+        },
+        twitter: {
+          card: "summary_large_image",
+          title: post.title,
+          description: post.summary.slice(0, 190),
+          images: [image],
+        },
       }
     : { title: "Research · Nomi", robots: { index: false } };
 }
 export default async function Page(props: Props) {
   const { id, rows } = await read(props);
-  return <PublicArticle id={id} post={rows?.[0]} unavailable={!rows} />;
+  return (
+    <PublicArticle
+      url={
+        (process.env.APP_URL ? appURL() : "http://localhost:3000") +
+        "/research/" +
+        id
+      }
+      id={id}
+      post={rows?.[0]}
+      unavailable={!rows}
+    />
+  );
 }

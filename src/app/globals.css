@@ -2794,3 +2794,14 @@ header #member {
  .hub-list {max-height:270px;}
  .account-heading {flex-wrap:wrap;}
 }
+
+.engagement summary{padding:16px;cursor:pointer;font-weight:bold;letter-spacing:1px}
+.engagement summary span{font-weight:400;color:#a0adb6;letter-spacing:0;margin-left:10px}
+.engagement-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:16px 0}
+.engagement-summary div{background:#132322;padding:14px;color:#b1c0c6}
+.engagement-summary strong{display:block;color:var(--green);font-size:24px;margin-top:8px}
+.engagement-table{overflow:auto;max-height:370px}
+.engagement-table table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums}
+.engagement-table :is(th,td){padding:10px;border-bottom:1px solid var(--line);white-space:nowrap}
+.engagement-table th{position:sticky;top:0;background:#1b2429}
+.engagement-table :is(th,td):first-child{text-align:left;min-width:175px;white-space:normal;overflow-wrap:anywhere}

@@ -1,4 +1,5 @@
 "use client";
+import { Engagement } from "./engagement";
 import Link from "next/link";
 import { useEffect, useState, useRef, type FormEvent } from "react";
 import { AccountShell } from "../member/account-page";
@@ -659,6 +660,18 @@ export function ResearchPublisher() {
           <Link href="/account/connections#prompts">
             Connect ChatGPT & prompts →
           </Link>
+          {canEdit && (
+            <a
+              href="#engagement"
+              onClick={() =>
+                document
+                  .querySelector("details#engagement")
+                  ?.setAttribute("open", "")
+              }
+            >
+              Engagement ↓
+            </a>
+          )}
           <Link href="/account/admin">IB review queue →</Link>
         </div>
       </div>
@@ -841,6 +854,7 @@ export function ResearchPublisher() {
               </div>
             </section>
           </div>
+          <Engagement key={"metrics-" + member.user?.id} />
           <Subscriptions key={member.user?.id} />
         </>
       )}

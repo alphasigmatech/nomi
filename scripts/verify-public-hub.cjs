@@ -9,7 +9,7 @@ const gold = {
   id,
   category: "Commodities",
   instrument: "XAUUSD",
-  title: "Test gold outlook",
+  title: "Gold outlook — Can the recovery hold after a sharp selloff?",
   kind: "Analysis",
   summary: "Test summary",
   published_at: "2026-12-01T00:00:00Z",
@@ -76,6 +76,11 @@ const feed = createServer(async (req, res) => {
     await page.route("**/api/member", (r) =>
       r.fulfill({ json: { user: null, configured: true } }),
     );
+    const events = [];
+    await page.route("**/api/research/engagement", (r) => {
+      events.push(r.request().postDataJSON());
+      return r.fulfill({ json: { ok: true } });
+    });
     for (let i = 0; i < 30; i++) {
       try {
         await fetch(base);
@@ -85,7 +90,10 @@ const feed = createServer(async (req, res) => {
       }
     }
     await page.goto(base + "/research");
-    await page.locator(".lead").getByText("Test gold outlook").waitFor();
+    await page
+      .locator(".lead")
+      .getByText("Gold outlook — Can the recovery hold after a sharp selloff?")
+      .waitFor();
     await page.getByRole("button", { name: "Forex", exact: true }).click();
     await page.locator(".lead").getByText("Euro test").waitFor();
     await page.getByLabel("Search research").fill("XAUUSD");
@@ -101,14 +109,46 @@ const feed = createServer(async (req, res) => {
         ),
       );
     await fits();
-    await page.getByText("Test gold outlook").click();
+    await page
+      .getByText("Gold outlook — Can the recovery hold after a sharp selloff?")
+      .click();
     await page.waitForURL(base + "/research/" + id);
     await page.getByText("IB registration →", { exact: true }).waitFor();
     await fits();
+    const path = "/research/" + id + "/card";
+    await page.locator(".share-panel img").waitFor();
+    const card = await fetch(base + path);
+    assert.equal(card.status, 200);
+    const bytes = Buffer.from(await card.arrayBuffer());
+    assert.equal(bytes.readUInt32BE(16), 1200);
+    assert.equal(bytes.readUInt32BE(20), 630);
+    if (process.env.CARD_TEST_OUTPUT)
+      require("node:fs").writeFileSync(process.env.CARD_TEST_OUTPUT, bytes);
+    assert.equal(
+      await page.locator('meta[property="og:image"]').getAttribute("content"),
+      "https://example.org" + path,
+    );
+    for (const name of ["WhatsApp", "Telegram", "Facebook"]) {
+      const href = await page.getByText(name + " ↗").getAttribute("href");
+      assert.ok(
+        decodeURIComponent(href).includes("https://example.org/research/" + id),
+      );
+    }
+    await page.reload();
+    await page.getByText("Copy link").waitFor();
+    assert.deepEqual(events, [{ id, action: "view" }]);
     rows = [];
+    assert.equal((await fetch(base + path)).status, 404);
     await page.reload();
     await page.getByText("This article has no public preview.").waitFor();
-    assert.equal(await page.getByText("Test gold outlook").count(), 0);
+    assert.equal(
+      await page
+        .getByText(
+          "Gold outlook — Can the recovery hold after a sharp selloff?",
+        )
+        .count(),
+      0,
+    );
     await page.goto(base + "/research");
     await page.getByText("Did the breakout hold?").waitFor();
     await fits();
