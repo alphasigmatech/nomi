@@ -1,4 +1,6 @@
 "use client";
+import { Policy } from "./policy";
+
 import { LocalCandles, Strength, Regime } from "./technical";
 import Link from "next/link";
 import { Workspace } from "../workspace/shell";
@@ -69,6 +71,10 @@ function Markets() {
           <section>
             <h2>News sentiment</h2>
             <Sentiment symbol={profile.symbol} />
+          </section>
+          <section>
+            <h2>Central bank monitor</h2>
+            <Policy symbol={profile.symbol} />
           </section>
           <section>
             <h2>Currency strength</h2>

@@ -94,3 +94,15 @@ for (const [symbol, title, sign] of [
 ])
   assert.equal(analyse([headline(title)], symbol, now).result[0].sign, sign);
 assert.equal(analyse([headline("Gold rises")], "GBPUSD", now).result.length, 0);
+import { parsePolicy } from "../src/server/policy.ts";
+const head =
+  "FREQ,REF_AREA,UNIT_MEASURE,UNIT_MULT,NOTE,TIME_PERIOD,OBS_VALUE,OBS_STATUS,OBS_CONF,OBS_PRE_BREAK";
+const csv =
+  head +
+  '\nD,US,368,0,"a,b",2026-01-05,3.875,A,F,\nD,JP,368,0,x,2026-01-06,0,A,F,\nD,XM,368,0,x,2026-01-04,,A,F,';
+assert.deepEqual(parsePolicy(csv, "2026-01-05"), {
+  US: [{ date: "2026-01-05", rate: 3.875 }],
+  JP: [],
+  XM: [],
+  GB: [],
+});

@@ -5,7 +5,13 @@ import { useEffect, useState, type ReactNode, type CSSProperties } from "react";
 
 import { usePackedPanels } from "./use-packed-panels";
 
-const optional = ["drivers", "sentiment", "strength", "regime"] as const;
+const optional = [
+  "policy",
+  "drivers",
+  "sentiment",
+  "strength",
+  "regime",
+] as const;
 const ids = [
   "snapshot",
   "heatmap",

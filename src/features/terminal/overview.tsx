@@ -1,4 +1,5 @@
 "use client";
+import { Policy } from "../intelligence/policy";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { OfficialPanel } from "./macro-panels";
@@ -278,6 +279,16 @@ export function Overview({
     <LocalCandles>
       <Dashboard
         panels={{
+          policy: {
+            title: "Central bank monitor",
+            source: "BIS",
+            content: (
+              <>
+                <ProfilePicker {...profile} />
+                <Policy symbol={profile.symbol} />
+              </>
+            ),
+          },
           strength: {
             title: "Currency strength",
             source: "Local MT5 candles",
