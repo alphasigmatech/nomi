@@ -83,3 +83,14 @@ assert.throws(() => parseHistory(file));
 console.log(
   "PASS basket inversion, missing history, timing, regime and input validation",
 );
+for (const [symbol, title, sign] of [
+  ["USDJPY", "Yen falls", 1],
+  ["USDJPY", "USD rises", 1],
+  ["USDJPY", "USDJPY falls", -1],
+  ["BTCUSD", "Bitcoin falls", -1],
+  ["USOIL", "WTI rises", 1],
+  ["XAGUSD", "Silver falls", -1],
+  ["GBPUSD", "Sterling rises", 1],
+])
+  assert.equal(analyse([headline(title)], symbol, now).result[0].sign, sign);
+assert.equal(analyse([headline("Gold rises")], "GBPUSD", now).result.length, 0);

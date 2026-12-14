@@ -35,6 +35,6 @@ def bars(symbol, frame, offset, count):
     return [{"time": 1600000000+n*frame,"close":100+n} for n in range(count)]
 feed = NS(TIMEFRAME_H1=3600,TIMEFRAME_H4=14400,TIMEFRAME_D1=86400,copy_rates_from_pos=bars)
 snapshot=candles["collect"](feed,".m")
-assert len(snapshot["series"])==24 and snapshot["series"][0]["bars"][-1][1]==140
+assert len(snapshot["series"])==33 and snapshot["series"][0]["bars"][-1][1]==140
 assert set(snapshot)=={"format","captured","series"}
 print("PASS candle export, broker suffix, closed bars and output shape")

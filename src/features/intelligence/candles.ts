@@ -16,7 +16,7 @@ const file = z.strictObject({
   series: z
     .array(
       z.strictObject({
-        symbol: z.enum([...pairs, "XAUUSD"]),
+        symbol: z.enum([...pairs, "XAUUSD", "BTCUSD", "XAGUSD", "USOIL"]),
         period: z.enum(periods),
         bars: z
           .array(
@@ -29,7 +29,7 @@ const file = z.strictObject({
       }),
     )
     .min(1)
-    .max(24),
+    .max(33),
 });
 export type History = z.infer<typeof file>;
 type Series = History["series"][number];
@@ -53,7 +53,7 @@ export function parseHistory(json: unknown) {
 }
 export function strength(data: History, period: Series["period"]) {
   const series = data.series.filter(
-    (s) => s.period === period && s.symbol !== "XAUUSD",
+    (s) => s.period === period && pairs.some((pair) => pair === s.symbol),
   );
   if (series.length !== pairs.length) return null;
   const first = series[0].bars;

@@ -90,6 +90,17 @@ const base = process.env.BASE_URL || "http://localhost:3000",
       await p.setViewportSize({ width, height: 940 });
       await p.goto(base + "/intelligence", { waitUntil: "domcontentloaded" });
       await p.locator(".intel-story, .intel-body details").first().waitFor();
+      for (const [symbol, title] of Object.entries({
+        GBPUSD: "STERLING / US DOLLAR",
+        USDJPY: "US DOLLAR / JAPANESE YEN",
+        XAGUSD: "SILVER / US DOLLAR",
+        USOIL: "WTI CRUDE / US DOLLAR",
+        BTCUSD: "BITCOIN / US DOLLAR",
+      })) {
+        await button(symbol).click();
+        await p.getByText(title, { exact: true }).waitFor();
+        await overflow();
+      }
       await button("EURUSD").click();
       await p.getByText("EURO / US DOLLAR", { exact: true }).waitFor();
       await overflow();

@@ -4,12 +4,13 @@ import { useDashboardData } from "../terminal/data-status";
 import { useMember } from "../member/member-provider";
 import { analyse, type Profile } from "./tone";
 import "./intel.css";
+import { profiles } from "./profiles";
 export function useProfile() {
   const [symbol, select] = useState<Profile>("XAUUSD");
   useEffect(() => {
     try {
       const v = localStorage.getItem("nomi-profile");
-      if (v === "EURUSD") select(v);
+      if (v && Object.hasOwn(profiles, v)) select(v as Profile);
     } catch {}
   }, []);
   return {
@@ -29,7 +30,7 @@ export function ProfilePicker({
   const { preferences } = useMember();
   return (
     <div className="intel-switch">
-      {(["XAUUSD", "EURUSD"] as const).map((s) => (
+      {(Object.keys(profiles) as Profile[]).map((s) => (
         <button key={s} aria-pressed={s === symbol} onClick={() => change(s)}>
           {s}
           {preferences.items.some((i) => i.symbol.endsWith(":" + s))
@@ -75,12 +76,14 @@ function Reading({
 }
 export function Drivers({ symbol }: { symbol: Profile }) {
   const { context, positioning, stress } = useDashboardData();
-  const gold = symbol === "XAUUSD";
+  const [name, driver, contextText, challenge, code, contract] =
+    profiles[symbol];
+  const commodity = ["XAUUSD", "XAGUSD", "USOIL"].includes(symbol);
   const r = positioning.data?.reports.find(
-    (r) => r.code === (gold ? "088691" : "099741") && r.status === "ok",
+    (r) => r.code === code && r.status === "ok",
   );
   const g = r?.groups.find(
-    (g) => g.name === (gold ? "Managed money" : "Leveraged funds"),
+    (g) => g.name === (commodity ? "Managed money" : "Leveraged funds"),
   );
   const curves = context.data?.curves;
   const yieldAt = (i: number) =>
@@ -95,14 +98,17 @@ export function Drivers({ symbol }: { symbol: Profile }) {
     stress.data?.status === "ok" ? stress.data.observations[0] : null;
   return (
     <div className="intel-body">
-      <b className="intel-label">
-        {gold ? "GOLD / US DOLLAR" : "EURO / US DOLLAR"}
-      </b>
-      <p>
-        {gold
-          ? "Higher yields can increase the opportunity cost of holding gold. US inflation, dollar moves and risk demand can offset that effect."
-          : "Compare Fed and ECB policy updates. US releases cover the dollar side. Euro futures provide positioning context."}
-      </p>
+      <b className="intel-label">{name}</b>
+      <strong>{driver}</strong>
+      <p>{contextText}</p>
+      <details>
+        <summary>Challenge this interpretation</summary>
+        <p>{challenge}</p>
+        <a href="/sofia-license.txt" target="_blank" rel="noreferrer">
+          Framework credit · SOFIA Tech ↗
+        </a>
+      </details>
+      <small>US context · Observations have different release dates</small>
       {context.loading && !context.data ? (
         <p>Loading US releases…</p>
       ) : (
@@ -141,32 +147,35 @@ export function Drivers({ symbol }: { symbol: Profile }) {
           ))}
         </>
       )}
-      <Reading
-        label={
-          "CFTC · " +
-          (gold ? "Gold / managed money" : "Euro FX / leveraged funds")
-        }
-        date={r?.reportDate}
-        days={21}
-        href={
-          r?.sourceUrl ||
-          "https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm"
-        }
-        value={
-          g?.net != null
-            ? g.net.toLocaleString("en-US") +
-              " net" +
-              (g.weeklyChange != null
-                ? " · " +
-                  (g.weeklyChange > 0 ? "+" : "") +
-                  g.weeklyChange.toLocaleString("en-US") +
-                  " WoW"
-                : "")
-            : positioning.loading
-              ? "Loading…"
-              : "Unavailable"
-        }
-      />
+      {code && (
+        <Reading
+          label={
+            "CFTC · " +
+            contract +
+            (commodity ? " / managed money" : " / leveraged funds")
+          }
+          date={r?.reportDate}
+          days={21}
+          href={
+            r?.sourceUrl ||
+            "https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm"
+          }
+          value={
+            g?.net != null
+              ? g.net.toLocaleString("en-US") +
+                " net" +
+                (g.weeklyChange != null
+                  ? " · " +
+                    (g.weeklyChange > 0 ? "+" : "") +
+                    g.weeklyChange.toLocaleString("en-US") +
+                    " WoW"
+                  : "")
+              : positioning.loading
+                ? "Loading…"
+                : "Unavailable"
+          }
+        />
+      )}
       <Reading
         label={
           "US financial stress" +
@@ -258,12 +267,12 @@ export function Sentiment({ symbol }: { symbol: Profile }) {
       <details>
         <summary>How the score works</summary>
         <p>
-          Rules match explicit rises or falls in gold, the euro or USD. Dollar
-          direction is reversed for these pairs. Ambiguous or conflicting
-          headlines remain unscored. At least three directional headlines are
-          required. Each vote loses half its weight every six hours. The
-          weighted average ranges from −100 to +100. This describes headline
-          language only.
+          Rules match explicit rises or falls for the instrument or its
+          currencies. Quote currency direction is reversed. Oil uses direct WTI
+          and crude oil language only. Ambiguous or conflicting headlines remain
+          unscored. At least three directional headlines are required. Each vote
+          loses half its weight every six hours. The weighted average ranges
+          from −100 to +100. This describes headline language only.
         </p>
       </details>
       {result.map(({ item, sign }) => (
