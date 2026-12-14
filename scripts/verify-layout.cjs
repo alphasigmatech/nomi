@@ -18,7 +18,7 @@ const stub = require("./tradingview-stub.cjs");
     await page.route("https://s3.tradingview.com/external-embedding/*", (r) =>
       r.fulfill({ contentType: "application/javascript", body: stub }),
     );
-    await page.goto(process.env.BASE_URL || "http://localhost:3000");
+    await page.goto((process.env.BASE_URL || "http://localhost:3000")+"/overview");
     await page.waitForFunction(
       () => document.querySelector("header time")?.textContent !== "--:--:--",
     );

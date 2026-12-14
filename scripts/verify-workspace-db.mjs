@@ -1,0 +1,107 @@
+import { PGlite } from "@electric-sql/pglite";
+import { readFile } from "node:fs/promises";
+import assert from "node:assert/strict";
+const db = new PGlite();
+const member = "11111111-1111-4111-8111-111111111111",
+  admin = "22222222-2222-4222-8222-222222222222";
+await db.exec(
+  `create role anon;create role authenticated;create schema auth;create table auth.users(id uuid primary key,email text,email_confirmed_at timestamptz,created_at timestamptz default now(),raw_app_meta_data jsonb,banned_until timestamptz);create function auth.uid() returns uuid language sql stable as $$select nullif(current_setting('request.jwt.claim.sub',true),'')::uuid$$;create function auth.jwt() returns jsonb language sql stable as $$select coalesce(nullif(current_setting('request.jwt.claims',true),''),'{}')::jsonb$$;grant usage on schema auth to authenticated,anon;grant execute on function auth.uid(),auth.jwt() to authenticated,anon;`,
+);
+async function migrate(file) {
+  await db.exec("reset role");
+  await db.exec(await readFile("supabase/migrations/" + file + ".sql", "utf8"));
+}
+await migrate("202612110001_members");
+await migrate("202612110002_research");
+await migrate("202612140004_strategy_vault");
+await db.query(
+  "insert into auth.users(id,email_confirmed_at,raw_app_meta_data) values($1,now(),'{}'),($2,now(),'{\"nomi_role\":\"admin\"}')",
+  [member, admin],
+);
+async function login(id, oauth = false) {
+  await db.exec("reset role");
+  await db.query(
+    "select set_config('request.jwt.claim.sub',$1,false),set_config('request.jwt.claims',$2,false)",
+    [id, JSON.stringify(oauth ? { client_id: "external" } : {})],
+  );
+  await db.exec("set role authenticated");
+}
+const save = (id) =>
+  db.query("insert into vault_saves(user_id,prompt_id) values($1,'macro')", [
+    id,
+  ]);
+const rows = async (table) => (await db.query("select * from " + table)).rows;
+await login(member);
+await save(member);
+assert.equal((await rows("vault_saves")).length, 1);
+await assert.rejects(() => save(admin), /row-level security/);
+await login(admin);
+assert.equal((await rows("vault_saves")).length, 0);
+await login(member, true);
+assert.equal((await rows("vault_saves")).length, 0);
+await login(member);
+await db.query("delete from vault_saves");
+assert.equal((await rows("vault_saves")).length, 0);
+console.log("PASS private Vault saves");
+await migrate("202612140005_trade_journal");
+await login(member);
+const trade = (id) =>
+  db.query(
+    "insert into trade_journal(user_id,trade_date,symbol,side,entry) values($1,current_date,'EURUSD','Long','1.08100')",
+    [id],
+  );
+await trade(member);
+await assert.rejects(() => trade(admin), /row-level security/);
+await assert.rejects(
+  () => db.query("update trade_journal set entry='0'"),
+  /check constraint/,
+);
+await login(admin);
+assert.equal((await rows("trade_journal")).length, 0);
+await db.query("delete from trade_journal");
+await login(member, true);
+assert.equal((await rows("trade_journal")).length, 0);
+await assert.rejects(() => trade(member), /row-level security/);
+await login(member);
+const update = () =>
+  db.query(
+    "update trade_journal set version=2,exit='1.1' where version=1 returning id",
+  );
+assert.equal((await update()).rows.length, 1);
+assert.equal((await update()).rows.length, 0);
+await db.query("delete from trade_journal");
+assert.equal((await rows("trade_journal")).length, 0);
+console.log("PASS journal privacy, constraints, edits and deletion");
+await migrate("202612140006_community_analytics");
+await db.query(
+  "insert into public.ib_requests(user_id,broker_name,account_reference,status) values($1,'Test','ABC','verified'),($2,'Test','DEF','pending')",
+  [member, admin],
+);
+await db.query(
+  "insert into public.member_entitlements values($1,'active',now()+interval '1 day'),($2,'active',now()-interval '1 day')",
+  [member, admin],
+);
+const summary = async () =>
+  (await db.query("select public.community_analytics() as stats")).rows[0]
+    .stats;
+await login(member);
+await assert.rejects(summary, /Administrator/);
+await login(admin, true);
+await assert.rejects(summary, /Administrator/);
+await login(admin);
+const { asOf, ...counts } = await summary();
+assert.deepEqual(counts, {
+  total: 2,
+  week: 2,
+  month: 2,
+  verified: 1,
+  pending: 1,
+  rejected: 0,
+  revoked: 0,
+  active: 1,
+  eligible: 1,
+});
+await db.exec("reset role; set role anon");
+await assert.rejects(summary, /permission denied/);
+console.log("PASS admin-only community totals, expired subscription excluded");
+await db.close();

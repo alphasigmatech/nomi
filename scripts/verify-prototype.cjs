@@ -23,7 +23,7 @@ const stub = require("./tradingview-stub.cjs");
     await page.route("https://s3.tradingview.com/external-embedding/*", (r) =>
       r.fulfill({ contentType: "application/javascript", body: stub }),
     );
-    const url = process.env.BASE_URL || "http://localhost:3000";
+    const url = (process.env.BASE_URL || "http://localhost:3000")+"/overview";
     await page.goto(url);
     await page.locator('.nav[data-view="screener"]').click();
     await page

@@ -1,0 +1,228 @@
+const { chromium } = require("playwright"),
+  assert = require("node:assert/strict");
+const base = process.env.BASE_URL || "http://localhost:3000";
+(async () => {
+  const b = await chromium.launch({
+    executablePath: "/usr/bin/chromium",
+    args: ["--no-sandbox"],
+  });
+  try {
+    const p = await b.newPage({
+      viewport: { width: 1440, height: 920 },
+      deviceScaleFactor: 0.75,
+    });
+    p.setDefaultTimeout(5500);
+    const errors = [];
+    p.on("pageerror", (e) => errors.push(e.message));
+    let user = null;
+    const check = async (name) => {
+      for (const width of [1440, 375]) {
+        await p.setViewportSize({ width, height: 930 });
+        assert.ok(
+          await p.evaluate(
+            () => document.documentElement.scrollWidth <= innerWidth,
+          ),
+          name + " overflow " + width,
+        );
+        if (process.env.SAVE_NOMI_SHOTS)
+          await p.screenshot({
+            path: "/tmp/nomi-" + name + width + ".png",
+            fullPage: true,
+          });
+      }
+    };
+    const step = (name) => !process.argv[2] || process.argv[2] === name;
+    const visible = (text) =>
+      p.getByText(text, { exact: true }).first().waitFor();
+    const click = (name) =>
+      p.getByRole("button", { name, exact: true }).first().click();
+    const mock = (route, json) =>
+      p.route("**" + route, (r) =>
+        r.fulfill({ json: typeof json === "function" ? json() : json }),
+      );
+    await mock("/api/member", () => ({
+      user,
+      configured: true,
+      broker: { configured: false },
+    }));
+    await mock("/api/member/preferences", { preferences: null, version: 0 });
+    await mock("/api/research/engagement", { rows: [] });
+    await mock("/api/member/ib", {
+      request: null,
+      premiumAccess: false,
+      subscription: { subscription_status: "inactive" },
+    });
+    await p.route("https://s3.tradingview.com/**", (r) =>
+      r.fulfill({
+        contentType: "application/javascript",
+        body: require("./tradingview-stub.cjs"),
+      }),
+    );
+    await mock("/api/context", {
+      metrics: [],
+      errors: [],
+      curves: [0, 1].map((i) => ({
+        date: "2026-12-1" + (1 - i),
+        points: [
+          "1M",
+          "3M",
+          "6M",
+          "1Y",
+          "2Y",
+          "3Y",
+          "5Y",
+          "7Y",
+          "10Y",
+          "20Y",
+        ].map((label, j) => ({
+          label,
+          value: 3.25 + i / 10 + Math.sin(j) * 0.1 + j * 0.048,
+        })),
+      })),
+    });
+    await mock("/api/positioning", { reports: [] });
+    await mock("/api/news", { sources: [], items: [] });
+    await mock("/api/stress", { status: "unavailable", observations: [] });
+    const member = {
+      id: "11111111-1111-4111-8111-111111111111",
+      verified: true,
+      admin: false,
+      name: "Jamie",
+      email: "jamie@example.test",
+    };
+    if (step("home")) {
+      await p.goto(base);
+      await visible("2026-12-11");
+      await click("Previous");
+      await visible("2026-12-10");
+      await click("Latest");
+      await check("home");
+      await p.getByText("Open terminal →").click();
+      await p.locator(".dashboard").waitFor();
+      await p.goto(base + "/?view=watcher");
+      await p.locator(".watcher-monitor").waitFor();
+      console.log("PASS home, yields, terminal and legacy links");
+    }
+    if (step("dashboard")) {
+      user = null;
+      await p.goto(base + "/dashboard");
+      await visible("Sign in to continue →");
+      user = member;
+      await p.reload();
+      await visible("Standard access");
+      await visible("Choose your symbols");
+      await check("dashboard");
+      assert.equal(await p.locator(".desk a[href='/account/ib']").count(), 0);
+      console.log("PASS dashboard guest, member and registration closed");
+    }
+    if (step("vault")) {
+      let saved = [];
+      await p.route("**/api/vault", (r) => {
+        if (r.request().method() === "POST") {
+          const { id, save } = r.request().postDataJSON();
+          saved = save ? [id] : [];
+        }
+        return r.fulfill({ json: { saved } });
+      });
+      user = null;
+      await p.goto(base + "/vault");
+      await visible("Sign in to save →");
+      user = member;
+      await p.reload();
+      await p.getByLabel("Instrument", { exact: true }).fill("eurusd");
+      await click("Analysis");
+      await visible("Three scenarios");
+      await click("Save");
+      await visible("Unsave");
+      await p.context().grantPermissions(["clipboard-write", "clipboard-read"]);
+      await click("Copy prompt");
+      await visible("Copied · Three scenarios");
+      assert.match(
+        await p.evaluate(() => navigator.clipboard.readText()),
+        /EURUSD/,
+      );
+      await p.reload();
+      await click("Saved");
+      await visible("Three scenarios");
+      await check("vault");
+      await click("Unsave");
+      await visible("No matching prompts.");
+      console.log("PASS vault filters, copy and save across refresh");
+    }
+    if (step("journal")) {
+      let rows = [];
+      await p.route("**/api/journal**", (r) => {
+        if (r.request().method() === "POST") {
+          const data = r.request().postDataJSON();
+          rows =
+            data.action === "delete"
+              ? []
+              : [{ ...data, id: member.id, version: 1 }];
+        }
+        return r.fulfill({ json: { rows, count: rows.length } });
+      });
+      user = null;
+      await p.goto(base + "/journal");
+      await visible("Sign in to continue →");
+      user = member;
+      await p.reload();
+      await visible("No trades recorded.");
+      await p.locator("[name=symbol]").fill("XAUUSD");
+      await p.getByLabel("Entry price").fill("2300.15");
+      await click("Save trade");
+      await visible("Trade saved.");
+      await p.reload();
+      await visible("XAUUSD");
+      await click("Edit");
+      await p.getByLabel("Notes").fill("Reviewed setup");
+      await click("Update trade");
+      await visible("Reviewed setup");
+      await check("journal");
+      p.once("dialog", (d) => d.accept());
+      await click("Delete");
+      await visible("Trade deleted.");
+      await visible("No trades recorded.");
+      console.log("PASS journal create, refresh, edit, delete");
+    }
+    if (step("analytics")) {
+      let reads = 0;
+      await mock("/api/admin/analytics", () => {
+        reads++;
+        return {
+          total: 28,
+          week: 5,
+          month: 16,
+          pending: 3,
+          verified: 10,
+          rejected: 1,
+          revoked: 0,
+          active: 8,
+          eligible: 7,
+          asOf: new Date().toISOString(),
+        };
+      });
+      user = null;
+      await p.goto(base + "/admin/analytics");
+      await visible("Sign in to continue →");
+      user = member;
+      await p.reload();
+      await visible("Administrator access required.");
+      assert.equal(reads, 0);
+      user = { ...member, admin: true };
+      await p.reload();
+      await visible("28");
+      await check("analytics");
+      await click("Refresh");
+      await visible("28");
+      assert.equal(reads, 2);
+      console.log("PASS admin permissions and refresh");
+    }
+    // NEXT
+    assert.deepEqual(errors, []);
+  } finally {
+    await b.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

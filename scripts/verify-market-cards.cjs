@@ -16,7 +16,7 @@ const stub = require("./tradingview-stub.cjs");
     await page.route("https://s3.tradingview.com/external-embedding/*", (r) =>
       r.fulfill({ contentType: "application/javascript", body: stub }),
     );
-    await page.goto(process.env.BASE_URL || "http://localhost:3000");
+    await page.goto((process.env.BASE_URL || "http://localhost:3000")+"/overview");
     await page.locator('[data-view="screener"]').click();
     for (const category of ["Forex", "Commodities", "Stocks", "Crypto"]) {
       await page.locator(`[data-category="${category}"]`).click();

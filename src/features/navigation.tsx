@@ -29,7 +29,7 @@ export function Navigation({
       items: [
         { label: "Research Hub", href: "/research" },
         { label: "Economic Calendar", href: "/calendar" },
-        { label: "Strategy Vault" },
+        { label: "Strategy Vault", href: "/vault" },
         ...(user?.admin
           ? [{ label: "Research Publisher", href: "/research/admin" }]
           : []),
@@ -38,7 +38,7 @@ export function Navigation({
     {
       label: "Trading",
       items: [
-        { label: "Journal" },
+        { label: "Journal", href: "/journal" },
         { label: "Performance" },
         { label: "MT5 Accounts" },
       ],
@@ -54,12 +54,17 @@ export function Navigation({
     {
       label: "Account",
       items: [
+        { label: "Nomi home", href: "/" },
+        { label: "My dashboard", href: "/dashboard" },
         { label: "Membership", href: "/account" },
         { label: "IB Registration", href: "/account/ib" },
         { label: "Settings", href: "/account/settings" },
         { label: "Connections", href: "/account/connections" },
         ...(user?.admin
-          ? [{ label: "IB Review", href: "/account/admin" }]
+          ? [
+              { label: "Community analytics", href: "/admin/analytics" },
+              { label: "IB Review", href: "/account/admin" },
+            ]
           : []),
       ],
     },

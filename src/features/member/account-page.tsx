@@ -383,6 +383,11 @@ export function AccountPage({
         </div>
       ) : (
         <>
+          {member.user.verified && !registrationOnly && (
+            <Link className="member-link" href="/dashboard">
+              My dashboard →
+            </Link>
+          )}
           {!registrationOnly && (
             <div className="account-grid">
               <section className="panel">

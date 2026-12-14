@@ -13,7 +13,7 @@ const stub = require("./tradingview-stub.cjs");
     await page.route("https://s3.tradingview.com/external-embedding/*", (r) =>
       r.fulfill({ contentType: "application/javascript", body: stub }),
     );
-    await page.goto(process.env.BASE_URL || "http://localhost:3000");
+    await page.goto((process.env.BASE_URL || "http://localhost:3000")+"/overview");
     const open = () => page.locator('[data-view="watcher"]').click();
     await open();
     assert.equal(await page.locator("#symbol-input").count(), 0);

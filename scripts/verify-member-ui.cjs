@@ -82,7 +82,7 @@ const defaults = {
     }
     const first = await setup();
     const p = first.page;
-    await p.goto(base);
+    await p.goto(base+"/overview");
     await p.locator('[data-view="watcher"]').click();
     await p.locator('[data-market-symbol="FX:EURUSD"]').waitFor();
     assert.equal(
@@ -119,10 +119,10 @@ const defaults = {
     );
     const second = await setup();
     const q = second.page;
-    await q.goto(base);
+    await q.goto(base+"/overview");
     await q.locator('[data-view="watcher"]').click();
     await q.locator('[data-market-symbol="OANDA:XAUUSD"]').waitFor();
-    await p.goto(base);
+    await p.goto(base+"/overview");
     await p.locator('[data-view="screener"]').click();
     await p.locator('[data-category="Stocks"]').click();
     await p
@@ -173,7 +173,7 @@ const defaults = {
       .getByRole("button", { name: "Sign in", exact: true })
       .first()
       .waitFor();
-    await p.goto(base);
+    await p.goto(base+"/overview");
     await p.locator('[data-view="watcher"]').click();
     await p.locator('[data-market-symbol="OANDA:XAUUSD"]').waitFor();
     assert.equal(

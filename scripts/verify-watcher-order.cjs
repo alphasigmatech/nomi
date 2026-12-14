@@ -11,7 +11,7 @@ const stub = require("./tradingview-stub.cjs");
     await p.route("https://s3.tradingview.com/external-embedding/*", (r) =>
       r.fulfill({ contentType: "application/javascript", body: stub }),
     );
-    await p.goto(process.env.BASE_URL || "http://localhost:3000");
+    await p.goto((process.env.BASE_URL || "http://localhost:3000")+"/overview");
     const seed = [
       { symbol: "FX:EURUSD", category: "Forex" },
       { symbol: "FX:GBPUSD", category: "Forex" },

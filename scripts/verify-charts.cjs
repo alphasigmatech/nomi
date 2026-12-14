@@ -22,7 +22,7 @@ const stub = require("./tradingview-stub.cjs");
           : stub,
       }),
     );
-    await page.goto(process.env.BASE_URL || "http://localhost:3000");
+    await page.goto((process.env.BASE_URL || "http://localhost:3000")+"/overview");
     await page.locator('.nav[data-view="watcher"]').click();
     for (const symbol of [
       "NASDAQ:AAPL",

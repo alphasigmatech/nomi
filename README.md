@@ -1,10 +1,22 @@
 # Nomi — Community Market Workspace
 
-A Next.js App Router prototype for a public market-discovery community. TradingView embeds provide market browsing and charts; a separate Nomi Watcher stores manually added, starred symbols.
+Nomi combines market discovery, published research and a personal trading workspace in a Next.js App Router application.
 
-**Live prototype:** https://nomi-pied.vercel.app/overview
+[Home](https://nomi-pied.vercel.app/) · [Market terminal](https://nomi-pied.vercel.app/overview) · [Research Hub](https://nomi-pied.vercel.app/research)
 
-**Status:** hosted TradingView widgets, not an approved Advanced Charts integration. Authentication, billing, introducing-broker verification, premium research and a licensed custom market-data feed are not implemented. No payments or broker references are collected.
+Nomi uses hosted TradingView widgets. Advanced Charts licensing, automated billing and broker connectivity are pending. Broker registration stays closed until configured.
+
+## Workspace
+
+| Route | Access and purpose |
+|---|---|
+| `/` | Public introduction with dated Treasury observations and a source link |
+| `/dashboard` | Verified members can check membership and continue to Watcher, research, Vault or Journal |
+| `/vault` | Public educational templates with private bookmarks for verified members. Copying a prompt does not send it to an AI service. |
+| `/journal` | Private manual entries with optional exit prices and notes. No MT5 connection. |
+| `/admin/analytics` | Admin-only aggregate registration, IB and unexpired subscription counts |
+
+Apply migrations in filename order. The workspace uses `202612140004` through `202612140006`. Journal and Vault policies exclude third-party OAuth clients. Run `node scripts/verify-workspace-db.mjs` against disposable local PostgreSQL via PGlite. With the production server on port 3000 and Chromium at /usr/bin/chromium, run `node scripts/verify-workspace.cjs` for desktop and mobile checks with simulated sessions.
 
 ## Current experience
 
@@ -15,12 +27,12 @@ A Next.js App Router prototype for a public market-discovery community. TradingV
 | Stocks | TradingView stock screener, initially US equities; use its market selector for supported exchanges |
 | Crypto | TradingView cryptocurrency market screener |
 | Commodities | TradingView market-quotes widget showing selected spot metals and energy CFDs; **not an exhaustive commodity screener** |
-| Nomi Watcher | Manually enter an exchange-qualified symbol, choose a category, then **Add & star** |
+| Nomi Watcher | Star market cards or add symbols via Overview. Verified members can sync favourites across devices. |
 | Instrument monitor | Select a starred Watcher symbol to load its TradingView chart |
 
 TradingView handles the data inside its embeds. Nomi does not scrape, extract or redistribute those values. There are no fabricated prices or calculated direction badges in the active UI. Availability and delays depend on TradingView and its data providers.
 
-Embedded TradingView filters, selections and watchlists do **not** synchronise with Nomi. Users must manually enter a symbol in Nomi Watcher. Stock/forex/crypto widgets expose the symbol universes available to those particular widgets; this is not a promise of universal coverage across all exchanges.
+TradingView filters and watchlists remain separate from Nomi favourites. Widget coverage varies by market.
 
 ### Screener market cards
 
@@ -50,10 +62,10 @@ Watcher prioritises the selected instrument chart in a large main display. Symbo
 - **Add & star** places the symbol in the Watcher; unstarring removes it.
 - Supports category and text filters. Clicking a symbol opens its chart.
 - Format validation does not verify symbol existence. TradingView displays any unsupported-symbol message.
-- Stores only symbol/category pairs in browser local storage (`nomi-watcher-v2`). Existing legacy `nomi-watchlist` stars are migrated once. An empty Watcher stays empty.
+- Saves guest preferences in this browser. Verified members use private Supabase preferences.
 - If storage fails, the UI explains that changes are session-only.
 
-Member accounts and cross-device saving are planned. This prototype has no server-side Watcher database.
+
 
 ## TradingView licensing application
 
@@ -65,13 +77,13 @@ TradingView branding and attribution links remain visible. Embeds connect visito
 
 ## Membership model
 
-Public screening and public charts support discovery. Premium signals, chart mapping and analysis will require **both** an active subscription and approved introducing-broker registration:
+Public screening, charts and public research support discovery. Premium research for regular members requires both an active subscription and verified introducing-broker registration.
 
 ```text
 premium = account_enabled AND subscription_entitlement_active AND ib_verification_approved
 ```
 
-Preferred onboarding: register → submit IB reference → staff verifies with broker → subscribe → access premium research. Never collect broker passwords. Billing replay protection, entitlement expiry, IB revocation and private asset access are future backend requirements, not implemented access controls in this prototype.
+Admins have research access for publishing and review. Staff review IB references and activate time-limited subscriptions manually. Never collect broker passwords.
 
 ## Open decisions
 
