@@ -1,0 +1,126 @@
+// Run after next build. A local test feed keeps sample articles out of production.
+const { chromium } = require("playwright");
+const { createServer } = require("node:http");
+const { spawn } = require("node:child_process");
+const assert = require("node:assert/strict");
+const { once } = require("node:events");
+const id = "12345678-0000-4000-8000-000000000001";
+const gold = {
+  id,
+  category: "Commodities",
+  instrument: "XAUUSD",
+  title: "Test gold outlook",
+  kind: "Analysis",
+  summary: "Test summary",
+  published_at: "2026-12-01T00:00:00Z",
+  sentiment: "Neutral",
+  timeframe: "4H",
+  featured: true,
+  has_chart: false,
+};
+let rows = [
+  {
+    ...gold,
+    id: id.slice(0, -1) + "2",
+    category: "Forex",
+    instrument: "EURUSD",
+    title: "Euro test",
+    featured: false,
+    kind: "Mapping",
+  },
+  gold,
+];
+const feed = createServer(async (req, res) => {
+  if (req.url !== "/rest/v1/rpc/list_research_previews") {
+    res.writeHead(404);
+    return res.end();
+  }
+  let body = "";
+  for await (const chunk of req) body += chunk;
+  const { p_id } = JSON.parse(body);
+  res.setHeader("content-type", "application/json");
+  res.end(JSON.stringify(rows.filter((p) => !p_id || p.id === p_id)));
+});
+(async () => {
+  feed.listen(0, "127.0.0.1");
+  await once(feed, "listening");
+  const base = "http://127.0.0.1:3172";
+  const server = spawn(
+    process.execPath,
+    [
+      "node_modules/next/dist/bin/next",
+      "start",
+      "-p",
+      "3172",
+      "-H",
+      "127.0.0.1",
+    ],
+    {
+      env: {
+        ...process.env,
+        SUPABASE_URL: "http://127.0.0.1:" + feed.address().port,
+        SUPABASE_PUBLISHABLE_KEY: "fixture",
+        APP_URL: "https://example.org",
+      },
+      stdio: "inherit",
+    },
+  );
+  let browser;
+  try {
+    browser = await chromium.launch({
+      executablePath: "/usr/bin/chromium",
+      args: ["--no-sandbox"],
+    });
+    const page = await browser.newPage();
+    page.setDefaultTimeout(5000);
+    await page.route("**/api/member", (r) =>
+      r.fulfill({ json: { user: null, configured: true } }),
+    );
+    for (let i = 0; i < 30; i++) {
+      try {
+        await fetch(base);
+        break;
+      } catch {
+        await new Promise((r) => setTimeout(r, 100));
+      }
+    }
+    await page.goto(base + "/research");
+    await page.locator(".lead").getByText("Test gold outlook").waitFor();
+    await page.getByRole("button", { name: "Forex", exact: true }).click();
+    await page.locator(".lead").getByText("Euro test").waitFor();
+    await page.getByLabel("Search research").fill("XAUUSD");
+    await page.getByText("No matching research.").waitFor();
+    await page.getByText("Clear filters").click();
+    await page.getByLabel("Research type").selectOption("Analysis");
+    assert.equal(await page.getByText("Euro test").count(), 0);
+    await page.setViewportSize({ width: 390, height: 844 });
+    const fits = async () =>
+      assert.ok(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+    await fits();
+    await page.getByText("Test gold outlook").click();
+    await page.waitForURL(base + "/research/" + id);
+    await page.getByText("IB registration →", { exact: true }).waitFor();
+    await fits();
+    rows = [];
+    await page.reload();
+    await page.getByText("This article has no public preview.").waitFor();
+    assert.equal(await page.getByText("Test gold outlook").count(), 0);
+    await page.goto(base + "/research");
+    await page.getByText("Did the breakout hold?").waitFor();
+    await fits();
+    console.log(
+      "PASS: fixture feed, featured, filters, article, registration, withdrawn preview, empty state and mobile widths",
+    );
+  } finally {
+    await browser?.close();
+    server.kill();
+    feed.close();
+  }
+})().catch((e) => {
+  console.error(e);
+  process.exitCode = 1;
+});

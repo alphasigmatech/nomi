@@ -55,9 +55,9 @@ export function sameOrigin(request: Request) {
   if (request.headers.get("origin") !== new URL(request.url).origin)
     throw new MemberError("Request origin is not allowed.", 403);
 }
-export async function body(request: Request) {
+export async function body(request: Request, maxLength = 100_000) {
   const text = await request.text();
-  if (text.length > 100_000)
+  if (text.length > maxLength)
     throw new MemberError("Request is too large.", 413);
   try {
     const value = JSON.parse(text);

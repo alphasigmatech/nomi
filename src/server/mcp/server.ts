@@ -132,7 +132,7 @@ export function createNomiMcp(client: SupabaseClient, userId: string) {
       if (instrument) q = q.eq("instrument", instrument);
       const { data, error } = await q;
       if (error) return fail("Research is temporarily unavailable.");
-      return result({ research: data, libraryURL: `${appURL()}/research` });
+      return result({ research: data, libraryURL: `${appURL()}/research/library` });
     },
   );
   server.registerTool(

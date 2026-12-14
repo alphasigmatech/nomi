@@ -101,7 +101,7 @@ function Research({
         ))
       )}
       <div className="watcher-actions">
-        <Link href="/research">All research →</Link>
+        <Link href="/research/library">All research →</Link>
         {user.admin && <Link href="/research/admin">Publisher →</Link>}
       </div>
     </>

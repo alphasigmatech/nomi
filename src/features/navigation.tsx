@@ -79,7 +79,12 @@ export function Navigation({
     };
   }, [open]);
   const current = (item: Destination) =>
-    item.view ? view === item.view : item.href === path;
+    item.view
+      ? view === item.view
+      : item.href === path ||
+        (item.href === "/research" &&
+          path.startsWith("/research/") &&
+          path !== "/research/admin");
   return (
     <nav
       ref={root}

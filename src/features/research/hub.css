@@ -1,0 +1,143 @@
+.desk-filter input,
+.desk-filter select {
+  color: #e7eff6;
+  background: #0c1013;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+.desk-filter input {
+  flex: 1 1 180px;
+}
+.desk {
+  display: grid;
+  grid-template-columns: minmax(0, 2.35fr) minmax(265px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.desk > div,
+.desk > aside,
+.desk-list {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+}
+.desk > aside {
+  position: static;
+}
+.desk-list {
+  grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+}
+.desk-box {
+  display: block;
+  background: #111619;
+  border: 1px solid #29353c;
+  padding: 21px;
+  color: #e7eef2;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  text-decoration: none;
+  line-height: 1.6;
+}
+.desk-box.lead {
+  padding: clamp(18px, 3vw, 40px);
+  background: linear-gradient(135deg, #122421, #101519 62%);
+  border-top: 2px solid var(--green);
+}
+.desk-box h3,
+.desk-box h1 {
+  font:
+    650 21px/1.22 system-ui,
+    sans-serif;
+  letter-spacing: -0.03em;
+  margin: 14px 0;
+}
+.desk .lead h3,
+.desk .lead h1 {
+  font-size: clamp(26px, 3vw, 40px);
+  max-width: 34ch;
+}
+.desk small {
+  font-size: 11px;
+  color: #99aab6;
+}
+.desk-box p {
+  font:
+    15px/1.7 system-ui,
+    sans-serif;
+  color: #c1ccd4;
+  white-space: pre-line;
+}
+.desk .lead p {
+  font-size: 17px;
+  max-width: 70ch;
+}
+.desk a,
+.desk strong {
+  color: var(--green);
+}
+.desk a.desk-box {
+  color: #e7eef2;
+}
+.desk a.desk-box:hover {
+  border-color: var(--green);
+}
+.desk img,
+.guide svg {
+  display: block;
+  width: 100%;
+  margin: 18px 0;
+  max-width: 100%;
+}
+.guide svg {
+  background: repeating-linear-gradient(#233338 0 1px, transparent 1px 32px);
+  font-size: 11px;
+}
+.desk-meta,
+.desk-row {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  flex-wrap: wrap;
+  font-size: 12px;
+  color: #b5c2cd;
+}
+.lead .eyebrow + .desk-meta {
+  margin-top: 22px;
+}
+.desk-meta b {
+  font-size: 14px;
+  color: white;
+}
+.desk-row {
+  justify-content: space-between;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  margin-top: 12px;
+}
+.outlook {
+  padding: 2px 7px;
+  background: #f2b44714;
+  color: #f1bc65;
+}
+.outlook.Bullish {
+  color: #54e0af;
+  background: #54e0af14;
+}
+.outlook.Bearish {
+  color: #ff8189;
+  background: #ff818914;
+}
+.access-note a {
+  display: block;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+@media (max-width: 820px) {
+  .desk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .desk-filter button {
+    padding: 7px;
+  }
+}

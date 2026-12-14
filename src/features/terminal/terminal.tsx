@@ -161,7 +161,7 @@ export default function Terminal() {
           {member.user ? "Account" : "Sign in / Join"}
         </a>
         <Link id="research" className="pro-button" href="/research">
-          Research <span>PRO</span>
+          Research Hub
         </Link>
       </header>
       <Navigation view={view} onView={setView} />

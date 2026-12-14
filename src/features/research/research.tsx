@@ -3,7 +3,11 @@ import Link from "next/link";
 import { useEffect, useState, useRef, type FormEvent } from "react";
 import { AccountShell } from "../member/account-page";
 import { memberAPI, useMember, APIError } from "../member/member-provider";
+import { blankCard, type Card } from "./card";
+import { CardEditor } from "./card-editor";
 type Post = {
+  card?: Card;
+  has_research_chart?: boolean;
   id: string;
   version: number;
   title: string;
@@ -21,6 +25,7 @@ type Draft = Omit<Post, "id" | "updated_at" | "published_at"> & {
 const categories = ["Forex", "Commodities", "Stocks", "Crypto"];
 const kinds = ["Analysis", "Signal", "Mapping"];
 const empty = (): Draft => ({
+  card: blankCard,
   id: null,
   version: 0,
   title: "",
@@ -34,7 +39,7 @@ const date = (s: string | null) => (s ? new Date(s).toLocaleString() : "—");
 function Navigation() {
   return (
     <nav className="account-tabs">
-      <Link href="/research">Research library</Link>
+      <Link href="/research/library">Member library</Link>
       <Link href="/account">Membership</Link>
     </nav>
   );
@@ -46,6 +51,40 @@ function Article({ post }: { post: Draft }) {
         {post.category} / {post.instrument} / {post.kind}
       </div>
       <h1>{post.title || "Untitled research"}</h1>
+      {post.card && (
+        <>
+          <div className="eyebrow">
+            {post.card.approved
+              ? "PUBLIC PREVIEW ON PUBLICATION"
+              : "PRIVATE PROPOSAL"}{" "}
+            · {post.card.sentiment} {post.card.timeframe}{" "}
+            {post.card.featured ? "· FEATURED" : ""}
+          </div>
+          <p className="research-copy">
+            {post.card.summary || "No public summary"}
+          </p>
+        </>
+      )}
+      {(post.card?.has_chart || post.has_research_chart) && (
+        <figure style={{ margin: 0 }}>
+          <img
+            style={{ width: "100%" }}
+            alt={post.instrument + " annotated chart"}
+            src={
+              post.card?.chart ||
+              "/api/research/chart/" + post.id + "?v=" + post.version
+            }
+          />
+          {post.card && (
+            <figcaption>
+              {post.card.public_chart && post.card.approved
+                ? "Public chart on publication"
+                : "Private chart"}
+            </figcaption>
+          )}
+        </figure>
+      )}
+      <div className="eyebrow">MEMBER RESEARCH</div>
       <div className="research-copy">
         {post.content || "Your research preview appears here."}
       </div>
@@ -99,14 +138,13 @@ function Hub() {
     window.history.replaceState(
       null,
       "",
-      "/research?id=" + encodeURIComponent(id),
+      "/research/library?id=" + encodeURIComponent(id),
     );
     if (window.matchMedia("(max-width:760px)").matches)
       reader.current?.scrollIntoView({ block: "start" });
   }
   async function share(id: string) {
-    const link =
-      window.location.origin + "/research?id=" + encodeURIComponent(id);
+    const link = window.location.origin + "/research/" + encodeURIComponent(id);
     try {
       await navigator.clipboard.writeText(link);
       setCopy("Link copied");
@@ -180,7 +218,7 @@ function Hub() {
       <div className="account-heading">
         <div>
           <div className="eyebrow">INTELLIGENCE / MEMBER LIBRARY</div>
-          <h1>Research Hub</h1>
+          <h1>Member library</h1>
           <p>
             Signals, chart mapping and analysis for your market preparation.
           </p>
@@ -575,6 +613,10 @@ export function ResearchPublisher() {
     setError("");
     setMessage("");
   }
+  function patch(changes: Partial<Card>) {
+    setDraft((d) => ({ ...d, card: { ...blankCard, ...d.card, ...changes } }));
+    setDirty(true);
+  }
   function change(key: keyof Draft, value: string) {
     setDraft((d) => ({ ...d, [key]: value }));
     setDirty(true);
@@ -591,7 +633,9 @@ export function ResearchPublisher() {
       await load();
       setMessage(
         status === "published"
-          ? "Published for eligible members."
+          ? draft.card?.approved
+            ? "Published the public preview and member research."
+            : "Published for eligible members."
           : status === "archived"
             ? "Archived. No longer visible in the member library."
             : "Draft saved.",
@@ -609,7 +653,7 @@ export function ResearchPublisher() {
         <div>
           <div className="eyebrow">NOMI / EDITORIAL DESK</div>
           <h1>Research publisher</h1>
-          <p>Draft, preview and publish member research.</p>
+          <p>Manage public summaries and member research.</p>
         </div>
         <div className="account-tabs">
           <Link href="/account/connections#prompts">
@@ -667,7 +711,10 @@ export function ResearchPublisher() {
                   onClick={() => choose(p)}
                 >
                   <span className="eyebrow">
-                    {p.status} / {p.category} / v{p.version}
+                    {p.status} / {p.category} / v{p.version}{" "}
+                    {p.status === "published" && p.card?.approved
+                      ? "· PUBLIC PREVIEW"
+                      : ""}
                   </span>
                   <strong>{p.title}</strong>
                   <small>Updated {date(p.updated_at)}</small>
@@ -683,14 +730,24 @@ export function ResearchPublisher() {
               </h2>
               <div className="account-body">
                 <div className="account-tabs">
-                  <button onClick={() => setPreview(!preview)}>
+                  {draft.id &&
+                    draft.status === "published" &&
+                    draft.card?.approved &&
+                    !dirty && (
+                      <Link href={"/research/" + draft.id}>View article ↗</Link>
+                    )}
+                  <button disabled={busy} onClick={() => setPreview(!preview)}>
                     {preview ? "Back to editor" : "Preview"}
                   </button>
                 </div>
                 {preview ? (
                   <Article post={draft} />
                 ) : (
-                  <div className="account-form">
+                  <fieldset
+                    disabled={busy}
+                    style={{ minWidth: 0, border: 0, padding: 0 }}
+                    className="account-form"
+                  >
                     <label>
                       Title
                       <input
@@ -732,6 +789,12 @@ export function ResearchPublisher() {
                         onChange={(e) => change("instrument", e.target.value)}
                       />
                     </label>
+                    <CardEditor
+                      card={draft.card ?? blankCard}
+                      patch={patch}
+                      busy={setBusy}
+                      error={setError}
+                    />
                     <label>
                       Research content
                       <textarea
@@ -744,10 +807,10 @@ export function ResearchPublisher() {
                     </label>
                     <p className="muted">
                       Plain text · {draft.content.length.toLocaleString()} /
-                      50,000 characters. Keep private research here; attachments
-                      are not supported in this release.
+                      50,000 characters. Visible to eligible members and
+                      administrators.
                     </p>
-                  </div>
+                  </fieldset>
                 )}
                 <div className="account-tabs">
                   <button disabled={busy} onClick={() => save("draft")}>
@@ -772,7 +835,7 @@ export function ResearchPublisher() {
                 {draft.status === "published" && (
                   <p className="muted">
                     Saving as a draft or archiving removes this post from the
-                    member library.
+                    member library and public hub.
                   </p>
                 )}
               </div>

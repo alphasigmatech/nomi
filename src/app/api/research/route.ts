@@ -1,3 +1,5 @@
+import { z } from "zod";
+import { blankCard } from "../../../features/research/card";
 import {
   authenticated,
   body,
@@ -27,7 +29,11 @@ export async function GET(request: Request) {
       throw new MemberError("Invalid instrument.", 400);
     let query = client
       .from("research_posts")
-      .select("*")
+      .select(
+        admin
+          ? "*,research_cards(revision,summary,sentiment,timeframe,approved,featured,public_chart,has_chart)"
+          : "*,has_research_chart",
+      )
       .order(symbol ? "published_at" : "updated_at", { ascending: false })
       .limit(symbol ? 5 : 100);
     if (symbol)
@@ -47,7 +53,19 @@ export async function GET(request: Request) {
     }
     const { data, error } = await query;
     if (error) throw error;
-    return response({ posts: data });
+    if (!admin) return response({ posts: data });
+    return response({
+      posts: data.map((row: any) => {
+        const { research_cards, ...post } = row;
+        const card = Array.isArray(research_cards)
+          ? research_cards[0]
+          : research_cards;
+        return {
+          ...post,
+          card: card?.revision === post.version ? card : blankCard,
+        };
+      }),
+    });
   } catch (error) {
     return failure(error);
   }
@@ -56,7 +74,7 @@ export async function POST(request: Request) {
   try {
     sameOrigin(request);
     const { client } = await researchAdmin();
-    const p = await body(request);
+    const p = await body(request, 1700000);
     if (
       (p.id !== null && !/^[0-9a-f-]{36}$/i.test(p.id || "")) ||
       !Number.isSafeInteger(p.version) ||
@@ -78,15 +96,39 @@ export async function POST(request: Request) {
         "Complete all research fields within their limits.",
         400,
       );
-    const { data, error } = await client.rpc("save_research", {
-      p_id: p.id,
-      p_version: p.version,
-      p_title: p.title,
-      p_category: p.category,
-      p_instrument: p.instrument,
-      p_kind: p.kind,
-      p_content: p.content,
-      p_status: p.status,
+    const card = z
+      .object({
+        summary: z.string().trim().max(1600),
+        sentiment: z.enum(["Neutral", "Bullish", "Bearish"]),
+        timeframe: z.string().trim().max(32),
+        approved: z.boolean(),
+        featured: z.boolean(),
+        public_chart: z.boolean(),
+        chart: z
+          .string()
+          .max(1500000)
+          .regex(/^data:image[/]webp;base64,UklGR[A-Za-z0-9+/]+={0,2}$/)
+          .nullable()
+          .optional(),
+      })
+      .safeParse(p.card ?? blankCard);
+    if (!card.success || (card.data.approved && !card.data.summary))
+      throw new MemberError(
+        "Check the chart and supply a summary before approving a public preview.",
+        400,
+      );
+    const { data, error } = await client.rpc("save_research_card", {
+      p_post: {
+        id: p.id,
+        version: p.version,
+        title: p.title,
+        category: p.category,
+        instrument: p.instrument,
+        kind: p.kind,
+        content: p.content,
+        status: p.status,
+      },
+      p_card: card.data,
     });
     if (error)
       throw new MemberError(
