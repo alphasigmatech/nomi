@@ -72,6 +72,7 @@ export function Navigation({
         { label: "Trust & access", href: "/trust" },
         ...(user?.admin
           ? [
+              { label: "Data Management", href: "/admin/data" },
               { label: "Community analytics", href: "/admin/analytics" },
               { label: "IB Review", href: "/account/admin" },
             ]

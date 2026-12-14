@@ -24,8 +24,6 @@ export type PositionReport = {
   previousDate: string | null;
   weeklyComparison: boolean;
   groups: PositionGroup[];
-  sourceUrl: string;
-  dataUrl: string;
   status: "ok" | "unavailable";
 };
 export type PositionData = { checkedAt: string; reports: PositionReport[] };
@@ -92,15 +90,12 @@ export function parsePositions(
   instrument: Instrument,
   today: string,
 ): PositionReport {
-  const dataset = instrument.family === "financial" ? "yw9f-hn96" : "rxbv-e226";
   const report: PositionReport = {
     ...instrument,
     reportDate: null,
     previousDate: null,
     weeklyComparison: false,
     groups: [],
-    sourceUrl: `https://publicreporting.cftc.gov/d/${dataset}`,
-    dataUrl: dataUrl(instrument, today),
     status: "unavailable",
   };
   if (!Array.isArray(raw)) return report;

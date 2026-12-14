@@ -54,7 +54,6 @@ export type NewsItem = {
 export type FeedResult = {
   id: string;
   name: string;
-  url: string;
   kind: Feed["kind"];
   status: "ok" | "unavailable";
   count: number;

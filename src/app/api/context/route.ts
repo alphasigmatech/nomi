@@ -71,7 +71,6 @@ export async function GET() {
         unit: definition.unit,
         note: definition.note,
         source: "U.S. Bureau of Labor Statistics",
-        url: `https://data.bls.gov/timeseries/${definition.id}`,
         date: null,
         value: null,
       };

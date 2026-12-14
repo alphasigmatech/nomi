@@ -47,6 +47,7 @@ function Metrics() {
   return (
     <>
       <div className="home-line">
+        <Link href="/admin/data">Data Management →</Link>
         <Link href="/account/admin">Review IB requests →</Link>
         <Link href="/research/admin">Manage research and subscriptions →</Link>
         <button

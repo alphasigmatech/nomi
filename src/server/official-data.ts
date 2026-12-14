@@ -7,7 +7,6 @@ export type Metric = {
   unit: string;
   date: string | null;
   source: string;
-  url: string;
   note: string;
 };
 export type CurvePoint = { label: string; value: number | null };

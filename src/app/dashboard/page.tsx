@@ -87,6 +87,12 @@ function Journey() {
             "Review registration and access counts.",
             "/admin/analytics",
           ],
+          [
+            "ADMIN / OPERATIONS",
+            "Data Management",
+            "Check feed health, freshness and attribution.",
+            "/admin/data",
+          ],
         ]
       : []),
   ];

@@ -303,30 +303,18 @@ const base = process.env.BASE_URL || "http://localhost:3000",
     console.log("PASS public fundamental prompts and profile handoff");
     assert.equal(await p.locator('a[href="/sofia-license.txt"]').count(), 0);
     await p.goto(base + "/trust", { waitUntil: "domcontentloaded" });
-    const references = p
-      .locator("details")
-      .filter({ hasText: "Market data references" });
-    assert.equal(await references.locator("a").first().isVisible(), false);
-    await references.locator("summary").click();
-    for (const host of [
-      "fred.stlouisfed.org",
-      "bls.gov",
-      "treasury.gov",
-      "bis.org",
-      "cftc.gov",
-      "ecb.europa.eu",
-    ]) {
-      await references
-        .locator('a[href*="' + host + '"]')
-        .first()
-        .waitFor();
-    }
+    await p.getByText("Check data status →").waitFor();
+    assert.equal(await p.getByText("Market data references").count(), 0);
+    assert.equal(await p.locator('.desk a[href^="https://"]').count(), 0);
     await overflow();
     await p.setViewportSize({ width: 1440, height: 940 });
     await overflow();
     await p.goto(base + "/", { waitUntil: "domcontentloaded" });
     assert.equal(await p.locator('a[href*="treasury.gov"]').count(), 0);
-    console.log("PASS grouped references, Vault and home cleanup");
+    await p.goto(base + "/admin/data", { waitUntil: "domcontentloaded" });
+    await p.getByText("Sign in to continue →").waitFor();
+    assert.equal(await p.locator(".feed-links,.feed-card").count(), 0);
+    console.log("PASS public Trust cleanup, Vault and home cleanup");
     assert.deepEqual(errors, []);
   } finally {
     await b.close();

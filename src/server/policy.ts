@@ -1,24 +1,8 @@
 export const banks = {
-  US: [
-    "Fed",
-    "Target midpoint",
-    "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm",
-  ],
-  XM: [
-    "ECB",
-    "Deposit facility",
-    "https://www.ecb.europa.eu/press/govcdec/mopo/html/index.en.html",
-  ],
-  GB: [
-    "BoE",
-    "Bank Rate",
-    "https://www.bankofengland.co.uk/monetary-policy-summary-and-minutes",
-  ],
-  JP: [
-    "BoJ",
-    "Overnight call target",
-    "https://www.boj.or.jp/en/mopo/mpmdeci/index.htm",
-  ],
+  US: ["Fed", "Target midpoint"],
+  XM: ["ECB", "Deposit facility"],
+  GB: ["BoE", "Bank Rate"],
+  JP: ["BoJ", "Overnight call target"],
 } as const;
 export type Bank = keyof typeof banks;
 export const codes = Object.keys(banks) as Bank[];

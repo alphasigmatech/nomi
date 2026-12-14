@@ -25,7 +25,7 @@ export async function GET() {
     saved.push(...codes);
   }
   return Response.json(
-    { data, saved },
+    { data, saved, checkedAt: new Date(now).toISOString() },
     {
       headers: {
         "Cache-Control": "public, s-maxage=1800, stale-while-revalidate=600",

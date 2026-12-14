@@ -1,0 +1,40 @@
+.feed-card .feed-state {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #adc0c4;
+}
+.feed-card[data-state="Available"] .feed-state {
+  color: #66edb3;
+}
+.feed-card:is(
+    [data-state="Older data"],
+    [data-state="Partial"],
+    [data-state="Snapshot"]
+  )
+  .feed-state,
+.feed-reading [data-warning="true"] {
+  color: #ffcb77;
+}
+.feed-card[data-state="Unavailable"] .feed-state {
+  color: #ff8989;
+}
+.feed-reading {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  flex-wrap: wrap;
+  border-top: 1px solid #283437;
+  padding: 7px 0;
+  font-size: 12px;
+}
+.feed-card small {
+  display: block;
+  margin-top: 14px;
+}
+.feed-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 12px;
+  margin-top: 14px;
+}

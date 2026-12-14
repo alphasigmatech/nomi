@@ -36,7 +36,6 @@ export async function GET() {
         source: {
           id: feed.id,
           name: feed.name,
-          url: feed.url,
           kind: feed.kind,
           status,
           count: items.length,

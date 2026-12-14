@@ -236,6 +236,74 @@ const base = process.env.BASE_URL || "http://localhost:3000";
       assert.equal(reads, 2);
       console.log("PASS admin permissions and refresh");
     }
+    if (step("data")) {
+      let reads = 0,
+        deny = false,
+        down = false;
+      await p.route("**/api/admin/data", (r) => {
+        reads++;
+        return deny
+          ? r.fulfill({ status: 403, json: { error: "Denied" } })
+          : r.fulfill({
+              json: { references: [["Series", "https://example.org/"]] },
+            });
+      });
+      const checkedAt = new Date().toISOString();
+      await mock("/api/policy", {
+        checkedAt,
+        saved: ["GB"],
+        data: { US: [{ date: "2020-01-01" }], GB: [{ date: "2020-01-01" }] },
+      });
+      await mock("/api/stress", {
+        checkedAt,
+        delivery: "snapshot",
+        status: "ok",
+        observations: [{ date: "2020-01-01", value: 0 }],
+      });
+      await p.route("**/api/news", (r) =>
+        down
+          ? r.fulfill({ status: 503, json: {} })
+          : r.fulfill({
+              json: {
+                checkedAt,
+                sources: [{ status: "ok", id: "fed" }],
+                items: [{ sourceId: "fed", publishedAt: checkedAt }],
+              },
+            }),
+      );
+      user = null;
+      await p.goto(base + "/admin/data");
+      await visible("Sign in to continue →");
+      user = member;
+      await p.reload();
+      await visible("Administrator access required.");
+      assert.equal(reads, 0);
+      user = { ...member, admin: true };
+      await p.reload();
+      await visible("Market data references");
+      await p
+        .locator("summary")
+        .filter({ hasText: "Market data references" })
+        .click();
+      await visible("Series ↗");
+      await visible("Available");
+      await p.locator('.feed-card[data-state="Snapshot"]').nth(1).waitFor();
+      await check("data");
+      down = true;
+      await click("Refresh checks");
+      await visible("Nomi API returned HTTP 503");
+      const news = p.locator(".feed-card").filter({ hasText: "Official news" });
+      await news.getByText(/Last complete check · [0-9]/).waitFor();
+      deny = true;
+      await click("Refresh checks");
+      await visible("Retry");
+      assert.equal(await p.locator(".feed-card,.feed-links").count(), 0);
+      console.log(
+        "PASS admin feed checks, snapshots, previous success, outages and revoked access",
+      );
+      await p.unroute("**/api/news");
+      await mock("/api/news", { sources: [], items: [] });
+    }
     if (step("performance")) {
       user = null;
       await p.goto(base + "/performance");
