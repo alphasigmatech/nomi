@@ -215,3 +215,28 @@
 .fx-line span {
   text-align: right;
 }
+.intel-fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 142px), 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.intel-body .intel-fields label {
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+  color: #bdd1cd;
+}
+.intel-fields input,
+.intel-fields select,
+.intel-fields textarea {
+  font: inherit;
+  min-width: 0;
+  width: 100%;
+  background: #0b1314;
+  color: #e1efee;
+  box-sizing: border-box;
+  padding: 9px;
+  border: 1px solid #374846;
+  color-scheme: dark;
+}

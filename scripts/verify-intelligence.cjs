@@ -27,7 +27,16 @@ const base = process.env.BASE_URL || "http://localhost:3000",
         mock = (key, json) =>
           p.route("**/api/" + key, (r) => r.fulfill({ json }));
       await mock("context", {
-        metrics: [],
+        metrics: [
+          {
+            id: "test",
+            label: "Test CPI",
+            value: 3.2,
+            unit: "% YoY",
+            date: "2026-10",
+            url: "https://www.bls.gov/",
+          },
+        ],
         curves: [
           { date: date.slice(0, 10), points: [{ label: "10Y", value: 4.2 }] },
         ],
@@ -106,6 +115,22 @@ const base = process.env.BASE_URL || "http://localhost:3000",
         await p.getByText(title, { exact: true }).waitFor();
         await overflow();
       }
+      const release = p
+        .locator(".intel-grid section")
+        .filter({ hasText: "Economic surprise" });
+      await release.getByLabel("Consensus", { exact: true }).fill("0");
+      await release.getByLabel("Prior", { exact: true }).fill("2.5");
+      await release.getByLabel("Revised prior", { exact: true }).fill("2.4");
+      await release.getByText("-0.1 pp", { exact: true }).waitFor();
+      if (!live) await release.getByText("+3.2 pp", { exact: true }).waitFor();
+      await release.getByLabel("Forecast source").fill("Test input");
+      await release.getByLabel("Forecast date").fill("2026-01-01");
+      await button("Save inputs").click();
+      await release.getByText(/Inputs saved/).waitFor();
+      await p.reload({ waitUntil: "domcontentloaded" });
+      await release.getByText("-0.1 pp", { exact: true }).waitFor();
+      await button("Clear inputs").click();
+      await release.getByText("Awaiting consensus").waitFor();
       await button("EURUSD").click();
       await p.getByText(/ECB minus Fed/).waitFor();
       await p.getByText(/10Y real Treasury yield/).waitFor();
@@ -136,6 +161,7 @@ const base = process.env.BASE_URL || "http://localhost:3000",
       await toggle("News sentiment").check();
       await toggle("Central bank monitor").check();
       await toggle("Rates and risk").check();
+      await toggle("Economic surprise").check();
       await toggle("Currency strength").check();
       await toggle("Market regime").check();
       await button("Done").click();

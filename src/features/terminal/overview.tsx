@@ -1,4 +1,6 @@
 "use client";
+import { Surprise } from "../intelligence/surprise";
+
 import { Risk } from "../intelligence/risk";
 
 import { Policy } from "../intelligence/policy";
@@ -298,6 +300,16 @@ export function Overview({
               <>
                 <ProfilePicker {...profile} />
                 <Risk symbol={profile.symbol} />
+              </>
+            ),
+          },
+          surprise: {
+            title: "Economic surprise",
+            source: "BLS / manual consensus",
+            content: (
+              <>
+                <ProfilePicker {...profile} />
+                <Surprise symbol={profile.symbol} />
               </>
             ),
           },
