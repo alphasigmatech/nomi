@@ -132,11 +132,7 @@ export function useDashboardData() {
   if (!data) throw Error("Missing DashboardSources");
   return data;
 }
-export function fresh(date: string | null | undefined, days: number) {
-  if (!date) return false;
-  const age = Date.now() - Date.parse(date);
-  return age >= 0 && age <= days * 86400000;
-}
+import { fresh } from "../intelligence/bias";
 export function DataStatus() {
   const { context, news, positioning, stress, policy } = useDashboardData();
   const feeds = [context, news, positioning, stress, policy];

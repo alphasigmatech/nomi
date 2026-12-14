@@ -1,4 +1,5 @@
 "use client";
+import { Pulse } from "../intelligence/pulse";
 import { Preview } from "./preview";
 import { Brief } from "./brief";
 
@@ -74,6 +75,7 @@ function Markets() {
         <div className="market-picker">
           <ProfilePicker {...profile} />
         </div>
+        <Pulse symbol={profile.symbol} />
         <MarketDashboard
           panels={{
             drivers: {

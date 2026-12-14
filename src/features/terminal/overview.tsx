@@ -1,4 +1,5 @@
 "use client";
+import { Pulse } from "../intelligence/pulse";
 import { Preview } from "../intelligence/preview";
 import { Brief } from "../intelligence/brief";
 
@@ -276,13 +277,14 @@ export function Overview({
         Open Nomi Watcher →
       </button>
       <p className="note">
-        TradingView widgets do not add or remove Nomi stars. Data availability
-        and delays vary by provider; no custom Nomi scores are calculated here.
+        TradingView widgets do not add or remove Nomi stars. Quotes may be
+        delayed. The bias uses separate public data.
       </p>
     </section>
   );
   return (
     <LocalCandles>
+      <Pulse {...profile} />
       <Dashboard
         panels={{
           policy: {

@@ -305,6 +305,13 @@ const base = process.env.BASE_URL || "http://localhost:3000",
         width,
         margins,
       );
+      const pulse = p.locator(".pulse");
+      await pulse.getByLabel("Bias instrument").selectOption("USDJPY");
+      await pulse.locator("summary").click();
+      await pulse.getByText(/Yen positioning is inverted/).waitFor();
+      await overflow();
+      await pulse.locator("summary").click();
+      await pulse.getByLabel("Bias instrument").selectOption("EURUSD");
       const picker = p.locator("[aria-controls=choose-panels]");
       if (width === 375) await p.locator("#choose-panels").waitFor();
       else await picker.click();
