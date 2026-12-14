@@ -31,6 +31,10 @@ async function asUser(id, role = "member", userRole = "") {
   await db.exec("set role authenticated");
 }
 const prefs = {
+  boards: {
+    overview: { order: ["macro"] },
+    intelligence: { collapsed: ["regime"] },
+  },
   items: [{ symbol: "OANDA:XAUUSD", category: "Commodities" }],
   categoryOrder: ["Forex", "Commodities", "Stocks", "Crypto"],
   layout: { split: 50, listHeight: 620, chartHeight: 760 },

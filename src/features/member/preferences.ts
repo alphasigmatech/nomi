@@ -1,4 +1,8 @@
 import {
+  parsePreferences,
+  type Preferences as Board,
+} from "../terminal/panel-preferences";
+import {
   categories,
   parseWatchlist,
   type Category,
@@ -9,7 +13,9 @@ export interface WatcherLayout {
   listHeight: number;
   chartHeight: number;
 }
+export type BoardName = "overview" | "intelligence";
 export interface Preferences {
+  boards?: Partial<Record<BoardName, Board>>;
   items: WatchItem[];
   categoryOrder: Category[];
   layout: WatcherLayout;
@@ -35,6 +41,23 @@ export function normalizePreferences(value: unknown): Preferences {
     ? input.categoryOrder.filter((c) => categories.includes(c))
     : [];
   return {
+    ...(input.boards
+      ? {
+          boards: {
+            ...(input.boards.overview
+              ? { overview: parsePreferences(input.boards.overview, false) }
+              : {}),
+            ...(input.boards.intelligence
+              ? {
+                  intelligence: parsePreferences(
+                    input.boards.intelligence,
+                    true,
+                  ),
+                }
+              : {}),
+          },
+        }
+      : {}),
     items: parseWatchlist(input.items).slice(0, 500),
     categoryOrder: [...new Set([...order, ...categories])],
     layout: {
@@ -57,6 +80,7 @@ export function validPreferences(value: unknown): value is Preferences {
   return (
     JSON.stringify(normalizePreferences(data)) ===
     JSON.stringify({
+      boards: data.boards,
       items: data.items,
       categoryOrder: data.categoryOrder,
       layout: data.layout,

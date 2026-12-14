@@ -5,138 +5,41 @@ import { useEffect, useState, type ReactNode, type CSSProperties } from "react";
 
 import { usePackedPanels } from "./use-packed-panels";
 
-const optional = [
-  "premiumPreview",
-  "brief",
-  "surprise",
-  "risk",
-  "policy",
-  "drivers",
-  "sentiment",
-  "strength",
-  "regime",
-] as const;
-const overviewIds = [
-  "snapshot",
-  "heatmap",
-  "calendar",
-  "shortcuts",
-  "macro",
-  "yield",
-  "centralBanks",
-  "news",
-  "positioning",
-  "stress",
-  ...optional,
-] as const;
-type PanelId = (typeof overviewIds)[number];
-const marketIds = [
-  "drivers",
-  "sentiment",
-  "policy",
-  "risk",
-  "surprise",
-  "brief",
-  "strength",
-  "regime",
-] as const satisfies readonly PanelId[];
+import { useMember } from "../member/member-provider";
+import {
+  marketIds,
+  defaults,
+  parsePreferences,
+  type Preferences,
+  type PanelId,
+} from "./panel-preferences";
 type Panel = { title: string; content: ReactNode; summary?: string };
-type Preferences = {
-  order: PanelId[];
-  hidden: PanelId[];
-  collapsed: PanelId[];
-  sizes: Partial<
-    Record<
-      PanelId,
-      { wide: boolean; height: number | null; width?: number | null }
-    >
-  >;
-};
-function defaults(markets: boolean): Preferences {
-  return {
-    order: markets ? [...marketIds] : [...overviewIds],
-    hidden: markets ? [] : [...optional],
-    collapsed: [],
-    sizes: {},
-  };
-}
-function parsePreferences(raw: string | null, markets: boolean): Preferences {
-  const { order: ids, hidden: optional } = defaults(markets);
-  const isId = (id: unknown): id is PanelId => ids.includes(id as PanelId);
-  if (!raw) return defaults(markets);
-  const value = JSON.parse(raw);
-  if (!value || typeof value !== "object") return defaults(markets);
-  const order = Array.isArray(value.order)
-    ? [...new Set<PanelId>(value.order.filter(isId))]
-    : [];
-  return {
-    hidden: Array.isArray(value.hidden)
-      ? ids.filter(
-          (id) =>
-            value.hidden.includes(id) ||
-            (!order.includes(id) && optional.some((o) => o === id)),
-        )
-      : [...optional],
-    sizes: Object.fromEntries(
-      ids.map((id) => {
-        const size = value.sizes?.[id];
-        return [
-          id,
-          {
-            wide: size?.wide === true,
-            width:
-              typeof size?.width === "number" && Number.isFinite(size.width)
-                ? Math.max(320, Math.min(4000, size.width))
-                : null,
-            height:
-              typeof size?.height === "number" && Number.isFinite(size.height)
-                ? Math.max(320, Math.min(1100, size.height))
-                : null,
-          },
-        ];
-      }),
-    ),
-    order: [...order, ...ids.filter((id) => !order.includes(id))],
-    collapsed: Array.isArray(value.collapsed)
-      ? [...new Set<PanelId>(value.collapsed.filter(isId))]
-      : [],
-  };
-}
-
 export function Dashboard({ panels }: { panels: Record<PanelId, Panel> }) {
-  return (
-    <PanelLayout
-      panels={panels}
-      storageKey="nomi-dashboard-v1"
-      markets={false}
-    />
-  );
+  return <PanelLayout panels={panels} markets={false} />;
 }
 export function MarketDashboard({
   panels,
-  owner,
 }: {
   panels: Record<(typeof marketIds)[number], Panel>;
-  owner: string;
 }) {
-  return (
-    <PanelLayout
-      key={owner}
-      panels={panels}
-      storageKey={"nomi-intelligence-layout-v1:" + owner}
-      markets
-    />
-  );
+  return <PanelLayout panels={panels} markets />;
 }
-function PanelLayout({
-  panels,
-  storageKey,
-  markets,
-}: {
-  panels: Record<string, Panel>;
-  storageKey: string;
-  markets: boolean;
-}) {
+type LayoutProps = { panels: Record<string, Panel>; markets: boolean };
+function PanelLayout(props: LayoutProps) {
+  const { user, ready, error } = useMember();
+  if (!ready && !error) return <p className="note">Loading layout…</p>;
+  return <SavedLayout key={(user?.id ?? "guest") + String(ready)} {...props} />;
+}
+function SavedLayout({ panels, markets }: LayoutProps) {
+  const member = useMember();
+  const board = markets ? "intelligence" : "overview";
+  const cloud = member.user?.verified && member.ready;
+  const storageKey = markets
+    ? "nomi-intelligence-layout-v1:" + (member.user?.id ?? "guest")
+    : "nomi-dashboard-v1";
+  const [initial] = useState(() =>
+    cloud ? member.preferences.boards?.[board] : undefined,
+  );
   const { order: ids, hidden: optional } = defaults(markets);
   const [preferences, setPreferences] = useState<Preferences>(() =>
     defaults(markets),
@@ -148,18 +51,33 @@ function PanelLayout({
   useEffect(() => {
     try {
       setPreferences(
-        parsePreferences(localStorage.getItem(storageKey), markets),
+        initial ??
+          (member.user && !markets
+            ? defaults(false)
+            : parsePreferences(
+                JSON.parse(localStorage.getItem(storageKey) || "null"),
+                markets,
+              )),
       );
     } catch {
       setWarning("Saved layout could not be loaded. Using the default layout.");
     }
     if (location.hash === "#choose-panels") pick(true);
     setReady(true);
-  }, [storageKey, markets]);
+  }, [storageKey, markets, initial, member.user]);
   const gridRef = usePackedPanels(ready ? preferences : null);
   function save(next: Preferences, message: string) {
     setPreferences(next);
     setAnnouncement(message);
+    if (cloud) {
+      member.setBoard(board, next);
+      setWarning("");
+      return;
+    }
+    if (member.user) {
+      setWarning("Sync unavailable. Layout changes only apply to this visit.");
+      return;
+    }
     try {
       localStorage.setItem(storageKey, JSON.stringify(next));
       setWarning("");
@@ -221,10 +139,22 @@ function PanelLayout({
         <div>
           <strong>{markets ? "MARKET PANELS" : "YOUR DASHBOARD"}</strong>
           <span>
-            Drag a handle or use the arrows to reorder · Saved in this browser
+            Drag a handle or use the arrows to reorder ·{" "}
+            {cloud
+              ? "Synced with your account"
+              : member.user
+                ? "Session only"
+                : "Saved in this browser"}
           </span>
         </div>
         <div className="layout-choices">
+          {cloud && !initial && !member.preferences.boards?.[board] && (
+            <button
+              onClick={() => save(preferences, "Layout saved to account")}
+            >
+              Save to account
+            </button>
+          )}
           <button
             disabled={!ready}
             aria-expanded={picking}

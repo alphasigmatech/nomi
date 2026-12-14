@@ -82,7 +82,7 @@ const defaults = {
     }
     const first = await setup();
     const p = first.page;
-    await p.goto(base+"/overview");
+    await p.goto(base + "/overview");
     await p.locator('[data-view="watcher"]').click();
     await p.locator('[data-market-symbol="FX:EURUSD"]').waitFor();
     assert.equal(
@@ -117,12 +117,36 @@ const defaults = {
         .count(),
       0,
     );
+    const saved = () =>
+      p.locator(".member-sync").filter({ hasText: "Cloud saved" }).waitFor();
+    await p.goto(base + "/overview");
+    await p
+      .getByLabel("Market snapshot height", { exact: true })
+      .selectOption("720");
+    await saved();
+    await p.goto(base + "/intelligence");
+    await p
+      .getByRole("button", { name: "Collapse Market regime", exact: true })
+      .click();
+    await saved();
+    assert.equal(cloud.boards.overview.sizes.snapshot.height, 720);
+    assert.ok(cloud.boards.intelligence.collapsed.includes("regime"));
     const second = await setup();
     const q = second.page;
-    await q.goto(base+"/overview");
+    await q.goto(base + "/intelligence");
+    await q
+      .getByRole("button", { name: "Expand Market regime", exact: true })
+      .waitFor();
+    await q.goto(base + "/overview");
+    assert.equal(
+      await q
+        .getByLabel("Market snapshot height", { exact: true })
+        .inputValue(),
+      "720",
+    );
     await q.locator('[data-view="watcher"]').click();
     await q.locator('[data-market-symbol="OANDA:XAUUSD"]').waitFor();
-    await p.goto(base+"/overview");
+    await p.goto(base + "/overview");
     await p.locator('[data-view="screener"]').click();
     await p.locator('[data-category="Stocks"]').click();
     await p
@@ -173,7 +197,7 @@ const defaults = {
       .getByRole("button", { name: "Sign in", exact: true })
       .first()
       .waitFor();
-    await p.goto(base+"/overview");
+    await p.goto(base + "/overview");
     await p.locator('[data-view="watcher"]').click();
     await p.locator('[data-market-symbol="OANDA:XAUUSD"]').waitFor();
     assert.equal(

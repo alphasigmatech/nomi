@@ -12,7 +12,7 @@ import { LocalCandles, Strength, Regime } from "./technical";
 import Link from "next/link";
 import { Workspace } from "../workspace/shell";
 import { MarketDashboard } from "../terminal/dashboard";
-import { useMember } from "../member/member-provider";
+
 import { DashboardSources } from "../terminal/data-status";
 import { Drivers, Sentiment, ProfilePicker, useProfile } from "./panels";
 const previews = [
@@ -67,7 +67,6 @@ function Premium() {
   );
 }
 function Markets() {
-  const { user } = useMember();
   const profile = useProfile();
   return (
     <DashboardSources>
@@ -76,7 +75,6 @@ function Markets() {
           <ProfilePicker {...profile} />
         </div>
         <MarketDashboard
-          owner={user?.id ?? "guest"}
           panels={{
             drivers: {
               title: "Fundamental drivers",

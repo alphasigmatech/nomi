@@ -14,6 +14,7 @@ import {
   normalizePreferences,
   type Preferences,
   type WatcherLayout,
+  type BoardName,
 } from "./preferences";
 import {
   legacySymbols,
@@ -107,6 +108,10 @@ interface MemberContextValue {
   refresh: () => Promise<void>;
   retry: () => void;
   importGuest: () => void;
+  setBoard: (
+    name: BoardName,
+    board: NonNullable<Preferences["boards"]>[BoardName],
+  ) => void;
   setItems: (items: WatchItem[]) => void;
   setCategoryOrder: (order: Category[]) => void;
   setLayout: (value: SetStateAction<WatcherLayout>) => void;
@@ -330,6 +335,11 @@ export function MemberProvider({ children }: { children: ReactNode }) {
             setError("No readable browser favourites were found.");
           }
         },
+        setBoard: (name, board) =>
+          update((current) => ({
+            ...current,
+            boards: { ...current.boards, [name]: board },
+          })),
         setItems: (items) => update((current) => ({ ...current, items })),
         setCategoryOrder: (categoryOrder) =>
           update((current) => ({ ...current, categoryOrder })),

@@ -45,7 +45,19 @@ const base = process.env.BASE_URL || "http://localhost:3000";
       configured: true,
       broker: { configured: false },
     }));
-    await mock("/api/member/preferences", { preferences: null, version: 0 });
+    const settings = new Map();
+    await p.route("**/api/member/preferences", (r) => {
+      const previous = settings.get(user?.id) ?? {
+        preferences: null,
+        version: 0,
+      };
+      if (r.request().method() === "PUT")
+        settings.set(user.id, {
+          preferences: r.request().postDataJSON().preferences,
+          version: previous.version + 1,
+        });
+      return r.fulfill({ json: settings.get(user?.id) ?? previous });
+    });
     await mock("/api/research/engagement", { rows: [] });
     await mock("/api/member/ib", {
       request: null,
@@ -539,6 +551,10 @@ const base = process.env.BASE_URL || "http://localhost:3000";
       await p.goto(base + "/intelligence");
       await visible("Save brief to Journal");
       await click("Collapse Market regime");
+      await p
+        .locator(".member-sync")
+        .filter({ hasText: "Cloud saved" })
+        .waitFor();
       user = { ...member, id: "22222222-2222-4222-8222-222222222222" };
       await p.reload();
       await visible("Save brief to Journal");

@@ -34,7 +34,7 @@ export async function PUT(request: Request) {
       !Number.isSafeInteger(input.version) ||
       input.version < 0
     )
-      throw new MemberError("Invalid Watcher preferences.", 400);
+      throw new MemberError("Invalid workspace preferences.", 400);
     const row = {
       preferences: input.preferences,
       version: input.version + 1,
@@ -56,7 +56,7 @@ export async function PUT(request: Request) {
             .maybeSingle();
     if (result.error?.code === "23505" || (!result.error && !result.data))
       throw new MemberError(
-        "Your cloud Watcher changed on another device. Load the cloud version before saving again.",
+        "Your cloud preferences changed on another device. Load the cloud version before saving again.",
         409,
       );
     if (result.error) throw result.error;
