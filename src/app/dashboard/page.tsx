@@ -67,6 +67,12 @@ function Journey() {
       "Review outcomes by instrument and direction.",
       "/performance",
     ],
+    [
+      "07 / COMMUNITY",
+      "Community",
+      "Share strategies, prompts and questions.",
+      "/community",
+    ],
     ...(user?.admin
       ? [
           [

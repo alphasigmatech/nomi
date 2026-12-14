@@ -46,9 +46,15 @@ export function Navigation({
     {
       label: "Community",
       items: [
-        { label: "Explore" },
-        { label: "Discussions" },
-        { label: "Leaderboard" },
+        { label: "Explore", href: "/community" },
+        { label: "Discussions", href: "/community/discussions" },
+        { label: "Leaderboard", href: "/community/leaderboard" },
+        ...(user?.verified
+          ? [{ label: "My posts", href: "/community/mine" }]
+          : []),
+        ...(user?.admin
+          ? [{ label: "Review submissions", href: "/community/review" }]
+          : []),
       ],
     },
     {

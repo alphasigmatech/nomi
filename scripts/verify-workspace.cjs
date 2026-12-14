@@ -252,13 +252,98 @@ const base = process.env.BASE_URL || "http://localhost:3000";
       await p.reload();
       await visible("60.0%");
       await check("performance");
-      await p.getByRole("combobox", { name: "Instrument", exact: true }).selectOption("EURUSD");
+      await p
+        .getByRole("combobox", { name: "Instrument", exact: true })
+        .selectOption("EURUSD");
       await visible("66.7%");
-      await p.getByRole("combobox", { name: "Direction", exact: true }).selectOption("Short");
+      await p
+        .getByRole("combobox", { name: "Direction", exact: true })
+        .selectOption("Short");
       await visible("No matching trades.");
       await click("7 days");
       await visible("No trades in this period");
       console.log("PASS private performance filters, rates and empty states");
+    }
+    if (step("community")) {
+      let post = null;
+      await p.route("**/api/community?*", (r) => {
+        const tab = new URL(r.request().url()).searchParams.get("tab");
+        const rows =
+          tab === "leaderboard" && post?.votes
+            ? [post]
+            : tab === "thread"
+              ? []
+              : post &&
+                  (tab === "review"
+                    ? post.status === "pending"
+                    : tab === "mine" || post.status === "published")
+                ? [{ ...post, mine: !user?.admin && !!user }]
+                : [];
+        return r.fulfill({ json: { rows, more: false } });
+      });
+      await p.route("**/api/community", (r) => {
+        const { op, heading, category, message } = r.request().postDataJSON();
+        if (op === "submit")
+          post = {
+            id: member.id,
+            alias: "Member-test",
+            status: "pending",
+            votes: 0,
+            replies: 0,
+            created: new Date().toISOString(),
+            title: heading,
+            kind: category,
+            content: message,
+          };
+        if (op === "approve") post.status = "published";
+        if (op === "vote") {
+          post.votes++;
+          post.voted = true;
+        }
+        if (op === "withdraw") post = null;
+        return r.fulfill({ json: { ok: true } });
+      });
+      user = null;
+      await p.goto(base + "/community");
+      await visible("Sign in to contribute →");
+      await visible("No approved posts yet.");
+      user = member;
+      await p.reload();
+      await click("Create post");
+      await p.locator("[name=category]").selectOption("Prompt");
+      await p.locator("[name=heading]").fill("Review notes");
+      await p.locator("[name=message]").fill("Summarise my session.");
+      await click("Submit for review");
+      await visible("Submitted for review. Track it in My posts.");
+      await p.goto(base + "/community/mine");
+      await visible("Review notes");
+      await p.goto(base + "/community/review");
+      await visible("Administrator access required.");
+      user = { ...member, admin: true };
+      await p.reload();
+      await visible("Review notes");
+      await check("review");
+      p.once("dialog", (d) => d.accept());
+      await click("Approve and publish");
+      await visible("Review queue is empty.");
+      await p.goto(base + "/community");
+      await visible("Review notes");
+      await click("Helpful · 0");
+      await visible("Helpful · 1");
+      await click("Replies · 0");
+      await visible("No approved replies yet.");
+      await check("community");
+      await p.goto(base + "/community/leaderboard");
+      await visible("1 · Member-test");
+      await visible("1 helpful");
+      user = member;
+      await p.goto(base + "/community/mine");
+      p.once("dialog", (d) => d.accept());
+      await click("Withdraw");
+      await visible("You have no submissions.");
+      console.log(
+        "PASS community submission, approval, feedback, discussion, ranking and withdrawal",
+      );
     }
     // NEXT
     assert.deepEqual(errors, []);

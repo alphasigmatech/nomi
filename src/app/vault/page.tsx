@@ -42,6 +42,8 @@ function Library({ signed }: { signed: boolean }) {
   return (
     <>
       <p>
+        <Link href="/community">Explore member prompts →</Link>
+        {" · "}
         Choose an instrument, copy a prompt and add your own observations in
         your AI chat. Verify sources and omit personal details. Saves keep the
         template only.

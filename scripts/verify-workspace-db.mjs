@@ -128,4 +128,57 @@ assert.deepEqual(await report(), []);
 await login(member, true);
 assert.deepEqual(await report(), []);
 console.log("PASS performance direction, precision, date bounds and privacy");
+await migrate("202612140008_community");
+const feed = async (tab = "explore", thread = null) =>
+  (
+    await db.query("select public.community_read($1,0,'',$2) as data", [
+      tab,
+      thread,
+    ])
+  ).rows[0].data;
+const write = async (op, target = null) =>
+  (
+    await db.query(
+      "select public.community_write($1,$2,'Prompt','My prep','Review the market context') as id",
+      [op, target],
+    )
+  ).rows[0].id;
+await login(member);
+const post = await write("submit");
+assert.equal((await feed("mine"))[0].status, "pending");
+assert.deepEqual(await feed(), []);
+await assert.rejects(() => write("approve", post), /unavailable/);
+await assert.rejects(() => feed("review"), /denied/);
+await assert.rejects(() => rows("community_posts"), /permission denied/);
+await login(admin, true);
+await assert.rejects(() => write("approve", post), /denied/);
+await login(admin);
+assert.equal((await feed("review")).length, 1);
+await write("approve", post);
+await write("vote", post);
+await write("vote", post);
+assert.equal((await feed("leaderboard"))[0].votes, 1);
+const reply = await write("submit", post);
+assert.deepEqual(await feed("thread", post), []);
+await write("approve", reply);
+await login("");
+await db.exec("set role anon");
+const publicFeed = await feed();
+assert.equal(publicFeed.length, 1);
+assert.ok(!JSON.stringify(publicFeed).includes(member));
+assert.equal((await feed("thread", post))[0].kind, "Reply");
+await assert.rejects(() => write("submit"), /permission denied/);
+await login(member);
+await assert.rejects(() => write("vote", post), /unavailable/);
+await write("withdraw", post);
+assert.deepEqual(await feed("thread", post), []);
+assert.deepEqual(await feed("leaderboard"), []);
+const rejected = await write("submit");
+await login(admin);
+await write("hide", rejected);
+assert.deepEqual(await feed(), []);
+await assert.rejects(() => write("approve", rejected), /unavailable/);
+console.log(
+  "PASS community moderation, privacy, voting, replies and withdrawal",
+);
 await db.close();
