@@ -96,8 +96,7 @@ function Library({ signed }: { signed: boolean }) {
       {filter === "Fundamentals" && (
         <p>
           Nomi education · Add dated sources to the copied text before using it.
-          Gold intelligence always covers XAUUSD.{" "}
-          <a href="/sofia-license.txt">Framework credit ↗</a>
+          Gold intelligence always covers XAUUSD.
         </p>
       )}
       {error && <p role="alert">{error}</p>}

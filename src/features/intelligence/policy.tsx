@@ -41,10 +41,9 @@ export function Policy({ symbol }: { symbol: Profile }) {
   const gap = feed && other ? spread(feed.data, base, quote) : null;
   return (
     <div className="intel-body">
-      <div className="intel-label">BIS / DAILY POLICY RATES</div>
+      <div className="intel-label">DAILY POLICY RATES</div>
       <p>
-        Published observations can lag decisions. Open a bank to check the
-        latest statement. Highlighted banks relate to {symbol}.
+        Published rates can lag decisions. Highlighted banks relate to {symbol}.
       </p>
       {failed ? (
         <button onClick={() => reload(refresh + 1)}>Retry policy rates</button>
@@ -62,7 +61,7 @@ export function Policy({ symbol }: { symbol: Profile }) {
             </div>
           )}
           {codes.map((code) => {
-            const [name, basis, url] = banks[code],
+            const [name, basis] = banks[code],
               series = feed.data[code],
               latest = series[0],
               prior = series.findIndex((row) => row.rate !== latest.rate);
@@ -73,10 +72,7 @@ export function Policy({ symbol }: { symbol: Profile }) {
                 style={{ opacity: code === "US" || code === other ? 1 : 0.78 }}
               >
                 <div>
-                  <a href={url} target="_blank" rel="noreferrer">
-                    {name} ↗
-                  </a>{" "}
-                  · {basis}
+                  <b>{name}</b> · {basis}
                   <small>
                     {latest.date}
                     {feed.saved.includes(code) ? " · saved snapshot" : ""}
@@ -101,13 +97,6 @@ export function Policy({ symbol }: { symbol: Profile }) {
           })}
         </>
       )}
-      <a
-        target="_blank"
-        rel="noreferrer"
-        href="https://data.bis.org/topics/CBPOL"
-      >
-        Bank for International Settlements · Method and data ↗
-      </a>
     </div>
   );
 }

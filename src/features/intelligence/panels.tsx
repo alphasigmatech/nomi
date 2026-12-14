@@ -265,7 +265,7 @@ export function Sentiment({ symbol }: { symbol: Profile }) {
             {item.source} · {new Date(item.publishedAt!).toUTCString()}
           </small>
           <a href={item.url} target="_blank" rel="noreferrer">
-            {item.title} ↗
+            {item.title}
           </a>
         </div>
       ))}
@@ -281,20 +281,13 @@ export function Sentiment({ symbol }: { symbol: Profile }) {
                 {item.source} · {new Date(item.publishedAt!).toUTCString()}
               </small>
               <a href={item.url} target="_blank" rel="noreferrer">
-                {item.title} ↗
+                {item.title}
               </a>
             </div>
           ))}
         </>
       )}
       <small>Checked {new Date(news.data.checkedAt).toUTCString()}</small>
-      <div className="intel-switch">
-        {news.data.sources.map((s) => (
-          <a href={s.url} key={s.id} target="_blank" rel="noreferrer">
-            {s.id.toUpperCase()} ↗
-          </a>
-        ))}
-      </div>
     </div>
   );
 }

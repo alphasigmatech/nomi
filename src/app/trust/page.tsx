@@ -1,5 +1,24 @@
+import { banks } from "../../server/policy";
+import { stressSource, stressDownload } from "../../server/stress-data";
+import { feeds } from "../../server/news-feeds";
 import Link from "next/link";
 import { Workspace } from "../../features/workspace/shell";
+const references = [
+  [
+    "US Treasury yields",
+    "https://home.treasury.gov/resource-center/data-chart-center/interest-rates",
+  ],
+  ["Unemployment", "https://data.bls.gov/timeseries/LNS14000000"],
+  ["Consumer prices", "https://data.bls.gov/timeseries/CUUR0000SA0"],
+  ["Nonfarm payrolls", "https://data.bls.gov/timeseries/CES0000000001"],
+  ["BIS policy rates", "https://data.bis.org/topics/CBPOL"],
+  ...Object.values(banks).map(([name, , url]) => [name + " decisions", url]),
+  ["CFTC financial futures", "https://publicreporting.cftc.gov/d/yw9f-hn96"],
+  ["CFTC commodities", "https://publicreporting.cftc.gov/d/rxbv-e226"],
+  ["St. Louis Fed Financial Stress Index", stressSource],
+  ["FRED weekly history (CSV)", stressDownload],
+  ...feeds.map((feed) => [feed.id.toUpperCase() + " announcements", feed.home]),
+];
 export default function Trust() {
   return (
     <Workspace title="Trust & access" access="public">
@@ -17,7 +36,22 @@ export default function Trust() {
           In Overview, use Data status and the dates on each panel to check
           freshness. A saved snapshot can outlast a source outage.
         </p>
-        <Link href="/overview">Check market sources →</Link>
+        <details>
+          <summary>Market data references</summary>
+          <div className="home-line">
+            {references.map(([label, url]) => (
+              <a
+                key={label}
+                href={url}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {label} ↗
+              </a>
+            ))}
+          </div>
+        </details>
+        <Link href="/overview">Check data status →</Link>
       </section>
       <div className="tiles">
         <section className="tile">

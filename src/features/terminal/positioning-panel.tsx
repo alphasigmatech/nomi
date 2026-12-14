@@ -132,29 +132,15 @@ export function PositioningPanel() {
             </>
           )}
           <div className="official-source">
-            Source:{" "}
-            <a
-              href={report.sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              CFTC official{" "}
-              {report.family === "financial" ? "TFF" : "Disaggregated"} dataset
-            </a>{" "}
-            ·{" "}
-            <a href={report.dataUrl} target="_blank" rel="noopener noreferrer">
-              Instrument records ↗
-            </a>
-            <br />
-            CFTC contract code: {report.code}. Report dates describe positions
-            held, not publication time.
+            {report.family === "financial" ? "TFF" : "Disaggregated"} · Contract{" "}
+            {report.code} · Dates reflect positions held.
             <br />
             Last checked:{" "}
             {new Date(data!.checkedAt).toLocaleString("en-GB", {
               timeZone: "UTC",
               hour12: false,
             })}{" "}
-            UTC · Source requests cached for up to 6 hours.
+            UTC · Cached up to 6h
           </div>
         </>
       )}

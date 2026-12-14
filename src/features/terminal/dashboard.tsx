@@ -95,7 +95,7 @@ export function Dashboard({
 }: {
   panels: Record<
     PanelId,
-    { title: string; content: ReactNode; source: string }
+    { title: string; content: ReactNode; summary?: string }
   >;
 }) {
   const [preferences, setPreferences] = useState<Preferences>(defaults);
@@ -537,7 +537,7 @@ export function Dashboard({
                 )}
                 {collapsed && (
                   <p className="collapsed-summary">
-                    {panel.source} · Collapsed
+                    {panel.summary && panel.summary + " · "}Collapsed
                   </p>
                 )}
               </section>

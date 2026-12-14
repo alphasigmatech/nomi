@@ -19,15 +19,10 @@ export function NewsPanel({ kind }: { kind: "bank" | "market" }) {
   return (
     <div className="news-panel">
       <div className="dashboard-source">
-        {kind === "bank"
-          ? "ECB & FEDERAL RESERVE / OFFICIAL ANNOUNCEMENTS"
-          : "OFFICIAL MARKET NEWS / ECB · FED · SEC · EIA"}
+        {kind === "bank" ? "OFFICIAL ANNOUNCEMENTS" : "OFFICIAL MARKET NEWS"}
       </div>
       <p className="note">
-        {kind === "bank"
-          ? "Policy releases, speeches and official statements."
-          : "Regulatory announcements, central-bank updates and energy research. This is a selected official-source feed, not a comprehensive breaking-news service."}{" "}
-        Category tags are Nomi topic matches, not publisher classifications.
+        Categories are assigned by Nomi. Coverage is selective.
       </p>
       <div
         className="news-filters"
@@ -58,26 +53,13 @@ export function NewsPanel({ kind }: { kind: "bank" | "market" }) {
       )}
       {data && (
         <>
-          <div className="news-source-status">
-            {sources.map((source) => (
-              <a
-                key={source.id}
-                href={source.url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={source.status === "ok" ? "" : "feed-unavailable"}
-              >
-                {source.id.toUpperCase()}:{" "}
-                {source.status === "ok"
-                  ? `${source.count} items`
-                  : "unavailable"}{" "}
-                ↗
-              </a>
-            ))}
-          </div>
           {sources.some((s) => s.status === "unavailable") && (
             <p className="news-notice" role="status">
-              Some publishers are unavailable. Available feeds are shown.{" "}
+              Feeds unavailable ·{" "}
+              {sources
+                .filter((s) => s.status === "unavailable")
+                .map((s) => s.id.toUpperCase())
+                .join(", ")}{" "}
               <button onClick={retry}>Retry feeds</button>
             </p>
           )}
@@ -100,7 +82,7 @@ export function NewsPanel({ kind }: { kind: "bank" | "market" }) {
                     </time>
                   </div>
                   <a href={item.url} target="_blank" rel="noopener noreferrer">
-                    {item.title} ↗
+                    {item.title}
                   </a>
                   <div className="news-tags">
                     {item.categories.map((c) => (
@@ -119,9 +101,6 @@ export function NewsPanel({ kind }: { kind: "bank" | "market" }) {
         </>
       )}
       <div className="official-source">
-        Headlines link to the original publisher; article text is not
-        republished.
-        <br />
         Last checked:{" "}
         {data
           ? new Date(data.checkedAt).toLocaleString("en-GB", {

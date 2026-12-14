@@ -25,12 +25,7 @@ const assert = require("node:assert/strict");
       /Observation: week ending \d{4}-\d{2}-\d{2}/,
     );
     assert.match(await panel.innerText(), /FRED last updated: \d/);
-    assert.equal(
-      await panel
-        .locator('a[href="https://fred.stlouisfed.org/series/STLFSI4"]')
-        .count(),
-      1,
-    );
+    assert.equal(await panel.locator("a").count(), 0);
     await panel.locator("summary").click();
     assert.ok((await panel.locator("tbody tr").count()) > 1);
     await p
@@ -94,7 +89,7 @@ const assert = require("node:assert/strict");
     assert.equal(await panel.locator(".stress-chart").count(), 0);
     assert.deepEqual(errors, []);
     console.log(
-      "PASS: live FRED reading, source-update and observation dates, source link, history, dashboard controls, mobile, all baseline states and outages.",
+      "PASS: live FRED reading, source-update and observation dates, compact footer, history, dashboard controls, mobile, all baseline states and outages.",
     );
   } finally {
     await b.close();

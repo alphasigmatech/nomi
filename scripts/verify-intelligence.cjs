@@ -179,8 +179,16 @@ const base = process.env.BASE_URL || "http://localhost:3000",
       await p.getByText(/10Y real Treasury yield/).waitFor();
       await p
         .locator(".intel-grid .intel-row")
-        .getByText("ECB ↗", { exact: true })
+        .getByText("ECB", { exact: true })
         .waitFor();
+      assert.equal(
+        await p
+          .locator(
+            '.intel-grid .intel-row a, .intel-grid .intel-switch a, .intel-grid a[href*="bis.org"]',
+          )
+          .count(),
+        0,
+      );
       await p.getByText("EURO / US DOLLAR", { exact: true }).waitFor();
       await overflow();
       await p
@@ -293,6 +301,32 @@ const base = process.env.BASE_URL || "http://localhost:3000",
       .waitFor();
     await overflow();
     console.log("PASS public fundamental prompts and profile handoff");
+    assert.equal(await p.locator('a[href="/sofia-license.txt"]').count(), 0);
+    await p.goto(base + "/trust", { waitUntil: "domcontentloaded" });
+    const references = p
+      .locator("details")
+      .filter({ hasText: "Market data references" });
+    assert.equal(await references.locator("a").first().isVisible(), false);
+    await references.locator("summary").click();
+    for (const host of [
+      "fred.stlouisfed.org",
+      "bls.gov",
+      "treasury.gov",
+      "bis.org",
+      "cftc.gov",
+      "ecb.europa.eu",
+    ]) {
+      await references
+        .locator('a[href*="' + host + '"]')
+        .first()
+        .waitFor();
+    }
+    await overflow();
+    await p.setViewportSize({ width: 1440, height: 940 });
+    await overflow();
+    await p.goto(base + "/", { waitUntil: "domcontentloaded" });
+    assert.equal(await p.locator('a[href*="treasury.gov"]').count(), 0);
+    console.log("PASS grouped references, Vault and home cleanup");
     assert.deepEqual(errors, []);
   } finally {
     await b.close();

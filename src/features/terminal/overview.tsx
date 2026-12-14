@@ -177,7 +177,6 @@ function OverviewWidget({ definition }: { definition: WidgetDefinition }) {
       className={`panel overview-${definition.id}`}
       data-overview-widget={definition.id}
     >
-      <div className="dashboard-source">TRADINGVIEW / HOSTED WIDGET</div>
       <p className="note">{definition.note}</p>
       {status === "loading" && (
         <p className="widget-status" role="status">
@@ -288,7 +287,6 @@ export function Overview({
         panels={{
           policy: {
             title: "Central bank monitor",
-            source: "BIS",
             content: (
               <>
                 <ProfilePicker {...profile} />
@@ -298,7 +296,6 @@ export function Overview({
           },
           risk: {
             title: "Rates and risk",
-            source: "Treasury / FRED",
             content: (
               <>
                 <ProfilePicker {...profile} />
@@ -308,7 +305,6 @@ export function Overview({
           },
           surprise: {
             title: "Economic surprise",
-            source: "BLS / manual consensus",
             content: (
               <>
                 <ProfilePicker {...profile} />
@@ -318,7 +314,7 @@ export function Overview({
           },
           brief: {
             title: "Daily Brief",
-            source: "Private Journal",
+            summary: "Private Journal",
             content: (
               <>
                 <ProfilePicker {...profile} />
@@ -328,7 +324,7 @@ export function Overview({
           },
           premiumPreview: {
             title: "Premium scenarios",
-            source: "Illustration only",
+            summary: "Illustration only",
             content: (
               <>
                 <ProfilePicker {...profile} />
@@ -338,12 +334,12 @@ export function Overview({
           },
           strength: {
             title: "Currency strength",
-            source: "Local MT5 candles",
+            summary: "Local MT5 candles",
             content: <Strength />,
           },
           regime: {
             title: "Market regime",
-            source: "Local MT5 candles",
+            summary: "Local MT5 candles",
             content: (
               <>
                 <ProfilePicker {...profile} />
@@ -353,7 +349,6 @@ export function Overview({
           },
           drivers: {
             title: "Fundamental drivers",
-            source: "Treasury / BLS / CFTC / FRED",
             content: (
               <>
                 <ProfilePicker {...profile} />
@@ -363,7 +358,6 @@ export function Overview({
           },
           sentiment: {
             title: "News sentiment",
-            source: "Official headlines",
             content: (
               <>
                 <ProfilePicker {...profile} />
@@ -373,52 +367,43 @@ export function Overview({
           },
           stress: {
             title: "Financial stress",
-            source: "St. Louis Fed / FRED",
             content: <StressPanel />,
           },
           positioning: {
             title: "CFTC positioning",
-            source: "CFTC weekly reports",
             content: <PositioningPanel />,
           },
           centralBanks: {
             title: "Central bank announcements",
-            source: "ECB / Federal Reserve",
             content: <NewsPanel kind="bank" />,
           },
           news: {
             title: "Market news",
-            source: "Official publisher feeds",
             content: <NewsPanel kind="market" />,
           },
           macro: {
             title: "Macro indicators",
-            source: "U.S. Bureau of Labor Statistics",
             content: <OfficialPanel kind="macro" />,
           },
           yield: {
             title: "Yield curve",
-            source: "U.S. Treasury",
             content: <OfficialPanel kind="yield" />,
           },
           snapshot: {
             title: "Market snapshot",
-            source: "TradingView",
             content: <OverviewWidget definition={widgets[0]} />,
           },
           heatmap: {
             title: "Sector heatmap",
-            source: "TradingView",
             content: <OverviewWidget definition={widgets[1]} />,
           },
           calendar: {
             title: "Economic calendar",
-            source: "TradingView",
             content: <EconomicCalendar />,
           },
           shortcuts: {
             title: "Watcher shortcuts",
-            source: `${items.length} starred symbols`,
+            summary: `${items.length} starred symbols`,
             content: shortcuts,
           },
         }}

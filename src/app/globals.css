@@ -1913,19 +1913,6 @@ header #member {
   border-color: var(--green);
   background: #15241d;
 }
-.news-source-status {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
-  padding: 10px 12px;
-  font-size: 9px;
-}
-.news-source-status a {
-  color: #6bbcff;
-}
-.news-source-status .feed-unavailable {
-  color: var(--amber);
-}
 .news-notice {
   padding: 0 12px;
   color: var(--amber);

@@ -75,22 +75,6 @@ export function Risk({ symbol }: { symbol: Profile }) {
             ? "Tighter financial conditions can constrain demand for risk assets. Check crypto-specific developments separately."
             : "A negative spread indicates curve inversion. The weekly stress index reflects US financial conditions, not global risk appetite."}
       </p>
-      <div className="intel-switch">
-        <a
-          href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates"
-          target="_blank"
-          rel="noreferrer"
-        >
-          US Treasury ↗
-        </a>
-        <a
-          href="https://fred.stlouisfed.org/series/STLFSI4"
-          target="_blank"
-          rel="noreferrer"
-        >
-          FRED ↗
-        </a>
-      </div>
       {!latest && !context.loading && (
         <button onClick={context.retry}>Retry real yields</button>
       )}

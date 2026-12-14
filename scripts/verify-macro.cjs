@@ -20,10 +20,10 @@ const assert = require("node:assert/strict");
     const panel = p.locator('[data-dashboard-panel="yield"]');
     await panel.locator(".yield-chart").waitFor({ timeout: 45000 });
     assert.match(await panel.innerText(), /Data updated: \d{4}-\d{2}-\d{2}/);
-    assert.match(
-      await p.locator('[data-dashboard-panel="macro"]').innerText(),
-      /Bureau of Labor Statistics/,
-    );
+    const macro = p.locator('[data-dashboard-panel="macro"]');
+    assert.equal(await macro.locator("a").count(), 0);
+    assert.equal(await panel.locator("a").count(), 0);
+    assert.match(await macro.innerText(), /Last checked:/);
     await p
       .getByLabel("Yield curve width", { exact: true })
       .selectOption("wide");
@@ -101,7 +101,7 @@ const assert = require("node:assert/strict");
     assert.equal(await panel.locator(".yield-chart").count(), 0);
     assert.match(await p.locator(".macro-tiles").innerText(), /Unavailable/);
     console.log(
-      "PASS: live official observations, source labels, width/height and drag resize persistence, mobile overflow, reset and partial outages.",
+      "PASS: live official observations, compact footers, width/height and drag resize persistence, mobile overflow, reset and partial outages.",
     );
   } finally {
     await b.close();

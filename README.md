@@ -10,14 +10,14 @@ Nomi uses hosted TradingView widgets. Advanced Charts licensing, automated billi
 
 | Route | Access and purpose |
 |---|---|
-| `/` | Public introduction with dated Treasury observations and a source link |
+| `/` | Public introduction with dated Treasury observations |
 | `/dashboard` | Verified members can check membership and continue to Watcher, research, Vault or Journal |
 | `/vault` | Public educational templates with private bookmarks for verified members. Copying a prompt does not send it to an AI service. |
 | `/journal` | Private manual entries with optional exit prices and notes. No MT5 connection. |
 | `/performance` | Private direction outcomes by date, symbol and side. Flat exits count toward closed trades. |
 | `/community` | Public approved posts, discussions and contributor votes. Members submit under an alias and staff review in `/community/review`. |
 | `/mt5` | Read-only local MT5 snapshot viewer for verified members. The optional Python exporter runs on the member’s Windows desktop. |
-| `/trust` | Beta disclosures, privacy controls and source limitations |
+| `/trust` | Beta disclosures, privacy controls and a collapsible market data reference list |
 | `/admin/analytics` | Admin-only aggregate registration, IB and unexpired subscription counts |
 
 Apply migrations in filename order. The workspace uses `202612140004` through `202612140010`. Journal and Vault policies exclude third-party OAuth clients. Run `node scripts/verify-workspace-db.mjs` against disposable local PostgreSQL via PGlite. With the production server on port 3000 and Chromium at /usr/bin/chromium, run `node scripts/verify-workspace.cjs` for desktop and mobile checks with simulated sessions.
@@ -208,7 +208,7 @@ Two new panels are labelled **United States**; this initial geography does not s
 
 Yield curve uses the Treasury’s official daily par-yield XML, showing the latest available observation on or before the current UTC date and the preceding available observation. It includes 1M through 30Y maturities, an exact-value table, and the 10Y minus 2Y spread in basis points. Maturity labels are equally spaced; missing points break the chart line. This is a par-yield curve, not a zero-coupon curve or a forecast.
 
-`/api/context` fetches official sources server-side with timeouts and six-hour Next.js fetch caching; responses are publicly cached for an hour (only a minute for partial errors). No API key is required for these selected public endpoints. BLS public API quotas still apply; higher traffic or more series may require registered access and a scheduled shared cache. The source links, observation month/date and UTC last-check time are visible. Last-check time is separate from the source observation period and is not a publication timestamp. Source failures stay unavailable; no synthetic fallback data is used.
+`/api/context` fetches official sources server-side with timeouts and six-hour Next.js fetch caching; responses are publicly cached for an hour (only a minute for partial errors). No API key is required for these selected public endpoints. BLS public API quotas still apply; higher traffic or more series may require registered access and a scheduled shared cache. Panels show observation dates and UTC check times. Reference links are grouped on /trust. Last-check time is separate from the source observation period and is not a publication timestamp. Source failures stay unavailable; no synthetic fallback data is used.
 
 Development in a proxy-based Cloud environment may require `NODE_USE_ENV_PROXY=1 npm start` on Node 24. This is an environment setting, not a production provider proxy.
 
@@ -234,7 +234,7 @@ Financial report groups are Asset managers, Leveraged funds, Dealers/intermediar
 
 Net contracts = long minus short. Weekly change = current net minus previous net only when observation dates are exactly seven days apart. Missing positions or a missing prior week display **—**, while genuine zero stays zero. Spreading positions are not added to net. Positive/negative signs describe long/short balance, not buy/sell advice. Contract codes, report family and Combined status are checked before calculation. Future observations and duplicate report dates are excluded.
 
-Each selected instrument shows its current positions-as-of date, prior report date, CFTC dataset link, direct filtered record link and UTC last-check time. Report dates are observation dates, not publication timestamps. Observations older than 14 days receive a visible warning. Each instrument loads independently; one failed source response does not suppress other instruments. Server source requests are cached for six hours, successful responses for one hour, and partial errors for one minute.
+Each selected instrument shows its current positions-as-of date, prior report date, contract code and UTC last-check time. Report dates are observation dates, not publication timestamps. Observations older than 14 days receive a visible warning. Each instrument loads independently; one failed source response does not suppress other instruments. Server source requests are cached for six hours, successful responses for one hour, and partial errors for one minute.
 
 The new panel participates in saved order, collapse, resizing and compact layout; existing saved layouts gain it at the end. Initial selection is Gold. Validation: `npm run test:cftc-data` checks report matching, calculation and missing values; `npm run test:positioning` checks all eight live instruments, dates, links, report labels, mobile layout and unavailable-data handling.
 
@@ -248,7 +248,7 @@ The Fed’s interpretation is shown explicitly: zero represents normal condition
 
 The panel shows up to 13 observations, an exact-value history table, a zero-baseline chart and a weekly difference only for consecutive seven-day observations. Missing values stay missing and break chart segments; future dates are excluded. Observations older than 21 days show a warning. Saved dashboard layouts gain the panel at the end, with the existing collapse, resize and reorder controls.
 
-Checks: `npm run test:stress-data` covers parsing, baseline interpretation, missing/zero/negative values and source metadata; `npm run test:stress` checks the live FRED reading, dates, links, mobile layout, dashboard controls and outage handling.
+Checks: `npm run test:stress-data` covers parsing, baseline interpretation, missing/zero/negative values and source metadata; `npm run test:stress` checks the live FRED reading, dates, mobile layout, dashboard controls and outage handling.
 
 ### Dragging panel widths
 

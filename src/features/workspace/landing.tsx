@@ -38,7 +38,7 @@ function YieldPreview() {
       {!series ? (
         <p role="status">
           {curves
-            ? "The yield curve is unavailable. Check the Treasury source below."
+            ? "Treasury observations are currently unavailable."
             : "Loading Treasury observations…"}
         </p>
       ) : (
@@ -127,13 +127,6 @@ function YieldPreview() {
         </>
       )}
       <div className="home-line">
-        <a
-          target="_blank"
-          rel="noreferrer"
-          href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates"
-        >
-          Source · US Treasury ↗
-        </a>
         <Link href="/overview">All indicators →</Link>
       </div>
     </section>
@@ -143,7 +136,7 @@ const paths = [
   [
     "01",
     "Market overview",
-    "Compare rates, positioning and economic releases with their sources and dates.",
+    "Compare rates, positioning and economic releases by observation date.",
     "/overview",
   ],
   [

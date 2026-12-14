@@ -51,12 +51,8 @@ const assert = require("node:assert/strict");
           : /Asset managers/,
       );
     }
-    assert.equal(
-      await panel
-        .locator('a[href^="https://publicreporting.cftc.gov/"]')
-        .count(),
-      2,
-    );
+    assert.equal(await panel.locator("a").count(), 0);
+    assert.match(await panel.innerText(), /Contract [A-Z0-9]+/);
     await p
       .getByLabel("CFTC positioning width", { exact: true })
       .selectOption("wide");
@@ -102,7 +98,7 @@ const assert = require("node:assert/strict");
     assert.equal(await panel.locator("table").count(), 0);
     assert.deepEqual(errors, []);
     console.log(
-      "PASS: eight CFTC instruments, report dates, distinct trader labels, source links, resize/collapse, mobile and unavailable-source states.",
+      "PASS: eight CFTC instruments, report dates, distinct trader labels, compact footer, resize/collapse, mobile and unavailable-source states.",
     );
   } finally {
     await b.close();

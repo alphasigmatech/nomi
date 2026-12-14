@@ -1,8 +1,6 @@
 "use client";
 import { useDashboardData } from "./data-status";
 import {
-  stressSource,
-  stressDownload,
   stressMeaning,
   stressWeeklyChange,
   type StressObservation,
@@ -188,25 +186,13 @@ export function StressPanel() {
         </p>
       </div>
       <div className="official-source">
-        Source: Federal Reserve Bank of St. Louis, St. Louis Fed Financial
-        Stress Index [STLFSI4], retrieved from{" "}
-        <a href={stressSource} target="_blank" rel="noopener noreferrer">
-          FRED ↗
-        </a>{" "}
-        ·{" "}
-        <a href={stressDownload} target="_blank" rel="noopener noreferrer">
-          Official data download ↗
-        </a>
-        <br />
         FRED last updated:{" "}
         {data?.sourceUpdatedAt
           ? timestamp(data.sourceUpdatedAt)
-          : "Unavailable — see source"}
+          : "Unavailable"}
         <br />
-        Last checked by Nomi: {data ? timestamp(data.checkedAt) : "Pending"}
-        <br />
-        Observation week and source update time are separate. Source requests
-        cached for up to 6 hours.
+        Last checked by Nomi: {data ? timestamp(data.checkedAt) : "Pending"}·
+        Cached up to 6h
       </div>
     </div>
   );

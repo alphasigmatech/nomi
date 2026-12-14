@@ -127,9 +127,6 @@ export function OfficialPanel({ kind }: { kind: "macro" | "yield" }) {
                 <span>(observation month)</span>
               </p>
               <p>{metric.note}</p>
-              <a href={metric.url} target="_blank" rel="noopener noreferrer">
-                BLS · {metric.id} →
-              </a>
             </article>
           ))}
         </div>
@@ -197,21 +194,6 @@ export function OfficialPanel({ kind }: { kind: "macro" | "yield" }) {
           </p>
         )}
       <footer className="official-source">
-        Source:{" "}
-        <a
-          href={
-            kind === "macro"
-              ? "https://www.bls.gov/"
-              : "https://home.treasury.gov/resource-center/data-chart-center/interest-rates"
-          }
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          {kind === "macro"
-            ? "U.S. Bureau of Labor Statistics"
-            : "U.S. Department of the Treasury"}
-        </a>
-        <br />
         Last checked:{" "}
         {data
           ? new Date(data.checkedAt).toLocaleString("en-GB", {
@@ -219,11 +201,7 @@ export function OfficialPanel({ kind }: { kind: "macro" | "yield" }) {
               hour12: false,
             }) + " UTC"
           : "Pending"}
-        <br />
-        <span>
-          Source requests cached for up to 6 hours. Observation dates are not
-          live quote timestamps.
-        </span>
+        · Cached up to 6h
       </footer>
     </div>
   );
