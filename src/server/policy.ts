@@ -56,3 +56,13 @@ export function parsePolicy(csv: string, today: string) {
     rates[code].sort((a, b) => b.date.localeCompare(a.date));
   return rates;
 }
+
+export function spread(data: Rates, base: Bank, quote: Bank) {
+  const same = data[base].flatMap((a) => {
+    const b = data[quote].find((row) => row.date === a.date);
+    return b
+      ? [{ date: a.date, bp: Number(((a.rate - b.rate) * 100).toFixed(2)) }]
+      : [];
+  });
+  return same[0] ?? null;
+}

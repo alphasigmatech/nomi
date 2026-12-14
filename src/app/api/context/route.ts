@@ -1,5 +1,6 @@
 import {
   parseBls,
+  realYields,
   parseTreasury,
   changeAt,
   type Metric,
@@ -40,6 +41,27 @@ async function source(url: string) {
 }
 export async function GET() {
   const checkedAt = new Date().toISOString();
+  const getReal = async (year: number) =>
+    realYields(
+      await (
+        await source(
+          "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_real_yield_curve&field_tdr_date_value=" +
+            year,
+        )
+      ).text(),
+      checkedAt.slice(0, 10),
+    );
+  const yearReal = Number(checkedAt.slice(0, 4));
+  const pending = getReal(yearReal)
+    .then(async (rows) =>
+      rows.length < 2
+        ? [...rows, ...(await getReal(yearReal - 1).catch(() => []))].slice(
+            0,
+            2,
+          )
+        : rows,
+    )
+    .catch(() => []);
   const errors: string[] = [];
   const metrics: Metric[] = await Promise.all(
     series.map(async (definition) => {
@@ -96,7 +118,13 @@ export async function GET() {
     errors.push("Treasury curve source unavailable.");
   }
   return Response.json(
-    { checkedAt, metrics, curves, errors } satisfies ContextData,
+    {
+      checkedAt,
+      metrics,
+      curves,
+      errors,
+      real: await pending,
+    } satisfies ContextData,
     {
       headers: {
         "Cache-Control": errors.length

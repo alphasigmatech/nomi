@@ -106,3 +106,22 @@ assert.deepEqual(parsePolicy(csv, "2026-01-05"), {
   XM: [],
   GB: [],
 });
+import { realYields } from "../src/server/official-data.ts";
+import { spread } from "../src/server/policy.ts";
+assert.deepEqual(
+  realYields(
+    "<entry><d:NEW_DATE>2026-01-04T00:00</d:NEW_DATE><d:TC_10YEAR>-0.5</d:TC_10YEAR></entry>",
+    "2026-01-05",
+  ),
+  [{ date: "2026-01-04", value: -0.5 }],
+);
+const rates = {
+  XM: [{ date: "2026-01-02", rate: 2 }],
+  US: [
+    { date: "2026-01-03", rate: 4 },
+    { date: "2026-01-02", rate: 3.875 },
+  ],
+  JP: [],
+};
+assert.equal(spread(rates, "XM", "US").bp, -187.5);
+assert.equal(spread(rates, "US", "JP"), null);

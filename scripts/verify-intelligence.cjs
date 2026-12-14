@@ -89,7 +89,12 @@ const base = process.env.BASE_URL || "http://localhost:3000",
     for (const width of [1440, 375]) {
       await p.setViewportSize({ width, height: 940 });
       await p.goto(base + "/intelligence", { waitUntil: "domcontentloaded" });
-      await p.locator(".intel-story, .intel-body details").first().waitFor();
+      await p
+        .locator(
+          ".intel-story, .intel-grid section:nth-child(2) .intel-body details",
+        )
+        .first()
+        .waitFor();
       for (const [symbol, title] of Object.entries({
         GBPUSD: "STERLING / US DOLLAR",
         USDJPY: "US DOLLAR / JAPANESE YEN",
@@ -102,8 +107,10 @@ const base = process.env.BASE_URL || "http://localhost:3000",
         await overflow();
       }
       await button("EURUSD").click();
+      await p.getByText(/ECB minus Fed/).waitFor();
+      await p.getByText(/10Y real Treasury yield/).waitFor();
       await p
-        .locator(".intel-grid")
+        .locator(".intel-grid .intel-row")
         .getByText("ECB ↗", { exact: true })
         .waitFor();
       await p.getByText("EURO / US DOLLAR", { exact: true }).waitFor();
@@ -128,6 +135,7 @@ const base = process.env.BASE_URL || "http://localhost:3000",
       await toggle("Fundamental drivers").check();
       await toggle("News sentiment").check();
       await toggle("Central bank monitor").check();
+      await toggle("Rates and risk").check();
       await toggle("Currency strength").check();
       await toggle("Market regime").check();
       await button("Done").click();

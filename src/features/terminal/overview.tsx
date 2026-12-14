@@ -1,4 +1,6 @@
 "use client";
+import { Risk } from "../intelligence/risk";
+
 import { Policy } from "../intelligence/policy";
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -286,6 +288,16 @@ export function Overview({
               <>
                 <ProfilePicker {...profile} />
                 <Policy symbol={profile.symbol} />
+              </>
+            ),
+          },
+          risk: {
+            title: "Rates and risk",
+            source: "Treasury / FRED",
+            content: (
+              <>
+                <ProfilePicker {...profile} />
+                <Risk symbol={profile.symbol} />
               </>
             ),
           },

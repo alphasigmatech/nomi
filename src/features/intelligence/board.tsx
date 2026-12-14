@@ -1,4 +1,6 @@
 "use client";
+import { Risk } from "./risk";
+
 import { Policy } from "./policy";
 
 import { LocalCandles, Strength, Regime } from "./technical";
@@ -75,6 +77,10 @@ function Markets() {
           <section>
             <h2>Central bank monitor</h2>
             <Policy symbol={profile.symbol} />
+          </section>
+          <section>
+            <h2>Rates and risk</h2>
+            <Risk symbol={profile.symbol} />
           </section>
           <section>
             <h2>Currency strength</h2>

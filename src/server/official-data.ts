@@ -12,6 +12,7 @@ export type Metric = {
 export type CurvePoint = { label: string; value: number | null };
 export type Curve = { date: string; points: CurvePoint[] };
 export type ContextData = {
+  real?: Observation[];
   checkedAt: string;
   metrics: Metric[];
   curves: Curve[];
@@ -97,4 +98,27 @@ export function parseTreasury(xml: string, today: string): Curve[] {
     if (points.some((p) => p.value !== null)) curves.push({ date, points });
   }
   return curves.sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export function realYields(xml: string, today: string) {
+  const rows = new Map<string, number>();
+  for (const rec of xml.split("<entry>").slice(1)) {
+    const date = rec.match(/<d:NEW_DATE[^>]*>(\d{4}-\d\d-\d\d)T/)?.[1];
+    const value = rec.match(
+      /<d:TC_10YEAR[^>]*>(-?\d+(?:\.\d+)?)<\/d:TC_10YEAR>/,
+    )?.[1];
+    if (
+      date &&
+      date <= today &&
+      Number.isFinite(Date.parse(date)) &&
+      new Date(date).toISOString().slice(0, 10) === date &&
+      value !== undefined &&
+      Math.abs(Number(value)) <= 100
+    )
+      rows.set(date, Number(value));
+  }
+  return [...rows]
+    .map(([date, value]) => ({ date, value }))
+    .sort((a, b) => b.date.localeCompare(a.date))
+    .slice(0, 2);
 }

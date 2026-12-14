@@ -1,6 +1,12 @@
 "use client";
 import { useEffect, useState } from "react";
-import { banks, codes, type Rates, type Bank } from "../../server/policy";
+import {
+  spread,
+  banks,
+  codes,
+  type Rates,
+  type Bank,
+} from "../../server/policy";
 import type { Profile } from "./tone";
 export function Policy({ symbol }: { symbol: Profile }) {
   const [feed, set] = useState<{ data: Rates; saved: Bank[] }>(),
@@ -30,6 +36,9 @@ export function Policy({ symbol }: { symbol: Profile }) {
         : symbol === "USDJPY"
           ? "JP"
           : null;
+  const base = other && other !== "JP" ? other : "US",
+    quote = other === "JP" ? "JP" : "US";
+  const gap = feed && other ? spread(feed.data, base, quote) : null;
   return (
     <div className="intel-body">
       <div className="intel-label">BIS / DAILY POLICY RATES</div>
@@ -43,6 +52,15 @@ export function Policy({ symbol }: { symbol: Profile }) {
         <p>Loading policy rates…</p>
       ) : (
         <>
+          {other && (
+            <div className="intel-row">
+              <div>
+                {banks[base][0]} minus {banks[quote][0]}
+                <small>Common observation · {gap?.date || "Unavailable"}</small>
+              </div>
+              <b>{gap ? (gap.bp > 0 ? "+" : "") + gap.bp + " bp" : "—"}</b>
+            </div>
+          )}
           {codes.map((code) => {
             const [name, basis, url] = banks[code],
               series = feed.data[code],
