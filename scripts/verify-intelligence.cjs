@@ -103,10 +103,81 @@ const base = process.env.BASE_URL || "http://localhost:3000",
       await p.goto(base + "/intelligence", { waitUntil: "domcontentloaded" });
       await p
         .locator(
-          ".intel-story, .intel-grid section:nth-child(2) .intel-body details",
+          ".intel-story, [data-dashboard-panel=sentiment] .intel-body details",
         )
         .first()
         .waitFor();
+      const panel = (id) => p.locator('[data-dashboard-panel="' + id + '"]');
+      const overviewLayout = () =>
+        p.evaluate(() => localStorage.getItem("nomi-dashboard-v1"));
+      const before = await overviewLayout();
+      const firstPanel = () =>
+        p
+          .locator("[data-dashboard-panel]:visible")
+          .first()
+          .getAttribute("data-dashboard-panel");
+      const chooseMarkets = p.locator(
+        "[data-markets] [aria-controls=choose-panels]",
+      );
+      assert.equal(await firstPanel(), "drivers");
+      if (width > 850) {
+        await panel("sentiment")
+          .locator(".panel-drag-handle")
+          .dragTo(panel("drivers").locator(".dashboard-panel-header"));
+        await button("Resize News sentiment width").press("Home");
+        assert.equal((await panel("sentiment").boundingBox()).width, 320);
+      } else {
+        await button("Move News sentiment earlier").click();
+      }
+      assert.equal(await firstPanel(), "sentiment");
+      await p
+        .getByLabel("News sentiment height", { exact: true })
+        .selectOption("360");
+      await button("Collapse Rates and risk").click();
+      await chooseMarkets.click();
+      await p
+        .getByRole("checkbox", { name: "Market regime", exact: true })
+        .uncheck();
+      await button("Done").click();
+      await p.reload({ waitUntil: "domcontentloaded" });
+      await button("Expand Rates and risk").waitFor();
+      assert.equal(await firstPanel(), "sentiment");
+      assert.equal(await panel("regime").count(), 0);
+      assert.equal(
+        (await p.locator("#panel-body-sentiment").boundingBox()).height,
+        360,
+      );
+      if (width > 850)
+        assert.equal((await panel("sentiment").boundingBox()).width, 320);
+      await p.getByLabel("Market thesis").fill("Unsaved test");
+      await button("Collapse Daily Brief").click();
+      await chooseMarkets.click();
+      await p
+        .getByRole("checkbox", { name: "Daily Brief", exact: true })
+        .uncheck();
+      await button("Done").click();
+      assert.equal(await panel("brief").isVisible(), false);
+      await p.locator('[aria-controls="section-Intelligence"]').click();
+      await p.locator('a[href="/intelligence#daily-brief"]').click();
+      await p.getByLabel("Market thesis").waitFor();
+      assert.equal(
+        await p.getByLabel("Market thesis").inputValue(),
+        "Unsaved test",
+      );
+      await p.evaluate(() => window.scrollTo(0, 900));
+      assert.equal((await p.locator(".market-picker").boundingBox()).y, 0);
+      await button("Reset layout").click();
+      assert.equal(await firstPanel(), "drivers");
+      assert.equal(
+        await p.locator("[data-dashboard-panel]:visible").count(),
+        8,
+      );
+      assert.equal(await overviewLayout(), before);
+      await overflow();
+      console.log(
+        "PASS independent Intelligence layout, restore, sticky selector and unsaved brief",
+        width,
+      );
       for (const [symbol, title] of Object.entries({
         GBPUSD: "STERLING / US DOLLAR",
         USDJPY: "US DOLLAR / JAPANESE YEN",
@@ -119,12 +190,12 @@ const base = process.env.BASE_URL || "http://localhost:3000",
         await overflow();
       }
       const release = p
-        .locator(".intel-grid section")
+        .locator("[data-dashboard-panel=surprise]")
         .filter({ hasText: "Economic surprise" });
       assert.equal(
         await p
           .locator(
-            '.intel-grid section:first-child a, a[href="/overview#choose-panels"]',
+            '[data-dashboard-panel=drivers] a, a[href="/overview#choose-panels"]',
           )
           .count(),
         0,
@@ -178,13 +249,13 @@ const base = process.env.BASE_URL || "http://localhost:3000",
       await p.getByText(/ECB minus Fed/).waitFor();
       await p.getByText(/10Y real Treasury yield/).waitFor();
       await p
-        .locator(".intel-grid .intel-row")
+        .locator("[data-markets] .intel-row")
         .getByText("ECB", { exact: true })
         .waitFor();
       assert.equal(
         await p
           .locator(
-            '.intel-grid .intel-row a, .intel-grid .intel-switch a, .intel-grid a[href*="bis.org"]',
+            '[data-markets] .intel-row a, [data-markets] .intel-switch a, [data-markets] a[href*="bis.org"]',
           )
           .count(),
         0,

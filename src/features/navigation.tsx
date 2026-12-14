@@ -141,6 +141,19 @@ export function Navigation({
                   onClick={(e) => {
                     setOpen("");
                     if (
+                      item.href === "/intelligence#daily-brief" &&
+                      path === "/intelligence" &&
+                      !e.metaKey &&
+                      !e.ctrlKey &&
+                      !e.shiftKey &&
+                      !e.altKey
+                    ) {
+                      e.preventDefault();
+                      history.pushState(null, "", item.href);
+                      window.dispatchEvent(new Event("nomi-brief"));
+                      return;
+                    }
+                    if (
                       item.view &&
                       onView &&
                       !e.metaKey &&

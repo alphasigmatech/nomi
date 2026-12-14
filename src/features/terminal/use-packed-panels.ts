@@ -13,6 +13,7 @@ export function usePackedPanels(version: unknown) {
       const placed: { x: number; y: number; width: number; height: number }[] =
         [];
       for (const panel of Array.from(grid.children) as HTMLElement[]) {
+        if (panel.hidden) continue;
         const width = panel.getBoundingClientRect().width;
         const height = panel.getBoundingClientRect().height;
         const xs = [0, ...placed.map((r) => r.x + r.width + gap)].sort(

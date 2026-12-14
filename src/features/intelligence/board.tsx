@@ -11,7 +11,9 @@ import { Policy } from "./policy";
 import { LocalCandles, Strength, Regime } from "./technical";
 import Link from "next/link";
 import { Workspace } from "../workspace/shell";
-import { DashboardSources, DataStatus } from "../terminal/data-status";
+import { MarketDashboard } from "../terminal/dashboard";
+import { useMember } from "../member/member-provider";
+import { DashboardSources } from "../terminal/data-status";
 import { Drivers, Sentiment, ProfilePicker, useProfile } from "./panels";
 const previews = [
   [
@@ -65,48 +67,48 @@ function Premium() {
   );
 }
 function Markets() {
+  const { user } = useMember();
   const profile = useProfile();
   return (
     <DashboardSources>
       <LocalCandles>
-        <div className="home-line">
+        <div className="market-picker">
           <ProfilePicker {...profile} />
         </div>
-        <DataStatus />
-        <div className="intel-grid">
-          <section>
-            <h2>Fundamental drivers</h2>
-            <Drivers symbol={profile.symbol} />
-          </section>
-          <section>
-            <h2>News sentiment</h2>
-            <Sentiment symbol={profile.symbol} />
-          </section>
-          <section>
-            <h2>Central bank monitor</h2>
-            <Policy symbol={profile.symbol} />
-          </section>
-          <section>
-            <h2>Rates and risk</h2>
-            <Risk symbol={profile.symbol} />
-          </section>
-          <section>
-            <h2>Economic surprise</h2>
-            <Surprise symbol={profile.symbol} />
-          </section>
-          <section id="daily-brief">
-            <h2>Daily Brief</h2>
-            <Brief symbol={profile.symbol} />
-          </section>
-          <section>
-            <h2>Currency strength</h2>
-            <Strength />
-          </section>
-          <section>
-            <h2>Market regime</h2>
-            <Regime symbol={profile.symbol} />
-          </section>
-        </div>
+        <MarketDashboard
+          owner={user?.id ?? "guest"}
+          panels={{
+            drivers: {
+              title: "Fundamental drivers",
+              content: <Drivers symbol={profile.symbol} />,
+            },
+            sentiment: {
+              title: "News sentiment",
+              content: <Sentiment symbol={profile.symbol} />,
+            },
+            policy: {
+              title: "Central bank monitor",
+              content: <Policy symbol={profile.symbol} />,
+            },
+            risk: {
+              title: "Rates and risk",
+              content: <Risk symbol={profile.symbol} />,
+            },
+            surprise: {
+              title: "Economic surprise",
+              content: <Surprise symbol={profile.symbol} />,
+            },
+            brief: {
+              title: "Daily Brief",
+              content: <Brief symbol={profile.symbol} />,
+            },
+            strength: { title: "Currency strength", content: <Strength /> },
+            regime: {
+              title: "Market regime",
+              content: <Regime symbol={profile.symbol} />,
+            },
+          }}
+        />
         <p>
           Stars mark Watcher favourites. Readings reflect different reporting
           periods. Check the source date before comparing them.

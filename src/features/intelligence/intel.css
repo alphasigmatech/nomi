@@ -281,3 +281,78 @@
   border-color: #bc9849;
   background: #302719;
 }
+.market-picker {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  background: #0b1011;
+  border-block: 1px solid var(--line);
+  margin-bottom: 8px;
+  padding: 8px 0;
+}
+.market-picker .intel-switch {
+  margin: 0;
+  gap: 5px;
+}
+.desk .market-picker button {
+  font-size: 12px;
+  padding: 8px;
+  flex: 1 0 auto;
+  white-space: nowrap;
+}
+[data-markets] .dashboard-panel {
+  scroll-margin-top: 112px;
+}
+.desk [data-markets] .dashboard-toolbar strong,
+.desk [data-markets] .pick-top strong {
+  font: bold 11px monospace;
+  margin-block: 0;
+}
+.desk [data-markets] .dashboard-panel-actions button {
+  padding: 3px;
+  min-width: 32px;
+}
+.desk [data-markets] .panel-size-controls label,
+.desk [data-markets] .pick-grid label {
+  display: flex;
+  min-width: 0;
+}
+.desk [data-markets] .panel-size-controls label {
+  white-space: nowrap;
+  flex: 1 1 118px;
+}
+.desk [data-markets] .panel-size-controls select {
+  flex: 1;
+  width: 0;
+  padding: 5px;
+}
+.desk [data-markets] .panel-size-controls {
+  padding: 8px;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.desk [data-markets] .panel-width-grip:not(:hover, :focus-visible) {
+  background: transparent;
+  color: var(--muted);
+}
+.desk [data-markets] .panel-width-grip {
+  border: 0;
+  padding: 0;
+}
+.desk [data-markets] .dashboard-panel .intel-switch {
+  padding: 0;
+}
+.desk [data-markets] .layout-choices button {
+  font-size: 12px;
+  padding: 8px;
+}
+@media (max-width: 540px) {
+  .market-picker .intel-switch {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .desk .market-picker button {
+    font-size: 11px;
+    padding: 8px 1px;
+  }
+}

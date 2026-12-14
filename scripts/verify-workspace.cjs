@@ -536,7 +536,22 @@ const base = process.env.BASE_URL || "http://localhost:3000";
       await p.goto(base + "/journal/briefs");
       await visible("Sign in to continue →");
       user = member;
+      await p.goto(base + "/intelligence");
+      await visible("Save brief to Journal");
+      await click("Collapse Market regime");
+      user = { ...member, id: "22222222-2222-4222-8222-222222222222" };
+      await p.reload();
+      await visible("Save brief to Journal");
+      await p
+        .getByRole("button", { name: "Collapse Market regime", exact: true })
+        .waitFor();
+      user = member;
       await p.goto(base + "/intelligence#daily-brief");
+      await p.reload();
+      await p
+        .getByRole("button", { name: "Expand Market regime", exact: true })
+        .waitFor();
+      console.log("PASS separate member layouts");
       await p.getByLabel("Review central bank priorities").check();
       await p.getByLabel("Market thesis").fill("Private scenario");
       await click("Save brief to Journal");

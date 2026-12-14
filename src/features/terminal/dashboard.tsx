@@ -16,7 +16,7 @@ const optional = [
   "strength",
   "regime",
 ] as const;
-const ids = [
+const overviewIds = [
   "snapshot",
   "heatmap",
   "calendar",
@@ -29,7 +29,18 @@ const ids = [
   "stress",
   ...optional,
 ] as const;
-type PanelId = (typeof ids)[number];
+type PanelId = (typeof overviewIds)[number];
+const marketIds = [
+  "drivers",
+  "sentiment",
+  "policy",
+  "risk",
+  "surprise",
+  "brief",
+  "strength",
+  "regime",
+] as const satisfies readonly PanelId[];
+type Panel = { title: string; content: ReactNode; summary?: string };
 type Preferences = {
   order: PanelId[];
   hidden: PanelId[];
@@ -41,18 +52,20 @@ type Preferences = {
     >
   >;
 };
-const storageKey = "nomi-dashboard-v1";
-const defaults = (): Preferences => ({
-  order: [...ids],
-  hidden: [...optional],
-  collapsed: [],
-  sizes: {},
-});
-const isId = (id: unknown): id is PanelId => ids.includes(id as PanelId);
-function parsePreferences(raw: string | null): Preferences {
-  if (!raw) return defaults();
+function defaults(markets: boolean): Preferences {
+  return {
+    order: markets ? [...marketIds] : [...overviewIds],
+    hidden: markets ? [] : [...optional],
+    collapsed: [],
+    sizes: {},
+  };
+}
+function parsePreferences(raw: string | null, markets: boolean): Preferences {
+  const { order: ids, hidden: optional } = defaults(markets);
+  const isId = (id: unknown): id is PanelId => ids.includes(id as PanelId);
+  if (!raw) return defaults(markets);
   const value = JSON.parse(raw);
-  if (!value || typeof value !== "object") return defaults();
+  if (!value || typeof value !== "object") return defaults(markets);
   const order = Array.isArray(value.order)
     ? [...new Set<PanelId>(value.order.filter(isId))]
     : [];
@@ -90,28 +103,59 @@ function parsePreferences(raw: string | null): Preferences {
   };
 }
 
-export function Dashboard({
+export function Dashboard({ panels }: { panels: Record<PanelId, Panel> }) {
+  return (
+    <PanelLayout
+      panels={panels}
+      storageKey="nomi-dashboard-v1"
+      markets={false}
+    />
+  );
+}
+export function MarketDashboard({
   panels,
+  owner,
 }: {
-  panels: Record<
-    PanelId,
-    { title: string; content: ReactNode; summary?: string }
-  >;
+  panels: Record<(typeof marketIds)[number], Panel>;
+  owner: string;
 }) {
-  const [preferences, setPreferences] = useState<Preferences>(defaults);
+  return (
+    <PanelLayout
+      key={owner}
+      panels={panels}
+      storageKey={"nomi-intelligence-layout-v1:" + owner}
+      markets
+    />
+  );
+}
+function PanelLayout({
+  panels,
+  storageKey,
+  markets,
+}: {
+  panels: Record<string, Panel>;
+  storageKey: string;
+  markets: boolean;
+}) {
+  const { order: ids, hidden: optional } = defaults(markets);
+  const [preferences, setPreferences] = useState<Preferences>(() =>
+    defaults(markets),
+  );
   const [ready, setReady] = useState(false);
   const [warning, setWarning] = useState("");
   const [announcement, setAnnouncement] = useState("");
   const [dragged, setDragged] = useState<PanelId | null>(null);
   useEffect(() => {
     try {
-      setPreferences(parsePreferences(localStorage.getItem(storageKey)));
+      setPreferences(
+        parsePreferences(localStorage.getItem(storageKey), markets),
+      );
     } catch {
       setWarning("Saved layout could not be loaded. Using the default layout.");
     }
     if (location.hash === "#choose-panels") pick(true);
     setReady(true);
-  }, []);
+  }, [storageKey, markets]);
   const gridRef = usePackedPanels(ready ? preferences : null);
   function save(next: Preferences, message: string) {
     setPreferences(next);
@@ -125,6 +169,31 @@ export function Dashboard({
       );
     }
   }
+  useEffect(() => {
+    if (!markets || !ready) return;
+    let frame = 0;
+    function showBrief() {
+      if (location.hash !== "#daily-brief") return;
+      setPreferences((current) => ({
+        ...current,
+        hidden: current.hidden.filter((id) => id !== "brief"),
+        collapsed: current.collapsed.filter((id) => id !== "brief"),
+      }));
+      frame = requestAnimationFrame(() =>
+        document
+          .getElementById("daily-brief")
+          ?.scrollIntoView({ block: "start" }),
+      );
+    }
+    showBrief();
+    window.addEventListener("hashchange", showBrief);
+    window.addEventListener("nomi-brief", showBrief);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("hashchange", showBrief);
+      window.removeEventListener("nomi-brief", showBrief);
+    };
+  }, [markets, ready]);
   const [picking, pick] = useState(false);
   const visible = preferences.order.filter(
     (id) => !preferences.hidden.includes(id),
@@ -143,10 +212,14 @@ export function Dashboard({
     );
   }
   return (
-    <div className="dashboard" data-overview>
+    <div
+      className="dashboard"
+      data-overview={markets ? undefined : true}
+      data-markets={markets || undefined}
+    >
       <div className="dashboard-toolbar">
         <div>
-          <strong>YOUR DASHBOARD</strong>
+          <strong>{markets ? "MARKET PANELS" : "YOUR DASHBOARD"}</strong>
           <span>
             Drag a handle or use the arrows to reorder · Saved in this browser
           </span>
@@ -162,7 +235,7 @@ export function Dashboard({
           </button>
           <button
             disabled={!ready}
-            onClick={() => save(defaults(), "Default layout restored.")}
+            onClick={() => save(defaults(markets), "Default layout restored.")}
           >
             Reset layout
           </button>
@@ -225,7 +298,10 @@ export function Dashboard({
         <p className="note">Loading your dashboard…</p>
       ) : (
         <div ref={gridRef} className="overview-grid packed-panels">
-          {visible.map((id, index) => {
+          {preferences.order.map((id) => {
+            const index = visible.indexOf(id);
+            const preserve = markets && (id === "brief" || id === "surprise");
+            if (index < 0 && !preserve) return null;
             const panel = panels[id];
             const collapsed = preferences.collapsed.includes(id);
             const size = preferences.sizes[id] ?? { wide: false, height: null };
@@ -237,6 +313,8 @@ export function Dashboard({
             return (
               <section
                 key={id}
+                hidden={index < 0}
+                id={markets && id === "brief" ? "daily-brief" : undefined}
                 data-dashboard-panel={id}
                 className={`panel dashboard-panel ${collapsed ? "is-collapsed" : ""} ${dragged === id ? "is-dragging" : ""}`}
                 style={
@@ -470,7 +548,7 @@ export function Dashboard({
                   id={`panel-body-${id}`}
                   hidden={collapsed}
                 >
-                  {!collapsed && panel.content}
+                  {(!collapsed || preserve) && panel.content}
                 </div>
                 {!collapsed && (
                   <div
