@@ -1,4 +1,6 @@
 "use client";
+import { Brief } from "../intelligence/brief";
+
 import { Surprise } from "../intelligence/surprise";
 
 import { Risk } from "../intelligence/risk";
@@ -310,6 +312,16 @@ export function Overview({
               <>
                 <ProfilePicker {...profile} />
                 <Surprise symbol={profile.symbol} />
+              </>
+            ),
+          },
+          brief: {
+            title: "Daily Brief",
+            source: "Private Journal",
+            content: (
+              <>
+                <ProfilePicker {...profile} />
+                <Brief symbol={profile.symbol} />
               </>
             ),
           },

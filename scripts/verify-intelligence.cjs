@@ -131,6 +131,7 @@ const base = process.env.BASE_URL || "http://localhost:3000",
       await release.getByText("-0.1 pp", { exact: true }).waitFor();
       await button("Clear inputs").click();
       await release.getByText("Awaiting consensus").waitFor();
+      await p.getByLabel("Review central bank priorities").check();await p.locator("#daily-brief").getByText(/1 of 7 complete/).waitFor();
       await button("EURUSD").click();
       await p.getByText(/ECB minus Fed/).waitFor();
       await p.getByText(/10Y real Treasury yield/).waitFor();
@@ -162,6 +163,7 @@ const base = process.env.BASE_URL || "http://localhost:3000",
       await toggle("Central bank monitor").check();
       await toggle("Rates and risk").check();
       await toggle("Economic surprise").check();
+      await toggle("Daily Brief").check();
       await toggle("Currency strength").check();
       await toggle("Market regime").check();
       await button("Done").click();

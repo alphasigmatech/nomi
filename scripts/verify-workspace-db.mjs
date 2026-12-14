@@ -182,6 +182,33 @@ console.log(
   "PASS community moderation, privacy, voting, replies and withdrawal",
 );
 await db.exec("reset role");
+await migrate("202612140009_daily_briefs");
+await login(member);
+const insertBrief = (id) =>
+  db.query(
+    "insert into daily_briefs(user_id,day,symbol,checklist,thesis,invalidation) values($1,current_date,'EURUSD',3,'Private','Alternative') returning version",
+    [id],
+  );
+const tokenBrief = (await insertBrief(member)).rows[0].version;
+await assert.rejects(() => insertBrief(member), /duplicate key/);
+await assert.rejects(() => insertBrief(admin), /row-level security/);
+await login(admin);
+assert.deepEqual(await rows("daily_briefs"), []);
+await login(member, true);
+assert.deepEqual(await rows("daily_briefs"), []);
+await db.query("delete from daily_briefs");
+await login(member);
+const reviseBrief = () =>
+  db.query(
+    "update daily_briefs set checklist=7,version=gen_random_uuid() where version=$1 returning checklist",
+    [tokenBrief],
+  );
+assert.equal((await reviseBrief()).rows[0].checklist, 7);
+assert.equal((await reviseBrief()).rows.length, 0);
+await db.query("delete from daily_briefs");
+assert.equal((await rows("daily_briefs")).length, 0);
+await db.exec("reset role");
+console.log("PASS private daily brief access and conflict checks");
 const backup = await db.dumpDataDir();
 await db.close();
 const restored = await PGlite.create({ loadDataDir: backup });

@@ -1,4 +1,6 @@
 "use client";
+import { Brief } from "./brief";
+
 import { Surprise } from "./surprise";
 
 import { Risk } from "./risk";
@@ -87,6 +89,10 @@ function Markets() {
           <section>
             <h2>Economic surprise</h2>
             <Surprise symbol={profile.symbol} />
+          </section>
+          <section id="daily-brief">
+            <h2>Daily Brief</h2>
+            <Brief symbol={profile.symbol} />
           </section>
           <section>
             <h2>Currency strength</h2>

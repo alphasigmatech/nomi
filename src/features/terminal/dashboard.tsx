@@ -6,6 +6,7 @@ import { useEffect, useState, type ReactNode, type CSSProperties } from "react";
 import { usePackedPanels } from "./use-packed-panels";
 
 const optional = [
+  "brief",
   "surprise",
   "risk",
   "policy",

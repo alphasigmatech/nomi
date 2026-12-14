@@ -16,6 +16,7 @@ const checks = [
   ].map((p) => [p, 200]),
   ...[
     "member/preferences",
+    "briefs",
     "member/ib",
     "research",
     "research?admin=1",

@@ -65,6 +65,8 @@ function Log() {
   return (
     <>
       <p>
+        <Link href="/journal/briefs">Daily briefs →</Link>
+        {" · "}
         <Link href="/performance">View performance →</Link>
         {" · "}
         Private manual entries · No broker connection. Keep account numbers and

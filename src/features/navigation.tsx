@@ -28,6 +28,7 @@ export function Navigation({
       label: "Intelligence",
       items: [
         { label: "Market Intelligence", href: "/intelligence" },
+        { label: "Daily Brief", href: "/intelligence#daily-brief" },
         { label: "Premium", href: "/intelligence/premium" },
         { label: "Research Hub", href: "/research" },
         { label: "Economic Calendar", href: "/calendar" },

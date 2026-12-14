@@ -420,6 +420,58 @@ const base = process.env.BASE_URL || "http://localhost:3000";
       await p.waitForURL("**/account/connections");
       console.log("PASS disclosure navigation and account controls");
     }
+    if (step("brief")) {
+      let rows = [],
+        conflict = false;
+      await p.route("**/api/briefs**", (r) => {
+        if (r.request().method() === "POST") {
+          const { action, ...row } = r.request().postDataJSON();
+          if (conflict)
+            return r.fulfill({
+              status: 409,
+              json: { error: "Brief changed elsewhere." },
+            });
+          rows = action === "delete" ? [] : [{ ...row, version: member.id }];
+          return r.fulfill({ json: { row: rows[0] } });
+        }
+        return r.fulfill({ json: { rows, more: false } });
+      });
+      await mock("/api/policy", {
+        data: Object.fromEntries(
+          ["US", "XM", "JP", "GB"].map((k) => [
+            k,
+            [{ rate: 1, date: "2026-01-01" }],
+          ]),
+        ),
+        saved: [],
+      });
+      user = null;
+      await p.goto(base + "/journal/briefs");
+      await visible("Sign in to continue →");
+      user = member;
+      await p.goto(base + "/intelligence#daily-brief");
+      await p.getByLabel("Review central bank priorities").check();
+      await p.getByLabel("Market thesis").fill("Private scenario");
+      await click("Save brief to Journal");
+      await visible("Saved to your private Journal.");
+      await p.reload();
+      await p.getByLabel("Market thesis").waitFor();
+      assert.equal(
+        await p.getByLabel("Market thesis").inputValue(),
+        "Private scenario",
+      );
+      conflict = true;
+      await click("Save brief to Journal");
+      await visible("Brief changed elsewhere.");
+      conflict = false;
+      await p.getByText("Brief history →").click();
+      await visible("Private scenario");
+      await check("brief");
+      p.once("dialog", (d) => d.accept());
+      await click("Delete brief");
+      await visible("No saved briefs.");
+      console.log("PASS Daily Brief cloud UI, conflict and Journal history");
+    }
     // NEXT
     assert.deepEqual(errors, []);
   } finally {

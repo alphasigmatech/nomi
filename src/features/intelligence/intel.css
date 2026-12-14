@@ -240,3 +240,20 @@
   border: 1px solid #374846;
   color-scheme: dark;
 }
+.desk .brief-check,
+.intel-body .brief-check {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  font-size: 12px;
+  color: #d3dfe2;
+  cursor: pointer;
+  padding: 7px 0;
+  border-bottom: 1px solid #263437;
+}
+.brief-check input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  accent-color: #66edb3;
+}
