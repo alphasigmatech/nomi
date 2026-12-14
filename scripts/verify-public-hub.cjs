@@ -5,6 +5,11 @@ const { spawn } = require("node:child_process");
 const assert = require("node:assert/strict");
 const { once } = require("node:events");
 const id = "12345678-0000-4000-8000-000000000001";
+const code = Buffer.from(id.replaceAll("-", "").slice(0, 12), "hex").toString(
+  "base64url",
+);
+const shortPath = "/r/" + code;
+const shareUrl = "https://example.org" + shortPath;
 const gold = {
   id,
   category: "Commodities",
@@ -21,7 +26,7 @@ const gold = {
 let rows = [
   {
     ...gold,
-    id: id.slice(0, -1) + "2",
+    id: "ffffffff-ffff-4000-8000-000000000002",
     category: "Forex",
     instrument: "EURUSD",
     title: "Euro test",
@@ -31,6 +36,14 @@ let rows = [
   gold,
 ];
 const feed = createServer(async (req, res) => {
+  if (req.url === "/rest/v1/rpc/resolve_research_link") {
+    let payload = "";
+    for await (const chunk of req) payload += chunk;
+    const { p_code } = JSON.parse(payload);
+    res.setHeader("content-type", "application/json");
+    res.end(JSON.stringify(p_code === code && rows.includes(gold) ? id : null));
+    return;
+  }
   if (req.url !== "/rest/v1/rpc/list_research_previews") {
     res.writeHead(404);
     return res.end();
@@ -130,13 +143,28 @@ const feed = createServer(async (req, res) => {
     );
     for (const name of ["WhatsApp", "Telegram", "Facebook"]) {
       const href = await page.getByText(name + " ↗").getAttribute("href");
-      assert.ok(
-        decodeURIComponent(href).includes("https://example.org/research/" + id),
-      );
+      assert.ok(decodeURIComponent(href).includes(shareUrl));
     }
-    await page.reload();
-    await page.getByText("Copy link").waitFor();
-    assert.deepEqual(events, [{ id, action: "view" }]);
+    const redirect = await fetch(base + shortPath, { redirect: "manual" });
+    assert.equal(redirect.status, 307);
+    assert.equal(
+      new URL(redirect.headers.get("location"), base).pathname,
+      "/research/" + id,
+    );
+    assert.match(redirect.headers.get("cache-control"), /no-store/);
+    assert.equal((await fetch(base + "/r/bad")).status, 404);
+    await page.goto(base + shortPath);
+    await page.waitForURL(base + "/research/" + id);
+    await page
+      .context()
+      .grantPermissions(["clipboard-read", "clipboard-write"]);
+    await page.getByText("Copy link").click();
+    await page.getByText("Link copied").waitFor();
+    assert.equal(
+      await page.evaluate(() => navigator.clipboard.readText()),
+      shareUrl,
+    );
+    assert.deepEqual(events, [{ id, action: "view" }, { id, action: "copy" }]);
     // Exercise the publisher limits with wide glyphs and a complete first sentence.
     const long = {
       ...gold,
@@ -166,7 +194,7 @@ const feed = createServer(async (req, res) => {
     const params = async (name) =>
       new URL(await page.getByText(name + " ↗").getAttribute("href"))
         .searchParams;
-    const canonical = "https://example.org/research/" + id;
+    const canonical = shareUrl;
     assert.equal(
       (await params("WhatsApp")).get("text"),
       long.title + "\n" + canonical,
@@ -183,6 +211,7 @@ const feed = createServer(async (req, res) => {
         wideBytes,
       );
     rows = [];
+    assert.equal((await fetch(base + shortPath)).status, 404);
     assert.equal((await fetch(base + path)).status, 404);
     await page.reload();
     await page.getByText("This article has no public preview.").waitFor();

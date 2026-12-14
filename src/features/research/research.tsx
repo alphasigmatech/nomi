@@ -1,4 +1,5 @@
 "use client";
+import { researchPath } from "./short-link";
 import { Engagement } from "./engagement";
 import Link from "next/link";
 import { useEffect, useState, useRef, type FormEvent } from "react";
@@ -145,7 +146,7 @@ function Hub() {
       reader.current?.scrollIntoView({ block: "start" });
   }
   async function share(id: string) {
-    const link = window.location.origin + "/research/" + encodeURIComponent(id);
+    const link = window.location.origin + researchPath(id);
     try {
       await navigator.clipboard.writeText(link);
       setCopy("Link copied");

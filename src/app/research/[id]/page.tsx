@@ -1,3 +1,4 @@
+import { researchPath } from "../../../features/research/short-link";
 import { socialPreview } from "../../../features/research/share-text";
 import { appURL } from "../../../server/member/supabase";
 import { notFound } from "next/navigation";
@@ -46,8 +47,7 @@ export default async function Page(props: Props) {
     <PublicArticle
       url={
         (process.env.APP_URL ? appURL() : "http://localhost:3000") +
-        "/research/" +
-        id
+        researchPath(id)
       }
       id={id}
       post={rows?.[0]}
