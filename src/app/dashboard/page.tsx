@@ -73,6 +73,12 @@ function Journey() {
       "Share strategies, prompts and questions.",
       "/community",
     ],
+    [
+      "08 / MT5",
+      "MT5 Accounts",
+      "Inspect a local, read-only account snapshot.",
+      "/mt5",
+    ],
     ...(user?.admin
       ? [
           [

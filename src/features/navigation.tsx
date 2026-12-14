@@ -40,7 +40,7 @@ export function Navigation({
       items: [
         { label: "Journal", href: "/journal" },
         { label: "Performance", href: "/performance" },
-        { label: "MT5 Accounts" },
+        { label: "MT5 Accounts", href: "/mt5" },
       ],
     },
     {

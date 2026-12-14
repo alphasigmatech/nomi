@@ -25,3 +25,4 @@ jobs:
           npm run test:research-database
           npm run test:mcp-database
           node scripts/verify-workspace-db.mjs
+          python3 scripts/check-mt5.py

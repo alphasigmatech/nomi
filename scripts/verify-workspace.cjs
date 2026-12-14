@@ -345,6 +345,72 @@ const base = process.env.BASE_URL || "http://localhost:3000";
         "PASS community submission, approval, feedback, discussion, ranking and withdrawal",
       );
     }
+    if (step("mt5")) {
+      user = null;
+      await p.goto(base + "/mt5");
+      await visible("Sign in to continue →");
+      user = member;
+      const d = {
+        format: "nomi-mt5-v1",
+        captured: "2020-11-22T00:00:00Z",
+        currency: "USD",
+        balance: 1000,
+        equity: 1010,
+        profit: 10,
+        freeMargin: 950,
+        positions: [
+          {
+            symbol: "XAUUSD",
+            side: "Short",
+            lots: 0.1,
+            entry: 2300,
+            current: 2299,
+            profit: 10,
+          },
+        ],
+      };
+      await p.addInitScript((data) => {
+        let n = 0;
+        window.showOpenFilePicker = async () => [
+          {
+            getFile: async () =>
+              new File(
+                [JSON.stringify({ ...data, balance: ++n + 1000 })],
+                "watch.json",
+              ),
+          },
+        ];
+      }, d);
+      await p.reload();
+      await visible("No snapshot loaded.");
+      const upload = (data) =>
+        p
+          .locator("input[type=file]")
+          .setInputFiles({
+            name: "nomi-mt5.json",
+            mimeType: "application/json",
+            buffer: Buffer.from(JSON.stringify(data)),
+          });
+      await upload(d);
+      await visible("XAUUSD · Short");
+      await visible(
+        "Stale snapshot · Check your terminal and refresh the file.",
+      );
+      await check("mt5");
+      await upload({ ...d, login: "private" });
+      await p.locator(".desk [role=alert]").waitFor();
+      assert.equal(await p.locator(".desk article").count(), 0);
+      await click("Follow local file");
+      await visible("1,001.00");
+      await p
+        .getByText("1,002.00", { exact: true })
+        .waitFor({ timeout: 15000 });
+      await click("Clear and stop");
+      await visible("No snapshot loaded.");
+      console.log(
+        "PASS MT5 gate, snapshot, stale and malformed files, simulated follow and clear",
+      );
+    }
     // NEXT
     assert.deepEqual(errors, []);
   } finally {
