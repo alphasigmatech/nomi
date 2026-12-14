@@ -61,6 +61,12 @@ function Journey() {
       "Record a trade and review your decisions.",
       "/journal",
     ],
+    [
+      "06 / PERFORMANCE",
+      "Performance",
+      "Review outcomes by instrument and direction.",
+      "/performance",
+    ],
     ...(user?.admin
       ? [
           [

@@ -104,4 +104,28 @@ assert.deepEqual(counts, {
 await db.exec("reset role; set role anon");
 await assert.rejects(summary, /permission denied/);
 console.log("PASS admin-only community totals, expired subscription excluded");
+await migrate("202612140007_journal_performance");
+await login(member);
+await db.query(
+  "insert into trade_journal(user_id,trade_date,symbol,side,entry,exit) values($1,current_date,'ABC','Short','10','9'),($1,current_date,'ABC','Short','10','10'),($1,current_date-7,'ABC','Short','10','11'),($1,current_date,'ABC','Short','1',null),($1,current_date+1,'ABC','Short','1','2'),($1,current_date,'XYZ','Long','1','1.000000000001')",
+  [member],
+);
+const report = async (days = 0) =>
+  (await db.query("select public.journal_performance($1) as report", [days]))
+    .rows[0].report.rows;
+assert.deepEqual((await report())[0], {
+  symbol: "ABC",
+  side: "Short",
+  favourable: 1,
+  adverse: 1,
+  flat: 1,
+  open: 1,
+});
+assert.equal((await report(7))[0].adverse, 0);
+assert.equal((await report())[1].favourable, 1);
+await login(admin);
+assert.deepEqual(await report(), []);
+await login(member, true);
+assert.deepEqual(await report(), []);
+console.log("PASS performance direction, precision, date bounds and privacy");
 await db.close();

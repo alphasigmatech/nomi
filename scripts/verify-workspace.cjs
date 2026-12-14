@@ -217,6 +217,49 @@ const base = process.env.BASE_URL || "http://localhost:3000";
       assert.equal(reads, 2);
       console.log("PASS admin permissions and refresh");
     }
+    if (step("performance")) {
+      user = null;
+      await p.goto(base + "/performance");
+      await visible("Sign in to continue →");
+      await p.route("**/api/performance?*", (r) =>
+        r.fulfill({
+          json: {
+            date: "2026-12-14",
+            rows: r.request().url().endsWith("=0")
+              ? [
+                  {
+                    symbol: "EURUSD",
+                    side: "Long",
+                    favourable: 2,
+                    adverse: 0,
+                    flat: 1,
+                    open: 1,
+                  },
+                  {
+                    symbol: "XAUUSD",
+                    side: "Short",
+                    favourable: 1,
+                    adverse: 1,
+                    flat: 0,
+                    open: 0,
+                  },
+                ]
+              : [],
+          },
+        }),
+      );
+      user = member;
+      await p.reload();
+      await visible("60.0%");
+      await check("performance");
+      await p.getByRole("combobox", { name: "Instrument", exact: true }).selectOption("EURUSD");
+      await visible("66.7%");
+      await p.getByRole("combobox", { name: "Direction", exact: true }).selectOption("Short");
+      await visible("No matching trades.");
+      await click("7 days");
+      await visible("No trades in this period");
+      console.log("PASS private performance filters, rates and empty states");
+    }
     // NEXT
     assert.deepEqual(errors, []);
   } finally {

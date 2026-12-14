@@ -38,7 +38,7 @@ const base = process.env.BASE_URL || "http://localhost:3160";
     await group("Trading");
     assert.equal(
       await nav.locator("#section-Trading").getByText("Planned").count(),
-      2,
+      1,
     );
     await page.keyboard.press("Escape");
     assert.equal(await nav.locator("button[aria-expanded=true]").count(), 0);

@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useState, useEffect, useRef } from "react";
 import { Workspace } from "../../features/workspace/shell";
 import { memberAPI } from "../../features/member/member-provider";
@@ -64,6 +65,8 @@ function Log() {
   return (
     <>
       <p>
+        <Link href="/performance">View performance →</Link>
+        {" · "}
         Private manual entries · No broker connection. Keep account numbers and
         credentials out of notes.
       </p>
