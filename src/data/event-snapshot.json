@@ -1,0 +1,60 @@
+{
+  "checkedAt": "2026-12-14T10:02:35.632Z",
+  "events": [
+    {
+      "title": "Producer Price Index",
+      "at": "2026-12-15T13:30:00.000Z",
+      "agency": "BLS"
+    },
+    {
+      "title": "U.S. Import and Export Price Indexes",
+      "at": "2026-12-17T13:30:00.000Z",
+      "agency": "BLS"
+    },
+    {
+      "title": "GDP (Third Estimate), Industries, Corporate Profits, State GDP, and State Personal Income, 3rd Quarter 2026",
+      "at": "2026-12-23T13:30:00.000Z",
+      "agency": "BEA"
+    },
+    {
+      "title": "Personal Income and Outlays, November 2026",
+      "at": "2026-12-23T13:30:00.000Z",
+      "agency": "BEA"
+    },
+    {
+      "title": "U.S. International Trade in Goods and Services, November 2026",
+      "at": "2027-01-07T13:30:00.000Z",
+      "agency": "BEA"
+    },
+    {
+      "title": "GDP (Advance Estimate), 4th Quarter and Year 2026",
+      "at": "2027-01-28T13:30:00.000Z",
+      "agency": "BEA"
+    },
+    {
+      "title": "Personal Income and Outlays, December 2026",
+      "at": "2027-01-28T13:30:00.000Z",
+      "agency": "BEA"
+    },
+    {
+      "title": "U.S. International Trade in Goods and Services, December and Annual 2026",
+      "at": "2027-02-04T13:30:00.000Z",
+      "agency": "BEA"
+    },
+    {
+      "title": "GDP (Second Estimate), 4th Quarter and Year 2026",
+      "at": "2027-02-25T13:30:00.000Z",
+      "agency": "BEA"
+    },
+    {
+      "title": "Personal Income and Outlays, January 2027",
+      "at": "2027-02-25T13:30:00.000Z",
+      "agency": "BEA"
+    },
+    {
+      "title": "U.S. International Trade in Goods and Services, January 2027",
+      "at": "2027-03-09T13:30:00.000Z",
+      "agency": "BEA"
+    }
+  ]
+}

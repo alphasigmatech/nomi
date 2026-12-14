@@ -1,3 +1,4 @@
+import { Radar } from "../../features/terminal/radar";
 import { AccountShell } from "../../features/member/account-page";
 import { EconomicCalendar } from "../../features/terminal/overview";
 export default function CalendarPage() {
@@ -10,6 +11,7 @@ export default function CalendarPage() {
         </div>
       </div>
       <div className="calendar-page">
+        <Radar expanded />
         <EconomicCalendar />
       </div>
     </AccountShell>

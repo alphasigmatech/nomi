@@ -1,9 +1,12 @@
+import { schedules } from "../../../../server/event-calendar";
 import { researchAdmin } from "../../../../server/member/research";
 import { response, failure } from "../../../../server/member/supabase";
 
 import { stressSource, stressDownload } from "../../../../server/stress-data";
 import { feeds } from "../../../../server/news-feeds";
 const references = [
+  ["BLS calendar", schedules.BLS],
+  ["BEA calendar", schedules.BEA],
   [
     "US Treasury yields",
     "https://home.treasury.gov/resource-center/data-chart-center/interest-rates",

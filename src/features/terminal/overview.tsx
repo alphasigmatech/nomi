@@ -1,4 +1,5 @@
 "use client";
+import { Radar } from "./radar";
 import { Pulse } from "../intelligence/pulse";
 import { Preview } from "../intelligence/preview";
 import { Brief } from "../intelligence/brief";
@@ -285,6 +286,7 @@ export function Overview({
   return (
     <LocalCandles>
       <Pulse {...profile} />
+      <Radar />
       <Dashboard
         panels={{
           policy: {

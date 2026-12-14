@@ -27,6 +27,9 @@ const base = process.env.BASE_URL || "http://localhost:3160";
       await nav.getByRole("link", { name, exact: true }).click();
     };
     await page.goto(base + "/overview", { waitUntil: "domcontentloaded" });
+    await page.locator(".radar summary").click();
+    await page.locator(".radar-hours span").first().waitFor();
+    assert.equal(await page.locator(".radar-hours span").count(), 4);
     await go("Markets", "Watcher");
     await page.locator(".watcher-monitor").waitFor();
     await page.reload({ waitUntil: "domcontentloaded" });
@@ -51,6 +54,8 @@ const base = process.env.BASE_URL || "http://localhost:3160";
     ]) {
       await go(section, name);
       await page.locator(selector).first().waitFor();
+      if (name === "Economic Calendar")
+        await page.locator(".radar details[open] .radar-hours").waitFor();
       if (selector === "h1")
         await page.getByRole("heading", { name, exact: true }).waitFor();
       await page.locator("header .header-clocks").waitFor();

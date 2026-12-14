@@ -1,0 +1,61 @@
+.radar {
+  padding: 10px 14px;
+  background: #101719;
+  border: 1px solid var(--line);
+  font-size: 12px;
+  line-height: 1.6;
+  color: #b5c6ca;
+  margin-bottom: 8px;
+  overflow-wrap: anywhere;
+}
+.radar-line,
+.radar-hours,
+.radar-event {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px 16px;
+}
+.radar-line b {
+  font-size: 10px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #a8bac0;
+}
+.radar-line span,
+.radar-hours [data-open="true"],
+.radar summary,
+.radar a {
+  color: #6ceab5;
+}
+.radar time,
+.radar em {
+  color: #ffca6a;
+  font-style: normal;
+}
+.radar summary {
+  cursor: pointer;
+  margin-top: 5px;
+}
+.radar-hours,
+.radar-event {
+  padding: 8px 0;
+  border-top: 1px solid #283437;
+}
+.radar-event span {
+  flex: 1;
+  min-width: 120px;
+}
+@media (max-width: 600px) {
+  .radar-line {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 6px;
+  }
+  .radar-line em {
+    grid-column: 1/-1;
+  }
+  .radar-event time {
+    width: 100%;
+  }
+}
