@@ -83,6 +83,9 @@ const base = process.env.BASE_URL || "http://localhost:3000";
     );
     await page.goto(base + "/overview");
     const status = page.locator(".data-status");
+    const picker = page.getByRole("button", { name: /^Choose panels/ });
+    assert.equal(await status.isVisible(), false);
+    await picker.click();
     await status.locator("summary").click();
     const button = status.getByRole("button", { name: "Refresh data" });
     await page.locator(".data-status button:enabled").waitFor();
@@ -113,6 +116,8 @@ const base = process.env.BASE_URL || "http://localhost:3000";
       stress: 3,
       policy: 3,
     });
+    await page.getByRole("button", { name: "Done", exact: true }).click();
+    assert.equal(await status.isVisible(), false);
     assert.deepEqual(errors, []);
     console.log(
       "PASS: shared feed requests, partial data, snapshot, outages, manual recovery and mobile width",

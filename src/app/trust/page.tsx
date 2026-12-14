@@ -14,10 +14,10 @@ export default function Trust() {
         <p>
           TradingView hosts the charts. Quotes may be delayed or unavailable.
           Government releases and positioning reports describe earlier periods.
-          In Overview, use Data status and the dates on each panel to check
-          freshness. A saved snapshot can outlast a source outage.
+          In Overview, check panel dates or open Choose panels → Data status
+          to review freshness. A saved snapshot can outlast a source outage.
         </p>
-        <Link href="/overview">Check data status →</Link>
+        <Link href="/overview">Open Overview →</Link>
       </section>
       <div className="tiles">
         <section className="tile">

@@ -209,13 +209,13 @@ function SavedLayout({ panels, markets }: LayoutProps) {
             </label>
           ))}
         </div>
+        <DataStatus />
       </section>
       {!visible.length && (
         <p className="note">
           Your dashboard is empty. Choose panels above to add them.
         </p>
       )}
-      <DataStatus />
       {warning && (
         <p className="dashboard-warning" role="status">
           {warning}

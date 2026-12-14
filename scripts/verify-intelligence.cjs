@@ -397,7 +397,7 @@ const base = process.env.BASE_URL || "http://localhost:3000",
     console.log("PASS public fundamental prompts and profile handoff");
     assert.equal(await p.locator('a[href="/sofia-license.txt"]').count(), 0);
     await p.goto(base + "/trust", { waitUntil: "domcontentloaded" });
-    await p.getByText("Check data status →").waitFor();
+    await p.getByText("Open Overview →").waitFor();
     assert.equal(await p.getByText("Market data references").count(), 0);
     assert.equal(await p.locator('.desk a[href^="https://"]').count(), 0);
     await overflow();
