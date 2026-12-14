@@ -201,11 +201,18 @@ select {
   color: var(--amber);
   font-size: 9px;
 }
+.terminal,
+.account-workspace:has(> .desk > .intel-nav) {
+  padding: 5px;
+}
+.account-workspace:has(> .desk > .intel-nav) {
+  max-width: none;
+  width: 100%;
+}
 .terminal {
   display: grid;
   grid-template-columns: 190px minmax(0, 1fr) 260px;
   gap: 5px;
-  padding: 5px;
   align-items: start;
   min-height: calc(100vh - 158px);
 }

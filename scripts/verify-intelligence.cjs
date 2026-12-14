@@ -98,6 +98,11 @@ const base = process.env.BASE_URL || "http://localhost:3000",
         ),
         p.url(),
       );
+    const bounds = (selector) =>
+      p.locator(selector).evaluate((el) => {
+        const rect = el.getBoundingClientRect();
+        return [rect.left, document.documentElement.clientWidth - rect.right];
+      });
     for (const width of [1440, 375]) {
       await p.setViewportSize({ width, height: 940 });
       await p.goto(base + "/intelligence", { waitUntil: "domcontentloaded" });
@@ -108,6 +113,9 @@ const base = process.env.BASE_URL || "http://localhost:3000",
         .first()
         .waitFor();
       const panel = (id) => p.locator('[data-dashboard-panel="' + id + '"]');
+      const margins = await bounds("[data-markets] .packed-panels");
+      assert.deepEqual(margins, [5, 5]);
+      assert.deepEqual(await bounds(".market-picker"), margins);
       const overviewLayout = () =>
         p.evaluate(() => localStorage.getItem("nomi-dashboard-v1"));
       const before = await overviewLayout();
@@ -282,12 +290,20 @@ const base = process.env.BASE_URL || "http://localhost:3000",
       await button("Weekly outlook").click();
       await p.getByText("FRIDAY REVIEW", { exact: true }).waitFor();
       await button("EURUSD").click();
+      assert.deepEqual(await bounds(".intel-grid"), margins);
       assert.equal(await p.locator(".premium-teaser").count(), 4);
       assert.equal(await p.locator(".premium-teaser button").count(), 0);
       await overflow();
       await p.goto(
         base + (width === 375 ? "/overview#choose-panels" : "/overview"),
         { waitUntil: "domcontentloaded" },
+      );
+      await p.locator("[data-overview] .packed-panels").waitFor();
+      assert.deepEqual(await bounds("[data-overview] .packed-panels"), margins);
+      console.log(
+        "PASS equal Overview and Intelligence gutters",
+        width,
+        margins,
       );
       const picker = p.locator("[aria-controls=choose-panels]");
       if (width === 375) await p.locator("#choose-panels").waitFor();
