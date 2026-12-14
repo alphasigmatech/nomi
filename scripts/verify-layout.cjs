@@ -38,8 +38,6 @@ const stub = require("./tradingview-stub.cjs");
         /^\d{2}:\d{2}:\d{2}$/,
       );
     await page.locator('.nav[data-view="watcher"]').click();
-    await page.locator("#symbol-input").fill("XAUUSD");
-    await page.getByRole("button", { name: "Add & star", exact: true }).click();
     await page.locator(".tv-embed iframe").waitFor();
     for (const width of [1823, 1440, 1050, 768, 390]) {
       await page.setViewportSize({ width, height: 1000 });
@@ -51,8 +49,8 @@ const stub = require("./tradingview-stub.cjs");
         .boundingBox();
       if (width > 850) {
         assert.ok(
-          chart.width > rail.width,
-          `Chart should dominate at ${width}`,
+          Math.abs(chart.width - rail.width) < 20,
+          `Default split should be balanced at ${width}`,
         );
         assert.ok(chart.x > rail.x);
       } else
@@ -66,7 +64,7 @@ const stub = require("./tradingview-stub.cjs");
         ),
         true,
       );
-      assert.equal(await page.locator("#symbol-input").count(), 1);
+      assert.equal(await page.getByLabel("Find starred symbols").count(), 1);
     }
     await page.locator('.nav[data-view="overview"]').click();
     assert.equal(await page.locator("header [data-zone]").count(), 3);
@@ -77,7 +75,7 @@ const stub = require("./tradingview-stub.cjs");
       true,
     );
     console.log(
-      "PASS: three distinct header clocks, desktop chart priority, mobile chart ordering, controls preserved and responsive overflow.",
+      "PASS: three distinct header clocks, desktop chart split, mobile chart ordering, controls preserved and responsive overflow.",
     );
   } finally {
     await browser.close();

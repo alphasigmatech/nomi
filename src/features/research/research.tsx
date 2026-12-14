@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, useRef, type FormEvent } from "react";
 import { AccountShell } from "../member/account-page";
 import { memberAPI, useMember, APIError } from "../member/member-provider";
 type Post = {
@@ -54,6 +54,10 @@ function Article({ post }: { post: Draft }) {
 }
 export function ResearchLibrary() {
   const member = useMember();
+  return <Hub key={member.user?.id ?? "guest"} />;
+}
+function Hub() {
+  const member = useMember();
   const [posts, setPosts] = useState<Post[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
   const [category, setCategory] = useState("All");
@@ -62,11 +66,59 @@ export function ResearchLibrary() {
   const [error, setError] = useState("");
   const [locked, setLocked] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [saved, setSaved] = useState<string[]>([]);
+  const [onlySaved, setOnlySaved] = useState(false);
+  const [copy, setCopy] = useState("");
+  useEffect(() => setCopy(""), [selected, onlySaved, search, kind, category]);
+  const [warning, setWarning] = useState("");
+  const reader = useRef<HTMLElement>(null);
+  const storageKey = "nomi-research-saved-" + member.user?.id;
+  useEffect(() => {
+    try {
+      const ids = JSON.parse(localStorage.getItem(storageKey) || "[]");
+      if (Array.isArray(ids))
+        setSaved(ids.filter((id) => typeof id === "string"));
+    } catch {
+      setWarning("Saved research is unavailable on this browser.");
+    }
+  }, [storageKey]);
+  function bookmark(id: string) {
+    const ids = saved.includes(id)
+      ? saved.filter((other) => other !== id)
+      : [...saved, id];
+    setSaved(ids);
+    try {
+      localStorage.setItem(storageKey, JSON.stringify(ids));
+    } catch {
+      setWarning("Saved for this session only.");
+    }
+  }
+  function selectPost(id: string) {
+    setSelected(id);
+    setCopy("");
+    window.history.replaceState(
+      null,
+      "",
+      "/research?id=" + encodeURIComponent(id),
+    );
+    if (window.matchMedia("(max-width:760px)").matches)
+      reader.current?.scrollIntoView({ block: "start" });
+  }
+  async function share(id: string) {
+    const link =
+      window.location.origin + "/research?id=" + encodeURIComponent(id);
+    try {
+      await navigator.clipboard.writeText(link);
+      setCopy("Link copied");
+    } catch {
+      setCopy(link);
+    }
+  }
   const [reload, setReload] = useState(0);
   useEffect(() => {
     let active = true;
     setPosts([]);
-    setSelected(null);
+    setSelected(new URLSearchParams(window.location.search).get("id"));
     setError("");
     setLocked(false);
     if (!member.user?.verified) {
@@ -79,6 +131,17 @@ export function ResearchLibrary() {
         const data = await memberAPI(
           `/api/research?category=${category}&kind=${kind}`,
         );
+        const target = new URLSearchParams(window.location.search).get("id");
+        if (
+          target &&
+          /^[0-9a-f-]{36}$/i.test(target) &&
+          !data.posts.some((p: Post) => p.id === target)
+        ) {
+          const linked = await memberAPI(
+            `/api/research?id=${target}&category=${category}&kind=${kind}`,
+          );
+          data.posts.push(...linked.posts);
+        }
         if (active) {
           setPosts(data.posts);
           setError("");
@@ -104,17 +167,20 @@ export function ResearchLibrary() {
       window.removeEventListener("focus", load);
     };
   }, [member.user?.id, member.user?.verified, category, kind, reload]);
-  const visible = posts.filter((p) =>
-    `${p.title} ${p.instrument}`.toLowerCase().includes(search.toLowerCase()),
+  const visible = posts.filter(
+    (p) =>
+      (!onlySaved || saved.includes(p.id)) &&
+      `${p.title} ${p.instrument}`.toLowerCase().includes(search.toLowerCase()),
   );
-  const current = visible.find((p) => p.id === selected);
+  const current =
+    visible.find((p) => p.id === selected) ??
+    (!selected ? visible[0] : undefined);
   return (
     <AccountShell>
-      <Navigation />
       <div className="account-heading">
         <div>
-          <div className="eyebrow">NOMI / PREMIUM RESEARCH</div>
-          <h1>Research library</h1>
+          <div className="eyebrow">INTELLIGENCE / MEMBER LIBRARY</div>
+          <h1>Research Hub</h1>
           <p>
             Signals, chart mapping and analysis for your market preparation.
           </p>
@@ -134,7 +200,12 @@ export function ResearchLibrary() {
             Sign in with a verified account. Both verified IB registration and
             an active subscription are required.
           </p>
-          <Link href="/account">Sign in / view membership →</Link>
+          <div className="hub-controls">
+            <Link className="member-link" href="/account">
+              Sign in or join →
+            </Link>
+            <Link href="/account/ib">IB registration →</Link>
+          </div>
         </section>
       ) : (
         <>
@@ -156,6 +227,23 @@ export function ResearchLibrary() {
             </section>
           ) : (
             <>
+              <div className="hub-controls">
+                <button
+                  aria-pressed={!onlySaved}
+                  onClick={() => setOnlySaved(false)}
+                >
+                  Latest
+                </button>
+                <button
+                  aria-pressed={onlySaved}
+                  onClick={() => setOnlySaved(true)}
+                >
+                  ★ Saved ({saved.length})
+                </button>
+                <span className="muted">Saved in this browser</span>
+                <Link href="/overview?view=watcher">Open Watcher →</Link>
+              </div>
+              {warning && <p role="status">{warning}</p>}
               <div className="research-filters">
                 <label>
                   Category
@@ -202,33 +290,63 @@ export function ResearchLibrary() {
                       No published research matches these filters.
                     </p>
                   )}
-                  {visible.map((p) => (
-                    <button
-                      className="research-list-item"
-                      aria-pressed={selected === p.id}
-                      key={p.id}
-                      onClick={() => setSelected(p.id)}
-                    >
-                      <span className="eyebrow">
-                        {p.category} / {p.instrument} / {p.kind}
-                      </span>
-                      <strong>{p.title}</strong>
-                      <small>
-                        Published {date(p.published_at)} · Updated{" "}
-                        {date(p.updated_at)}
-                      </small>
-                    </button>
-                  ))}
+                  <div className="hub-list">
+                    {visible.map((p) => (
+                      <button
+                        className="research-list-item"
+                        aria-pressed={current?.id === p.id}
+                        key={p.id}
+                        onClick={() => selectPost(p.id)}
+                      >
+                        <span className="eyebrow">
+                          {p.category} / {p.instrument} / {p.kind}
+                        </span>
+                        <strong>{p.title}</strong>
+                        <small>
+                          Published {date(p.published_at)} · Updated{" "}
+                          {date(p.updated_at)}
+                        </small>
+                      </button>
+                    ))}
+                  </div>
                 </section>
-                <section className="panel">
+                <section className="panel" ref={reader}>
                   <h2>
                     RESEARCH READER <span className="hint">MEMBERS ONLY</span>
                   </h2>
                   {current ? (
-                    <Article post={current} />
+                    <>
+                      <div className="hub-controls hub-reader-tools">
+                        <button
+                          onClick={() => bookmark(current.id)}
+                          aria-pressed={saved.includes(current.id)}
+                        >
+                          {saved.includes(current.id) ? "★ Saved" : "☆ Save"}
+                        </button>
+                        <button onClick={() => share(current.id)}>
+                          Copy link
+                        </button>
+                        {copy.startsWith("http") ? (
+                          <input
+                            readOnly
+                            value={copy}
+                            aria-label="Research link"
+                            onFocus={(e) => e.target.select()}
+                          />
+                        ) : (
+                          <span role="status">{copy}</span>
+                        )}
+                        <span className="muted">
+                          Published {date(current.published_at)}
+                        </span>
+                      </div>
+                      <Article post={current} />
+                    </>
                   ) : (
                     <p className="account-body">
-                      Select research to read it here.
+                      {selected && !loading
+                        ? "This article is unavailable or excluded by your filters."
+                        : "Select research to read it here."}
                     </p>
                   )}
                 </section>
@@ -423,7 +541,9 @@ export function ResearchPublisher() {
           if (active) {
             setPosts(d.posts);
             const params = new URLSearchParams(window.location.search);
-            const selected = d.posts.find((p: Post) => p.id === params.get("id"));
+            const selected = d.posts.find(
+              (p: Post) => p.id === params.get("id"),
+            );
             if (selected) {
               setDraft(selected);
               setPreview(params.get("preview") === "1");

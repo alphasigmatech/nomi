@@ -1,5 +1,6 @@
 "use client";
 import { validAuthorizationId } from "../../lib/oauth-authorization";
+import { Navigation } from "../navigation";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { memberAPI, MemberSyncStatus, useMember } from "./member-provider";
@@ -38,12 +39,15 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
           Account
         </Link>
       </header>
+      <Navigation />
       <MemberSyncStatus />
       <main className="account-workspace">{children}</main>
     </>
   );
 }
-export function AccountPage() {
+export function AccountPage({
+  registrationOnly = false,
+}: { registrationOnly?: boolean } = {}) {
   const member = useMember();
   useEffect(() => {
     if (!member.ready || !member.user?.verified) return;
@@ -186,11 +190,17 @@ export function AccountPage() {
         <div>
           <div className="eyebrow">COMMUNITY / MEMBER WORKSPACE</div>
           <h1>
-            {member.user
-              ? "Your Nomi account"
-              : "Make Nomi your daily workspace"}
+            {registrationOnly
+              ? "IB Registration"
+              : member.user
+                ? "Your Nomi account"
+                : "Make Nomi your daily workspace"}
           </h1>
-          <p>Keep your favourites, card order and Watcher layout with you.</p>
+          <p>
+            {registrationOnly
+              ? "Register with the introducing broker and track verification."
+              : "Keep your favourites, card order and Watcher layout with you."}
+          </p>
         </div>
         {member.user && (
           <button
@@ -370,74 +380,81 @@ export function AccountPage() {
         </div>
       ) : (
         <>
-          <div className="account-grid">
-            <section className="panel">
-              <h2>
-                MEMBER PROFILE{" "}
-                <span className="hint">
-                  {member.user.verified ? "EMAIL VERIFIED" : "CONFIRM EMAIL"}
-                </span>
-              </h2>
-              <div className="account-body">
-                <h3>{member.user.name || "Nomi member"}</h3>
-                <p>{member.user.email}</p>
-                <p>
-                  {member.preferences.items.length} favourites · {member.sync}
-                </p>
-                <p className="muted">
-                  Favourites, card order, category order and Watcher panel sizes
-                  sync to your account. Guest preferences remain separate on
-                  this browser.
-                </p>
-                <div className="account-actions">
-                  <button onClick={member.importGuest} disabled={!member.ready}>
-                    Import browser favourites
-                  </button>
-                  <Link href="/account/password">Change password</Link>
-                  <Link href="/account/connections">Connect ChatGPT →</Link>
-                  {member.user.admin && (
-                    <>
-                      <Link href="/account/admin">IB review queue →</Link>
-                      <Link href="/research/admin">
-                        Research publisher & subscriptions →
-                      </Link>
-                    </>
-                  )}
+          {!registrationOnly && (
+            <div className="account-grid">
+              <section className="panel">
+                <h2>
+                  MEMBER PROFILE{" "}
+                  <span className="hint">
+                    {member.user.verified ? "EMAIL VERIFIED" : "CONFIRM EMAIL"}
+                  </span>
+                </h2>
+                <div className="account-body">
+                  <h3>{member.user.name || "Nomi member"}</h3>
+                  <p>{member.user.email}</p>
+                  <p>
+                    {member.preferences.items.length} favourites · {member.sync}
+                  </p>
+                  <p className="muted">
+                    Favourites, card order, category order and Watcher panel
+                    sizes sync to your account. Guest preferences remain
+                    separate on this browser.
+                  </p>
+                  <div className="account-actions">
+                    <button
+                      onClick={member.importGuest}
+                      disabled={!member.ready}
+                    >
+                      Import browser favourites
+                    </button>
+                    <Link href="/account/password">Change password</Link>
+                    <Link href="/account/connections">Connect ChatGPT →</Link>
+                    {member.user.admin && (
+                      <>
+                        <Link href="/account/admin">IB review queue →</Link>
+                        <Link href="/research/admin">
+                          Research publisher & subscriptions →
+                        </Link>
+                      </>
+                    )}
+                  </div>
+                  <p className="muted">
+                    Import adds missing browser favourites without replacing
+                    your account's favourites or layout.
+                  </p>
                 </div>
-                <p className="muted">
-                  Import adds missing browser favourites without replacing your
-                  account's favourites or layout.
-                </p>
-              </div>
-            </section>
-            <section className="panel">
-              <h2>ACCESS STATUS</h2>
-              <div className="account-body">
-                <dl className="account-status-list">
-                  <div>
-                    <dt>IB verification</dt>
-                    <dd>{membership?.request?.status || "Not submitted"}</dd>
-                  </div>
-                  <div>
-                    <dt>Subscription</dt>
-                    <dd>
-                      {membership?.subscription.subscription_status ||
-                        "Inactive"}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt>Premium research</dt>
-                    <dd>{membership?.premiumAccess ? "Eligible" : "Locked"}</dd>
-                  </div>
-                </dl>
-                <p className="muted">
-                  Both verified IB registration and a current active
-                  subscription are required. Billing is not connected in this
-                  release.
-                </p>
-              </div>
-            </section>
-          </div>
+              </section>
+              <section className="panel">
+                <h2>ACCESS STATUS</h2>
+                <div className="account-body">
+                  <dl className="account-status-list">
+                    <div>
+                      <dt>IB verification</dt>
+                      <dd>{membership?.request?.status || "Not submitted"}</dd>
+                    </div>
+                    <div>
+                      <dt>Subscription</dt>
+                      <dd>
+                        {membership?.subscription.subscription_status ||
+                          "Inactive"}
+                      </dd>
+                    </div>
+                    <div>
+                      <dt>Premium research</dt>
+                      <dd>
+                        {membership?.premiumAccess ? "Eligible" : "Locked"}
+                      </dd>
+                    </div>
+                  </dl>
+                  <p className="muted">
+                    Both verified IB registration and a current active
+                    subscription are required. Billing is not connected in this
+                    release.
+                  </p>
+                </div>
+              </section>
+            </div>
+          )}
           <section className="panel">
             <h2>
               INTRODUCING BROKER REGISTRATION{" "}

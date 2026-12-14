@@ -2725,3 +2725,72 @@ header #member {
   color: var(--muted);
 }
 .ai-connection button, .ai-connection [role=status] { color: var(--green); }
+
+/* Shared terminal navigation */
+.section-nav {
+  display: flex;
+  position: relative;
+  z-index: 25;
+  gap: 0;
+  padding-inline: 8px;
+  border-bottom: 1px solid var(--line);
+  background: #111517;
+}
+.section-group { position:relative; }
+.section-group > button {
+  border:0;
+  background:none;
+  padding:11px 15px;
+  color:#b5c0c6;
+  border-bottom:2px solid transparent;
+  font-weight:600;
+}
+.section-group > button span { margin-left:10px; color:var(--muted); }
+.section-group > button:is([data-current=true],[aria-expanded=true],:hover) {
+  color:var(--green);
+  border-bottom-color:var(--green);
+  background:#14241e;
+}
+.section-group:last-child { margin-left:auto; }
+.section-links {
+  position:absolute;
+  min-width:218px;
+  top:100%;
+  left:0;
+  padding:5px;
+  border:1px solid #354246;
+  background:#121719;
+  box-shadow:0 10px 26px #0009;
+}
+.section-group:last-child .section-links { right:0;left:auto; }
+.section-links > * {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:14px;
+  padding:12px;
+}
+.section-links a:hover, .section-links a[aria-current] { background:#193128;color:var(--green); }
+.section-links a span { color:var(--green); }
+.section-links > span { color:#9aa6aa; }
+.section-links small { font-size:9px; text-transform:uppercase; border:1px solid #364145; padding:2px 5px; }
+.calendar-page .overview-calendar .overview-widget-frame {height:max(500px,65vh)}
+.account-workspace {grid-template-columns:minmax(0,1fr)}
+.account-actions a, .account-tabs a {color:var(--green)}
+.account-actions a:hover,.account-tabs a:hover {text-decoration:underline}
+.hub-controls {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.hub-controls button[aria-pressed=true] {color:var(--green);border-color:var(--green)}
+.hub-controls a {color:var(--green);padding:8px}
+.hub-reader-tools {padding:12px 16px;border-bottom:1px solid var(--line)}
+.hub-reader-tools input {min-width:0;flex:1;background:var(--bg);border:1px solid var(--line);padding:8px}
+.hub-list {max-height:70vh;overflow:auto}
+@media(max-width:760px){
+ .section-nav {padding:0;justify-content:space-evenly;flex-wrap:wrap}
+ .section-group {position:static;}
+ .section-group:last-child {margin:0;}
+ .section-group > button {width:100%;padding:10px 0;font-size:10px}
+ .section-group > button span {display:none;}
+ .section-links, .section-group:last-child .section-links {left:0;right:0;}
+ .hub-list {max-height:270px;}
+ .account-heading {flex-wrap:wrap;}
+}

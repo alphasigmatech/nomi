@@ -195,6 +195,10 @@ function OverviewWidget({ definition }: { definition: WidgetDefinition }) {
   );
 }
 
+export function EconomicCalendar() {
+  return <OverviewWidget definition={widgets[2]} />;
+}
+
 export function Overview({
   items,
   loaded,
@@ -309,7 +313,7 @@ export function Overview({
         calendar: {
           title: "Economic calendar",
           source: "TradingView",
-          content: <OverviewWidget definition={widgets[2]} />,
+          content: <EconomicCalendar />,
         },
         shortcuts: {
           title: "Watcher shortcuts",

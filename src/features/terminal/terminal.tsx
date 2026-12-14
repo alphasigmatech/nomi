@@ -1,4 +1,5 @@
 "use client";
+import { Navigation, type MarketView } from "../navigation";
 import Link from "next/link";
 import {
   useEffect,
@@ -27,9 +28,27 @@ import { useMember, MemberSyncStatus } from "../member/member-provider";
 
 export default function Terminal() {
   const { size, setSize, reset } = useWatcherSizing();
-  const [view, setView] = useState<"overview" | "screener" | "watcher">(
-    "overview",
-  );
+  const [view, showView] = useState<MarketView>("overview");
+  useEffect(() => {
+    function restore() {
+      const value = new URLSearchParams(window.location.search).get("view");
+      showView(
+        value === "screener" || value === "watcher" ? value : "overview",
+      );
+    }
+    restore();
+    window.addEventListener("popstate", restore);
+    return () => window.removeEventListener("popstate", restore);
+  }, []);
+  function setView(next: MarketView) {
+    if (view === next) return;
+    window.history.pushState(
+      null,
+      "",
+      next === "overview" ? "/overview" : "/overview?view=" + next,
+    );
+    showView(next);
+  }
   const [category, setCategory] = useState<Category>("Forex");
   const member = useMember();
   const items = member.preferences.items;
@@ -133,7 +152,7 @@ export default function Terminal() {
         >
           NOMI<span> / TERMINAL</span>
         </a>
-        <span className="version">v0.5 · WIDGET PROTOTYPE</span>
+        <span className="version">MARKET WORKSPACE</span>
         <div className="demo">
           <i /> TRADINGVIEW FEEDS
         </div>
@@ -145,6 +164,7 @@ export default function Terminal() {
           Research <span>PRO</span>
         </Link>
       </header>
+      <Navigation view={view} onView={setView} />
       <MemberSyncStatus />
       <div className="toolbar">
         <nav aria-label="Workspace views">
