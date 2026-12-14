@@ -14,9 +14,15 @@ Nomi uses hosted TradingView widgets. Advanced Charts licensing, automated billi
 | `/dashboard` | Verified members can check membership and continue to Watcher, research, Vault or Journal |
 | `/vault` | Public educational templates with private bookmarks for verified members. Copying a prompt does not send it to an AI service. |
 | `/journal` | Private manual entries with optional exit prices and notes. No MT5 connection. |
+| `/performance` | Private direction outcomes by date, symbol and side. Flat exits count toward closed trades. |
+| `/community` | Public approved posts, discussions and contributor votes. Members submit under an alias and staff review in `/community/review`. |
+| `/mt5` | Read-only local MT5 snapshot viewer for verified members. The optional Python exporter runs on the member’s Windows desktop. |
+| `/trust` | Beta disclosures, privacy controls and source limitations |
 | `/admin/analytics` | Admin-only aggregate registration, IB and unexpired subscription counts |
 
-Apply migrations in filename order. The workspace uses `202612140004` through `202612140006`. Journal and Vault policies exclude third-party OAuth clients. Run `node scripts/verify-workspace-db.mjs` against disposable local PostgreSQL via PGlite. With the production server on port 3000 and Chromium at /usr/bin/chromium, run `node scripts/verify-workspace.cjs` for desktop and mobile checks with simulated sessions.
+Apply migrations in filename order. The workspace uses `202612140004` through `202612140008`. Journal and Vault policies exclude third-party OAuth clients. Run `node scripts/verify-workspace-db.mjs` against disposable local PostgreSQL via PGlite. With the production server on port 3000 and Chromium at /usr/bin/chromium, run `node scripts/verify-workspace.cjs` for desktop and mobile checks with simulated sessions.
+
+See the [beta operations guide](docs/setup/beta-operations.md) for deployment checks, recovery drills, moderation and launch dependencies.
 
 ## Current experience
 
@@ -172,7 +178,7 @@ Automated browser tests stub TradingView so provider outages do not hide applica
 
 ## Roadmap
 
-[14 issues](https://github.com/alphasigmatech/nomi/issues) are organised into [five milestones](https://github.com/alphasigmatech/nomi/milestones): foundations, public discovery/Watcher, membership, premium publishing, and beta operations. The [original backlog](docs/github-issues.md) describes the eventual custom screener and backend. The current embedded-widget approach is the interim product while licensing is pursued; it does not complete the custom data-ingestion or authentication issues.
+[14 issues](https://github.com/alphasigmatech/nomi/issues) are organised into [five milestones](https://github.com/alphasigmatech/nomi/milestones): foundations, public discovery/Watcher, membership, premium publishing, and beta operations. The [original backlog](docs/github-issues.md) describes the eventual custom screener and backend. The embedded widgets support current discovery while custom data licensing remains pending. Supabase provides authentication. The original backlog predates recent releases.
 
 Automated signals, trade execution, backtesting, broker-account connections and community chat remain outside the initial scope.
 

@@ -66,6 +66,7 @@ export function Navigation({
         { label: "IB Registration", href: "/account/ib" },
         { label: "Settings", href: "/account/settings" },
         { label: "Connections", href: "/account/connections" },
+        { label: "Trust & access", href: "/trust" },
         ...(user?.admin
           ? [
               { label: "Community analytics", href: "/admin/analytics" },

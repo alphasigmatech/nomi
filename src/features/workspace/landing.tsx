@@ -216,6 +216,7 @@ export function Landing() {
           For education and research. Trading involves risk. Market data may be
           delayed.
         </span>
+        <Link href="/trust">Trust &amp; access →</Link>
         <Link href="/overview?view=watcher">Open Watcher →</Link>
       </div>
     </main>

@@ -6,7 +6,7 @@ The publisher is `/research/admin`; the member library is `/research`. The termi
 
 Apply `supabase/migrations/202612110002_research.sql` after the member migration. It adds research posts, publishing audit events, entitlement revision numbers and manual subscription audit events. Applied to the Nomi Supabase project on 11 December 2026.
 
-Authenticated members can read only published research and only while `has_premium_access()` is true: verified IB registration **and** active subscription with a future expiry. Research APIs enforce this rule; PostgreSQL RLS also protects direct queries. Guests, drafts and archived content are excluded. Admins may preview all research through the publisher, but the member library continues to require both conditions even for admins.
+Authenticated members can read only published research and only while `has_premium_access()` is true: verified IB registration **and** active subscription with a future expiry. Research APIs enforce this rule; PostgreSQL RLS also protects direct queries. Guests, drafts and archived content are excluded. Verified, unblocked administrators have a separate research access override. The publisher also lets them preview drafts.
 
 All mutations use administrator-only database functions with version checks and append-only audit events. Admin status is trusted `app_metadata.nomi_role`, never client/user-editable metadata. After admin assignment, sign out and back in to refresh the role in the session token.
 

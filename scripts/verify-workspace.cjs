@@ -3,7 +3,7 @@ const { chromium } = require("playwright"),
 const base = process.env.BASE_URL || "http://localhost:3000";
 (async () => {
   const b = await chromium.launch({
-    executablePath: "/usr/bin/chromium",
+    executablePath: process.env.CHROMIUM_PATH || "/usr/bin/chromium",
     args: ["--no-sandbox"],
   });
   try {
@@ -384,13 +384,11 @@ const base = process.env.BASE_URL || "http://localhost:3000";
       await p.reload();
       await visible("No snapshot loaded.");
       const upload = (data) =>
-        p
-          .locator("input[type=file]")
-          .setInputFiles({
-            name: "nomi-mt5.json",
-            mimeType: "application/json",
-            buffer: Buffer.from(JSON.stringify(data)),
-          });
+        p.locator("input[type=file]").setInputFiles({
+          name: "nomi-mt5.json",
+          mimeType: "application/json",
+          buffer: Buffer.from(JSON.stringify(data)),
+        });
       await upload(d);
       await visible("XAUUSD · Short");
       await visible(
@@ -410,6 +408,17 @@ const base = process.env.BASE_URL || "http://localhost:3000";
       console.log(
         "PASS MT5 gate, snapshot, stale and malformed files, simulated follow and clear",
       );
+    }
+    if (step("trust")) {
+      user = null;
+      await p.goto(base);
+      await p.locator("a[href='/trust']").first().click();
+      await visible("Trust & access");
+      await visible("Control what you share");
+      await check("trust");
+      await p.getByText("Manage connections →", { exact: true }).click();
+      await p.waitForURL("**/account/connections");
+      console.log("PASS disclosure navigation and account controls");
     }
     // NEXT
     assert.deepEqual(errors, []);

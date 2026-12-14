@@ -181,4 +181,29 @@ await assert.rejects(() => write("approve", rejected), /unavailable/);
 console.log(
   "PASS community moderation, privacy, voting, replies and withdrawal",
 );
+await db.exec("reset role");
+const backup = await db.dumpDataDir();
 await db.close();
+const restored = await PGlite.create({ loadDataDir: backup });
+assert.equal(
+  (await restored.query("select * from trade_journal")).rows.length,
+  6,
+);
+await restored.query(
+  "select set_config('request.jwt.claim.sub',$1,false),set_config('request.jwt.claims','{}',false)",
+  [admin],
+);
+await restored.exec("set role authenticated");
+assert.equal(
+  (await restored.query("select * from trade_journal")).rows.length,
+  0,
+);
+await restored.query("select set_config('request.jwt.claim.sub',$1,false)", [
+  member,
+]);
+assert.equal(
+  (await restored.query("select * from trade_journal")).rows.length,
+  6,
+);
+await restored.close();
+console.log("PASS disposable backup and restore with owner isolation");
