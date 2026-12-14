@@ -71,7 +71,6 @@ function Markets() {
       <LocalCandles>
         <div className="home-line">
           <ProfilePicker {...profile} />
-          <Link href="/overview#choose-panels">Overview · Choose panels →</Link>
         </div>
         <DataStatus />
         <div className="intel-grid">

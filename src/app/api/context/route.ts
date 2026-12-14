@@ -2,7 +2,7 @@ import {
   parseBls,
   realYields,
   parseTreasury,
-  changeAt,
+  monthlyReadings,
   type Metric,
   type ContextData,
 } from "../../../server/official-data";
@@ -85,9 +85,7 @@ export async function GET() {
           definition.id,
         ).filter((row) => row.date <= checkedAt.slice(0, 7));
         metric.date = rows[0]?.date ?? null;
-        metric.value = definition.months
-          ? changeAt(rows, definition.months, definition.months === 12)
-          : (rows[0]?.value ?? null);
+        Object.assign(metric, monthlyReadings(rows, definition.months));
         if (metric.value === null)
           errors.push(
             `${definition.label}: required observations unavailable.`,

@@ -29,7 +29,8 @@ const base = process.env.BASE_URL || "http://localhost:3000",
       await mock("context", {
         metrics: [
           {
-            id: "test",
+            id: "CUUR0000SA0",
+            previous: { date: "2026-09", value: 3 },
             label: "Test CPI",
             value: 3.2,
             unit: "% YoY",
@@ -120,6 +121,39 @@ const base = process.env.BASE_URL || "http://localhost:3000",
       const release = p
         .locator(".intel-grid section")
         .filter({ hasText: "Economic surprise" });
+      assert.equal(
+        await p
+          .locator(
+            '.intel-grid section:first-child a, a[href="/overview#choose-panels"]',
+          )
+          .count(),
+        0,
+      );
+      await button("XAUUSD").click();
+      await release.getByText("XAUUSD · RELEASE OUTLOOK").waitFor();
+      const comparison = release.locator("summary");
+      assert.equal(await release.locator("details[open]").count(), 0);
+      if (!live) {
+        await release
+          .locator("strong")
+          .filter({ hasText: /Gold could fall/ })
+          .waitFor();
+        await button("USDJPY").click();
+        await release
+          .locator("strong")
+          .filter({ hasText: /USDJPY could rise/ })
+          .waitFor();
+      }
+      await comparison.click();
+      if (!live) {
+        await release.getByLabel("Consensus", { exact: true }).fill("3.5");
+        await release
+          .locator("strong")
+          .filter({ hasText: /USDJPY could fall/ })
+          .waitFor();
+        await release.getByLabel("Consensus", { exact: true }).fill("3.2");
+        await release.getByText(/No clear rate signal/).waitFor();
+      }
       await release.getByLabel("Consensus", { exact: true }).fill("0");
       await release.getByLabel("Prior", { exact: true }).fill("2.5");
       await release.getByLabel("Revised prior", { exact: true }).fill("2.4");
@@ -130,6 +164,8 @@ const base = process.env.BASE_URL || "http://localhost:3000",
       await button("Save inputs").click();
       await release.getByText(/Inputs saved/).waitFor();
       await p.reload({ waitUntil: "domcontentloaded" });
+      await release.getByText(/your consensus/).waitFor();
+      await comparison.click();
       await release.getByText("-0.1 pp", { exact: true }).waitFor();
       await button("Clear inputs").click();
       await release.getByText("Awaiting consensus").waitFor();

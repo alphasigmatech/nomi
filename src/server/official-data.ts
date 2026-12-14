@@ -1,5 +1,6 @@
 export type Observation = { date: string; value: number };
 export type Metric = {
+  previous?: Observation;
   id: string;
   label: string;
   value: number | null;
@@ -62,6 +63,21 @@ export function changeAt(
   return percent
     ? (rows[0].value / prior.value - 1) * 100
     : rows[0].value - prior.value;
+}
+export function monthlyReadings(rows: Observation[], months: number) {
+  const read = (series: Observation[]) =>
+    months
+      ? changeAt(series, months, months === 12)
+      : (series[0]?.value ?? null);
+  const value = read(rows);
+  if (!rows.length) return { value };
+  const [year, month] = rows[0].date.split("-").map(Number);
+  const date = new Date(Date.UTC(year, month - 2, 1)).toISOString().slice(0, 7);
+  const prior = rows[1]?.date === date ? read(rows.slice(1)) : null;
+  return {
+    value,
+    previous: prior == null ? undefined : { date, value: prior },
+  };
 }
 const tenors = [
   ["1M", "BC_1MONTH"],

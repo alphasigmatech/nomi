@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import {
   parseBls,
+  monthlyReadings,
   changeAt,
   parseTreasury,
 } from "../src/server/official-data.ts";
@@ -23,6 +24,21 @@ const data = {
 };
 const rows = parseBls(data, "test");
 assert.equal(rows.length, 3);
+assert.equal(monthlyReadings(rows, 0).previous.value, 102);
+assert.equal(monthlyReadings(rows.slice(1), 0).previous, undefined);
+assert.equal(monthlyReadings(rows, 12).previous, undefined);
+assert.equal(
+  monthlyReadings(
+    [...rows, { date: "2025-10", value: 100 }],
+    12,
+  ).previous.value.toFixed(1),
+  "2.0",
+);
+assert.equal(
+  monthlyReadings([rows[0], rows[1], { date: "2026-09", value: 104 }], 1)
+    .previous.value,
+  -2,
+);
 assert.equal(rows[0].date, "2026-11");
 assert.ok(Math.abs(changeAt(rows, 12, true) - 3) < 1e-9);
 assert.equal(changeAt(rows, 1, false), 1);

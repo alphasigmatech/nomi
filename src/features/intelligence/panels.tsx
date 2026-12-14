@@ -45,13 +45,11 @@ function Reading({
   label,
   value,
   date,
-  href,
   days = 80,
 }: {
   label: string;
   value: string;
   date?: string | null;
-  href: string;
   days?: number;
 }) {
   const stale = date && Date.now() - Date.parse(date) > days * 86400000;
@@ -65,11 +63,6 @@ function Reading({
       </div>
       <div>
         <b>{value}</b>
-        <small>
-          <a target="_blank" rel="noreferrer" href={href}>
-            Source ↗
-          </a>
-        </small>
       </div>
     </div>
   );
@@ -104,9 +97,6 @@ export function Drivers({ symbol }: { symbol: Profile }) {
       <details>
         <summary>Challenge this interpretation</summary>
         <p>{challenge}</p>
-        <a href="/sofia-license.txt" target="_blank" rel="noreferrer">
-          Framework credit · SOFIA Tech ↗
-        </a>
       </details>
       <small>US context · Observations have different release dates</small>
       {context.loading && !context.data ? (
@@ -126,7 +116,6 @@ export function Drivers({ symbol }: { symbol: Profile }) {
             }
             date={curves?.[0]?.date}
             days={7}
-            href="https://home.treasury.gov/resource-center/data-chart-center/interest-rates"
           />
           {context.data?.metrics.map((m) => (
             <Reading
@@ -142,7 +131,6 @@ export function Drivers({ symbol }: { symbol: Profile }) {
                     " " +
                     m.unit
               }
-              href={m.url}
             />
           ))}
         </>
@@ -156,10 +144,6 @@ export function Drivers({ symbol }: { symbol: Profile }) {
           }
           date={r?.reportDate}
           days={21}
-          href={
-            r?.sourceUrl ||
-            "https://www.cftc.gov/MarketReports/CommitmentsofTraders/index.htm"
-          }
           value={
             g?.net != null
               ? g.net.toLocaleString("en-US") +
@@ -187,7 +171,6 @@ export function Drivers({ symbol }: { symbol: Profile }) {
           stressRow?.value?.toFixed(3) ??
           (stress.loading ? "Loading…" : "Unavailable")
         }
-        href="https://fred.stlouisfed.org/series/STLFSI4"
       />
       <small>
         CFTC net contracts cover futures and options. Positive stress readings
