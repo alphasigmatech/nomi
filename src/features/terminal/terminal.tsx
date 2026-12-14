@@ -1,6 +1,6 @@
 "use client";
-import { Navigation, type MarketView } from "../navigation";
-import Link from "next/link";
+import { type MarketView } from "../navigation";
+import { TerminalHeader } from "../terminal-header";
 import {
   useEffect,
   useRef,
@@ -17,7 +17,7 @@ import {
   type WatchItem,
 } from "./watcher-model";
 import { TradingViewChart } from "./tradingview-chart";
-import { WorldClock } from "./world-clock";
+
 import { Screener } from "./screener";
 import { useWatcherSizing, WatcherResizeHandle } from "./watcher-sizing";
 import { WatcherTools } from "./watcher-tools";
@@ -25,7 +25,7 @@ import { WatcherCards } from "./market-cards";
 import { DashboardSources } from "./data-status";
 import { Overview } from "./overview";
 import { SymbolEntry } from "./symbol-entry";
-import { useMember, MemberSyncStatus } from "../member/member-provider";
+import { useMember } from "../member/member-provider";
 
 export default function Terminal() {
   const { size, setSize, reset } = useWatcherSizing();
@@ -142,31 +142,7 @@ export default function Terminal() {
   );
   return (
     <>
-      <header>
-        <a
-          className="brand"
-          href="#"
-          onClick={(event) => {
-            event.preventDefault();
-            setView("overview");
-          }}
-        >
-          NOMI<span> / TERMINAL</span>
-        </a>
-        <span className="version">MARKET WORKSPACE</span>
-        <div className="demo">
-          <i /> TRADINGVIEW FEEDS
-        </div>
-        <WorldClock />
-        <a id="member" className="member-link" href="/account">
-          {member.user ? "Account" : "Sign in / Join"}
-        </a>
-        <Link id="research" className="pro-button" href="/research">
-          Research Hub
-        </Link>
-      </header>
-      <Navigation view={view} onView={setView} />
-      <MemberSyncStatus />
+      <TerminalHeader view={view} onView={setView} />
       <div className="toolbar">
         <nav aria-label="Workspace views">
           <button

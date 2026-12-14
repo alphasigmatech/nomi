@@ -202,10 +202,10 @@ select {
   font-size: 9px;
 }
 .terminal,
-.account-workspace:has(> .desk > .intel-nav) {
+.account-workspace:has(> .desk > .intel-nav, .overview-calendar) {
   padding: 5px;
 }
-.account-workspace:has(> .desk > .intel-nav) {
+.account-workspace:has(> .desk > .intel-nav, .overview-calendar) {
   max-width: none;
   width: 100%;
 }
@@ -2747,6 +2747,9 @@ header #member {
 }
 .section-group:last-child { margin-left:auto; }
 .section-links {
+  max-height: min(65dvh, 540px);
+  overflow-y:auto;
+  overscroll-behavior:contain;
   position:absolute;
   min-width:218px;
   top:100%;
@@ -2812,3 +2815,12 @@ header #member {
 .source-caption{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 14px}
 .source-caption span{flex:1 1 230px}
 .source-caption button{padding:8px 12px}
+
+@media(max-width:540px){
+ header { gap:6px; padding:6px; }
+ header .brand span {display:none;}
+ header :is(.member-link,.pro-button){font-size:10px;padding:7px;}
+ .section-group > button {min-height:38px;}
+ .desk h1 {margin-bottom:16px;}
+}
+.section-nav :focus-visible,header a:focus-visible{outline:2px solid var(--green);outline-offset:-2px}

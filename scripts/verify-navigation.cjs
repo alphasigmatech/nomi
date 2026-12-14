@@ -53,6 +53,8 @@ const base = process.env.BASE_URL || "http://localhost:3160";
       await page.locator(selector).first().waitFor();
       if (selector === "h1")
         await page.getByRole("heading", { name, exact: true }).waitFor();
+      await page.locator("header .header-clocks").waitFor();
+      await page.locator('header a[href="/overview"]').waitFor();
       assert.ok(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,

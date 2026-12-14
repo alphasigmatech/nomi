@@ -1,6 +1,6 @@
 "use client";
 import { validAuthorizationId } from "../../lib/oauth-authorization";
-import { Navigation } from "../navigation";
+import { TerminalHeader } from "../terminal-header";
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 import { memberAPI, MemberSyncStatus, useMember } from "./member-provider";
@@ -25,22 +25,7 @@ interface Membership {
 export function AccountShell({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <header>
-        <Link className="brand" href="/overview">
-          NOMI<span> / MEMBERS</span>
-        </Link>
-        <Link className="member-link" href="/overview">
-          ← Terminal
-        </Link>
-        <Link className="member-link" href="/research">
-          Research
-        </Link>
-        <Link className="member-link" href="/account">
-          Account
-        </Link>
-      </header>
-      <Navigation />
-      <MemberSyncStatus />
+      <TerminalHeader />
       <main className="account-workspace">{children}</main>
     </>
   );
