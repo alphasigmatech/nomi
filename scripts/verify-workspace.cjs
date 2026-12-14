@@ -147,6 +147,25 @@ const base = process.env.BASE_URL || "http://localhost:3000";
       await check("vault");
       await click("Unsave");
       await visible("No matching prompts.");
+      await p.goto(base + "/vault?category=fundamentals&symbol=GBPUSD");
+      await visible("Central bank decoder");
+      await p
+        .locator("button[aria-pressed=true]")
+        .filter({ hasText: "Fundamentals" })
+        .waitFor();
+      assert.equal(await p.locator(".desk article").count(), 8);
+      await click("Copy prompt");
+      await visible("Copied · Morning market brief");
+      assert.match(
+        await p.evaluate(() => navigator.clipboard.readText()),
+        /GBPUSD/,
+      );
+      await click("Save");
+      await visible("Unsave");
+      await p.reload();
+      await click("Saved");
+      await visible("Morning market brief");
+      await check("fundamentals");
       console.log("PASS vault filters, copy and save across refresh");
     }
     if (step("journal")) {

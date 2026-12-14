@@ -33,6 +33,32 @@ const save = (id) =>
 const rows = async (table) => (await db.query("select * from " + table)).rows;
 await login(member);
 await save(member);
+await migrate("202612140010_fundamental_prompts");
+await login(member);
+for (const id of [
+  "morning",
+  "decoder",
+  "divergence",
+  "release",
+  "gold",
+  "narrative",
+  "counter",
+  "weekly",
+])
+  await db.query("insert into vault_saves(user_id,prompt_id) values($1,$2)", [
+    member,
+    id,
+  ]);
+assert.equal((await rows("vault_saves")).length, 9);
+await assert.rejects(
+  () =>
+    db.query(
+      "insert into vault_saves(user_id,prompt_id) values($1,'invalid')",
+      [member],
+    ),
+  /check constraint/,
+);
+await db.query("delete from vault_saves where prompt_id<>'macro'");
 assert.equal((await rows("vault_saves")).length, 1);
 await assert.rejects(() => save(admin), /row-level security/);
 await login(admin);

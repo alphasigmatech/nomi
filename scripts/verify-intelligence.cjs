@@ -131,7 +131,11 @@ const base = process.env.BASE_URL || "http://localhost:3000",
       await release.getByText("-0.1 pp", { exact: true }).waitFor();
       await button("Clear inputs").click();
       await release.getByText("Awaiting consensus").waitFor();
-      await p.getByLabel("Review central bank priorities").check();await p.locator("#daily-brief").getByText(/1 of 7 complete/).waitFor();
+      await p.getByLabel("Review central bank priorities").check();
+      await p
+        .locator("#daily-brief")
+        .getByText(/1 of 7 complete/)
+        .waitFor();
       await button("EURUSD").click();
       await p.getByText(/ECB minus Fed/).waitFor();
       await p.getByText(/10Y real Treasury yield/).waitFor();
@@ -219,6 +223,22 @@ const base = process.env.BASE_URL || "http://localhost:3000",
         width,
       );
     }
+    await p.goto(base + "/vault?category=fundamentals&symbol=GBPUSD", {
+      waitUntil: "domcontentloaded",
+    });
+    await p
+      .locator("button[aria-pressed=true]")
+      .filter({ hasText: "Fundamentals" })
+      .waitFor();
+    assert.equal(await p.locator(".desk article").count(), 8);
+    await p.getByLabel("Search prompts").fill("central bank decoder");
+    await p
+      .locator(".desk article")
+      .getByText(/GBPUSD/)
+      .first()
+      .waitFor();
+    await overflow();
+    console.log("PASS public fundamental prompts and profile handoff");
     assert.deepEqual(errors, []);
   } finally {
     await b.close();

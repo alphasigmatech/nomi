@@ -109,6 +109,9 @@ function Markets() {
         </p>
         <div className="tools">
           <Link href="/overview?view=watcher">Open Watcher →</Link>
+          <Link href={"/vault?category=fundamentals&symbol=" + profile.symbol}>
+            Fundamental prompts →
+          </Link>
           <Link href="/research">Research Hub →</Link>
           <Link href="/calendar">Economic calendar →</Link>
         </div>

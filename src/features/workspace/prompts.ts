@@ -35,4 +35,52 @@ export const prompts = [
     "Journal debrief",
     "Compare my anonymised {symbol} journal notes to my stated rules. Separate decisions from outcomes and suggest one process improvement to test.",
   ],
+  [
+    "morning",
+    "Fundamentals",
+    "Morning market brief",
+    "Prepare a morning brief for {symbol}. Group overnight changes by policy, growth and risk. Identify the next catalyst with its time zone, the evidence behind the main explanation and what could overturn it.",
+  ],
+  [
+    "decoder",
+    "Fundamentals",
+    "Central bank decoder",
+    "Compare two dated central bank statements relevant to {symbol}. Identify changes in the wording about inflation, employment and future decisions. Separate the actual decision from guidance and flag ambiguous language.",
+  ],
+  [
+    "divergence",
+    "Fundamentals",
+    "Policy divergence",
+    "For {symbol}, compare the relevant central banks on the same observation date. Name each rate definition. Calculate the base minus quote rate gap in basis points only for a currency pair with both rates. Distinguish target levels from expected policy paths.",
+  ],
+  [
+    "release",
+    "Fundamentals",
+    "Economic release analysis",
+    "For {symbol}, compare the initial release, dated consensus, prior value and revision in matching units. Show the calculation and explain what would have to change for the surprise to matter for policy. If only a revised series is available, state that limitation.",
+  ],
+  [
+    "gold",
+    "Fundamentals",
+    "Gold intelligence",
+    "Examine XAUUSD alongside US real yields, dollar moves, financial stress and weekly gold futures positioning. Explain a case where the usual relationships could break down. Separate weekly context from current observations.",
+  ],
+  [
+    "narrative",
+    "Fundamentals",
+    "Market narrative",
+    "Explain the leading hypothesis for {symbol} in one sentence. Present the evidence for it, a competing explanation and a specific observation that would distinguish the two. Flag any unsupported claims about what markets priced in.",
+  ],
+  [
+    "counter",
+    "Fundamentals",
+    "Counterargument",
+    "Challenge my fundamental view of {symbol}. Which assumption has the least support? Find evidence that contradicts it, distinguish correlation from causation and identify a release that could resolve the uncertainty.",
+  ],
+  [
+    "weekly",
+    "Fundamentals",
+    "Weekly outlook",
+    "Create a weekly event map for {symbol}. Order events by release time and identify the most consequential uncertainty. For each alternative outcome describe the evidence required, cross-asset confirmation and invalidation conditions.",
+  ],
 ];
