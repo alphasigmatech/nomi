@@ -22,6 +22,7 @@ import { Screener } from "./screener";
 import { useWatcherSizing, WatcherResizeHandle } from "./watcher-sizing";
 import { WatcherTools } from "./watcher-tools";
 import { WatcherCards } from "./market-cards";
+import { DashboardSources } from "./data-status";
 import { Overview } from "./overview";
 import { SymbolEntry } from "./symbol-entry";
 import { useMember, MemberSyncStatus } from "../member/member-provider";
@@ -227,7 +228,7 @@ export default function Terminal() {
               ? "Embedded market data · independent of Nomi Watcher"
               : `${items.length} starred symbols · no automatic imports`}
         </span>
-        <span>PROTOTYPE / LICENSING APPLICATION</span>
+        <span>PREVIEW · DATA MAY BE DELAYED</span>
       </div>
       <main
         style={
@@ -273,18 +274,21 @@ export default function Terminal() {
         </aside>
         <div className="workspace-content">
           {view === "overview" ? (
-            <Overview
-              items={items}
-              symbolEntry={symbolEntry}
-              loaded={loaded}
-              onOpenWatcher={() => setView("watcher")}
-              onSelect={(symbol) => {
-                setSelected(symbol);
-                setWatchCategory("All");
-                setFilter("");
-                setView("watcher");
-              }}
-            />
+            <DashboardSources>
+              <Overview
+                items={items}
+                symbolEntry={symbolEntry}
+                loaded={loaded}
+                onOpenWatcher={() => setView("watcher")}
+                onBrowse={() => setView("screener")}
+                onSelect={(symbol) => {
+                  setSelected(symbol);
+                  setWatchCategory("All");
+                  setFilter("");
+                  setView("watcher");
+                }}
+              />
+            </DashboardSources>
           ) : view === "screener" ? (
             <Screener
               category={category}
@@ -376,6 +380,14 @@ export default function Terminal() {
                       {items.length
                         ? "Change your search or category filter."
                         : "Star market cards in Screener to add favourites."}
+                      {!items.length && (
+                        <button
+                          className="panel-action"
+                          onClick={() => setView("screener")}
+                        >
+                          Browse Screener →
+                        </button>
+                      )}
                     </div>
                   ) : (
                     <WatcherCards
@@ -445,7 +457,7 @@ export default function Terminal() {
       </main>
       <footer>
         <span>NOMI / COMMUNITY WORKSPACE</span>
-        <span>Data supplied in TradingView embeds · May be delayed</span>
+        <span>TradingView charts · Official releases dated by source</span>
         <span>
           {items.length} STARRED /{" "}
           {member.user ? "MEMBER CLOUD" : "LOCAL BROWSER"}
@@ -469,13 +481,18 @@ export default function Terminal() {
         <div className="modal-step">
           <b>01 · Verify IB registration</b>
           <p>
-            {member.broker.name} / {member.broker.program} / Manual review
+            {member.broker.configured
+              ? member.broker.name +
+                " / " +
+                member.broker.program +
+                " / Manual review"
+              : "Broker registration is not open yet."}
           </p>
           <span>View your verification status in Account</span>
         </div>
         <div className="modal-step">
           <b>02 · Activate subscription</b>
-          <p>[SUBSCRIPTION_PRICE] / [BILLING_CURRENCY]</p>
+          <p>Subscriptions are activated manually.</p>
           <span>Billing is not connected yet</span>
         </div>
         <p>

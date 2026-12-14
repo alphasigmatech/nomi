@@ -198,7 +198,9 @@ export function AccountPage({
           </h1>
           <p>
             {registrationOnly
-              ? "Register with the introducing broker and track verification."
+              ? member.ready && !member.broker.configured
+                ? "Broker registration is not open yet. You can still save your Watcher and read public research."
+                : "Check registration requirements and verification status."
               : "Keep your favourites, card order and Watcher layout with you."}
           </p>
         </div>
@@ -362,8 +364,9 @@ export function AccountPage({
                 <li>
                   <b>Register with our introducing broker</b>
                   <p>
-                    Broker details will be announced here. Existing broker
-                    accounts will need eligibility checks.
+                    {member.broker.configured
+                      ? "Sign in for registration details and eligibility checks."
+                      : "Registration is not open yet. Broker details will be announced here."}
                   </p>
                 </li>
                 <li>
@@ -430,19 +433,52 @@ export function AccountPage({
                   <dl className="account-status-list">
                     <div>
                       <dt>IB verification</dt>
-                      <dd>{membership?.request?.status || "Not submitted"}</dd>
+                      <dd>
+                        {membership
+                          ? membership.request?.status || "Not submitted"
+                          : error
+                            ? "Unavailable"
+                            : "Checking…"}
+                      </dd>
                     </div>
                     <div>
                       <dt>Subscription</dt>
                       <dd>
-                        {membership?.subscription.subscription_status ||
-                          "Inactive"}
+                        {!membership
+                          ? error
+                            ? "Unavailable"
+                            : "Checking…"
+                          : membership.subscription.subscription_status ===
+                                "active" &&
+                              membership.subscription.subscription_expires_at &&
+                              Date.parse(
+                                membership.subscription.subscription_expires_at,
+                              ) <= Date.now()
+                            ? "Expired"
+                            : membership.subscription.subscription_status}
+                        {membership?.subscription.subscription_expires_at && (
+                          <small>
+                            {" "}
+                            ·{" "}
+                            {new Date(
+                              membership.subscription.subscription_expires_at,
+                            ).toLocaleDateString("en-GB")}
+                          </small>
+                        )}
                       </dd>
                     </div>
                     <div>
                       <dt>Premium research</dt>
                       <dd>
-                        {membership?.premiumAccess ? "Eligible" : "Locked"}
+                        {!membership
+                          ? error
+                            ? "Unavailable"
+                            : "Checking…"
+                          : membership.premiumAccess
+                            ? member.user.admin
+                              ? "Administrator access"
+                              : "Eligible"
+                            : "Locked"}
                       </dd>
                     </div>
                   </dl>
@@ -462,29 +498,33 @@ export function AccountPage({
             </h2>
             <div className="account-body">
               <div className="broker-summary">
-                <strong>{member.broker.name}</strong>
-                <span>{member.broker.program}</span>
-                {member.broker.registrationURL ? (
-                  <a
-                    className="account-primary"
-                    href={member.broker.registrationURL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    Register with broker ↗
-                  </a>
+                {member.broker.configured && member.broker.registrationURL ? (
+                  <>
+                    <strong>{member.broker.name}</strong>
+                    <span>{member.broker.program}</span>
+                    <a
+                      className="account-primary"
+                      href={member.broker.registrationURL}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      Register with broker ↗
+                    </a>
+                  </>
                 ) : (
                   <span className="account-message">
-                    Broker registration is not open yet. Broker details are
-                    placeholders.
+                    Registration is closed. Please keep your account details
+                    private until a broker is confirmed.
                   </span>
                 )}
               </div>
-              <p>
-                Register through Nomi's introducing-broker link, then submit
-                your broker account reference. Never submit your trading
-                password or identity documents here.
-              </p>
+              {member.broker.configured && (
+                <p>
+                  Register through Nomi's introducing-broker link, then submit
+                  your broker account reference. Never submit your trading
+                  password or identity documents here.
+                </p>
+              )}
               {membership?.request && (
                 <div className="ib-current">
                   <b>Status: {membership.request.status}</b>
@@ -506,41 +546,44 @@ export function AccountPage({
                   )}
                 </div>
               )}
-              {(!membership?.request ||
-                ["rejected", "revoked"].includes(
-                  membership.request.status,
-                )) && (
-                <form className="account-form" onSubmit={submitIB}>
-                  <label>
-                    Broker account reference
-                    <input
-                      name="reference"
-                      placeholder="Your broker's account reference"
-                      pattern="[A-Za-z0-9._\-]{3,80}"
-                      minLength={3}
-                      maxLength={80}
-                      required
-                      disabled={!member.broker.configured}
-                    />
-                  </label>
-                  <label className="account-check">
-                    <input
-                      type="checkbox"
-                      name="consent"
-                      required
-                      disabled={!member.broker.configured}
-                    />
-                    I agree that Nomi may use this reference to confirm my IB
-                    registration with the broker.
-                  </label>
-                  <button
-                    className="account-primary"
-                    disabled={busy || !member.broker.configured || !membership}
-                  >
-                    Submit for verification
-                  </button>
-                </form>
-              )}
+              {member.broker.configured &&
+                (!membership?.request ||
+                  ["rejected", "revoked"].includes(
+                    membership.request.status,
+                  )) && (
+                  <form className="account-form" onSubmit={submitIB}>
+                    <label>
+                      Broker account reference
+                      <input
+                        name="reference"
+                        placeholder="Your broker's account reference"
+                        pattern="[A-Za-z0-9._\-]{3,80}"
+                        minLength={3}
+                        maxLength={80}
+                        required
+                        disabled={!member.broker.configured}
+                      />
+                    </label>
+                    <label className="account-check">
+                      <input
+                        type="checkbox"
+                        name="consent"
+                        required
+                        disabled={!member.broker.configured}
+                      />
+                      I agree that Nomi may use this reference to confirm my IB
+                      registration with the broker.
+                    </label>
+                    <button
+                      className="account-primary"
+                      disabled={
+                        busy || !member.broker.configured || !membership
+                      }
+                    >
+                      Submit for verification
+                    </button>
+                  </form>
+                )}
               {membership?.request?.status === "pending" && (
                 <p className="account-message">
                   Your request is awaiting review. Registration alone does not

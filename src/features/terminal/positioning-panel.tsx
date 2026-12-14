@@ -1,37 +1,18 @@
 "use client";
-import { useEffect, useState } from "react";
-import { instruments, type PositionData } from "../../server/cftc-data";
+import { useState } from "react";
+import { useDashboardData } from "./data-status";
+import { instruments } from "../../server/cftc-data";
 const signed = (value: number | null) =>
   value === null
     ? "—"
     : `${value > 0 ? "+" : ""}${value.toLocaleString("en-US")}`;
 export function PositioningPanel() {
-  const [data, setData] = useState<PositionData | null>(null);
-  const [error, setError] = useState(false);
+  const { data, error, retry } = useDashboardData().positioning;
   const [selected, setSelected] = useState("088691");
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/positioning", { signal: controller.signal })
-      .then((r) => {
-        if (!r.ok) throw Error("CFTC unavailable");
-        return r.json() as Promise<PositionData>;
-      })
-      .then(setData)
-      .catch((e) => {
-        if (e.name !== "AbortError") setError(true);
-      });
-    return () => controller.abort();
-  }, [attempt]);
   const report = data?.reports.find((r) => r.code === selected);
   const stale = report?.reportDate
     ? Date.now() - Date.parse(report.reportDate) > 14 * 86400000
     : false;
-  const retry = () => {
-    setError(false);
-    setData(null);
-    setAttempt((v) => v + 1);
-  };
   return (
     <div className="positioning-panel">
       <div className="dashboard-source">

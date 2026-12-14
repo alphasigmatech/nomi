@@ -1,4 +1,5 @@
 "use client";
+import { DataStatus } from "./data-status";
 
 import { useEffect, useState, type ReactNode, type CSSProperties } from "react";
 
@@ -126,6 +127,7 @@ export function Dashboard({
           Reset layout
         </button>
       </div>
+      <DataStatus />
       {warning && (
         <p className="dashboard-warning" role="status">
           {warning}

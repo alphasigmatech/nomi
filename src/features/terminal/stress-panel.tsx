@@ -1,11 +1,10 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useDashboardData } from "./data-status";
 import {
   stressSource,
   stressDownload,
   stressMeaning,
   stressWeeklyChange,
-  type StressData,
   type StressObservation,
 } from "../../server/stress-data";
 const format = (v: number) => `${v > 0 ? "+" : ""}${v.toFixed(4)}`;
@@ -86,33 +85,13 @@ function StressChart({ observations }: { observations: StressObservation[] }) {
   );
 }
 export function StressPanel() {
-  const [data, setData] = useState<StressData | null>(null);
-  const [error, setError] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    const controller = new AbortController();
-    fetch("/api/stress", { signal: controller.signal })
-      .then((r) => {
-        if (!r.ok) throw Error("FRED unavailable");
-        return r.json() as Promise<StressData>;
-      })
-      .then(setData)
-      .catch((e) => {
-        if (e.name !== "AbortError") setError(true);
-      });
-    return () => controller.abort();
-  }, [attempt]);
+  const { data, error, retry } = useDashboardData().stress;
   const latest = data?.observations[0];
   const change = data ? stressWeeklyChange(data.observations) : null;
   const available = data?.status === "ok" && latest?.value != null;
   const stale = latest
     ? Date.now() - Date.parse(latest.date) > 21 * 86400000
     : false;
-  const retry = () => {
-    setError(false);
-    setData(null);
-    setAttempt((v) => v + 1);
-  };
   return (
     <div className="stress-panel">
       <div className="dashboard-source">

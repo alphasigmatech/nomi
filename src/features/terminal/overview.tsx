@@ -203,6 +203,7 @@ export function Overview({
   items,
   loaded,
   onOpenWatcher,
+  onBrowse,
   onSelect,
   symbolEntry,
 }: {
@@ -210,17 +211,15 @@ export function Overview({
   items: WatchItem[];
   loaded: boolean;
   onOpenWatcher: () => void;
+  onBrowse: () => void;
   onSelect: (symbol: string) => void;
 }) {
   const shortcuts = (
     <section className="panel overview-shortcuts">
       <div className="dashboard-source">
-        {items.length} STARRED / LOCAL WATCHER
+        {items.length} STARRED / NOMI WATCHER
       </div>
-      <p className="note">
-        Your Nomi stars, saved in this browser. Select a symbol to open its
-        chart in Watcher.
-      </p>
+      <p className="note">Select a favourite to open its chart in Watcher.</p>
       {symbolEntry}
       {!loaded ? (
         <p className="empty">Loading saved symbols…</p>
@@ -228,8 +227,8 @@ export function Overview({
         <div className="empty">
           <b>No starred symbols yet.</b>
           <p>Add your first symbol to build a personal Watcher.</p>
-          <button className="add-star" onClick={onOpenWatcher}>
-            Add symbols to Watcher →
+          <button className="add-star" onClick={onBrowse}>
+            Browse Screener to add favourites →
           </button>
         </div>
       ) : (

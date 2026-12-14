@@ -30,6 +30,8 @@ const assert = require("node:assert/strict");
             },
             broker,
           };
+        else if (path === "/api/member/oauth")
+          data = { providers: { google: true, github: true } };
         else if (path === "/api/member/preferences")
           data = { preferences: null, version: 0 };
         else if (path === "/api/member/ib") {

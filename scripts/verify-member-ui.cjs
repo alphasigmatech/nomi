@@ -108,8 +108,8 @@ const defaults = {
     assert.equal(
       await p
         .getByRole("button", { name: "Submit for verification", exact: true })
-        .isDisabled(),
-      true,
+        .count(),
+      0,
     );
     assert.equal(
       await p
@@ -165,6 +165,9 @@ const defaults = {
     await q.locator('[data-view="watcher"]').click();
     await q.locator('[data-market-symbol="NASDAQ:AAPL"]').waitFor();
     await p.goto(base + "/account");
+    await p.getByText(/Registration is closed/).waitFor();
+    assert.equal(await p.getByLabel("Broker account reference").count(), 0);
+    assert.doesNotMatch(await p.locator("main").innerText(), /\[BROKER_NAME\]/);
     await p.getByRole("button", { name: "Sign out", exact: true }).click();
     await p
       .getByRole("button", { name: "Sign in", exact: true })

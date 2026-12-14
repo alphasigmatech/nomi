@@ -1,22 +1,7 @@
 "use client";
-import { useEffect, useState } from "react";
-import type { ContextData, Curve } from "../../server/official-data";
+import { useDashboardData } from "./data-status";
+import type { Curve } from "../../server/official-data";
 
-// Share one request across both panels; remounts reuse it for this visit.
-let request: Promise<ContextData> | null = null;
-function getContext() {
-  if (!request)
-    request = fetch("/api/context")
-      .then((r) => {
-        if (!r.ok) throw new Error("Context unavailable");
-        return r.json() as Promise<ContextData>;
-      })
-      .catch((error) => {
-        request = null;
-        throw error;
-      });
-  return request;
-}
 function CurveChart({ curves }: { curves: Curve[] }) {
   const values = curves.flatMap((c) =>
     c.points.flatMap((p) => (p.value === null ? [] : [p.value])),
@@ -99,28 +84,7 @@ function CurveChart({ curves }: { curves: Curve[] }) {
   );
 }
 export function OfficialPanel({ kind }: { kind: "macro" | "yield" }) {
-  const [data, setData] = useState<ContextData | null>(null);
-  const [error, setError] = useState(false);
-  const [attempt, setAttempt] = useState(0);
-  useEffect(() => {
-    let active = true;
-    getContext()
-      .then((value) => {
-        if (active) setData(value);
-      })
-      .catch(() => {
-        if (active) setError(true);
-      });
-    return () => {
-      active = false;
-    };
-  }, [attempt]);
-  const retry = () => {
-    request = null;
-    setError(false);
-    setData(null);
-    setAttempt((v) => v + 1);
-  };
+  const { data, error, retry } = useDashboardData().context;
   const curves = data?.curves ?? [];
   const latest = curves[0];
   const two = latest?.points.find((p) => p.label === "2Y")?.value;

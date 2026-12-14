@@ -16,6 +16,16 @@ const assert = require("node:assert/strict");
         body: require("./tradingview-stub.cjs"),
       }),
     );
+    // Optional public Nomi response captured for environments where CFTC is unreachable.
+    if (process.env.NOMI_POSITIONING_FIXTURE) {
+      const data = JSON.parse(
+        require("node:fs").readFileSync(
+          process.env.NOMI_POSITIONING_FIXTURE,
+          "utf8",
+        ),
+      );
+      await p.route("**/api/positioning", (r) => r.fulfill({ json: data }));
+    }
     await p.goto(
       (process.env.BASE_URL || "http://localhost:3000") + "/overview",
     );
@@ -92,7 +102,7 @@ const assert = require("node:assert/strict");
     assert.equal(await panel.locator("table").count(), 0);
     assert.deepEqual(errors, []);
     console.log(
-      "PASS: eight live CFTC instruments, report dates, distinct trader labels, source links, resize/collapse, mobile and unavailable-source states.",
+      "PASS: eight CFTC instruments, report dates, distinct trader labels, source links, resize/collapse, mobile and unavailable-source states.",
     );
   } finally {
     await b.close();

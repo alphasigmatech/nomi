@@ -255,9 +255,11 @@ function Hub() {
               <p role="alert">{error}</p>
               {locked && (
                 <p>
-                  Broker: [BROKER_NAME]. Registration remains unavailable until
-                  a broker is configured. Manual subscription activation does
-                  not verify your IB registration.
+                  {member.broker.configured
+                    ? "Registration requires manual review."
+                    : "Broker registration is not open yet."}{" "}
+                  Subscription activation and IB verification are separate
+                  steps.
                 </p>
               )}
               <Link href="/account">View membership requirements →</Link>

@@ -73,13 +73,21 @@ const stub = require("./tradingview-stub.cjs");
     await page.locator('.nav[data-view="watcher"]').click();
     for (const symbol of ["FX:EURUSD", "COINBASE:BTCUSD"])
       await page
-        .getByRole("button", { name: `Unstar ${symbol}`, exact: true })
+        .getByRole("button", {
+          name: `Remove ${symbol} from Watcher`,
+          exact: true,
+        })
         .click();
     await page.locator('.nav[data-view="overview"]').click();
-    await page.getByRole("button", { name: "Add symbols to Watcher" }).click();
+    await page
+      .getByRole("button", { name: /Browse Screener to add favourites/ })
+      .click();
+    await page.locator('.nav[data-view="screener"].active').waitFor();
+    await page.locator('.nav[data-view="overview"]').click();
     await page.locator("#symbol-input").fill("NASDAQ:AAPL");
     await page.locator("#symbol-category").selectOption("Stocks");
     await page.getByRole("button", { name: "Add & star", exact: true }).click();
+    await page.locator('.nav[data-view="watcher"]').click();
     await page.getByLabel("Find starred symbols").fill("no match");
     await page.getByLabel("Filter Watcher category").selectOption("Forex");
     await page.locator('.nav[data-view="overview"]').click();
@@ -92,13 +100,16 @@ const stub = require("./tradingview-stub.cjs");
       await page.getByLabel("Filter Watcher category").inputValue(),
       "All",
     );
-    await page.locator('iframe[data-symbol="NASDAQ:AAPL"]').waitFor();
+    await page.locator('.tv-embed iframe[data-symbol="NASDAQ:AAPL"]').waitFor();
     await page.locator('.nav[data-view="overview"]').click();
     await page.reload();
     await page.locator('[data-shortcut="NASDAQ:AAPL"]').waitFor();
     await page.locator('[data-shortcut="NASDAQ:AAPL"]').click();
     await page
-      .getByRole("button", { name: "Unstar NASDAQ:AAPL", exact: true })
+      .getByRole("button", {
+        name: "Remove NASDAQ:AAPL from Watcher",
+        exact: true,
+      })
       .click();
     await page.locator('.nav[data-view="overview"]').click();
     await page.getByText("No starred symbols yet.", { exact: true }).waitFor();

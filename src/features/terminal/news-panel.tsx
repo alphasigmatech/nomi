@@ -1,42 +1,11 @@
 "use client";
-import { useEffect, useState } from "react";
-import type { NewsData, NewsCategory } from "../../server/news-feeds";
-let pending: Promise<NewsData> | null = null;
-let requestedAt = 0;
-function load() {
-  if (!pending || Date.now() - requestedAt > 300000) {
-    requestedAt = Date.now();
-    pending = fetch("/api/news")
-      .then((r) => {
-        if (!r.ok) throw Error("Feed request failed");
-        return r.json() as Promise<NewsData>;
-      })
-      .catch((e) => {
-        pending = null;
-        throw e;
-      });
-  }
-  return pending;
-}
+import { useState } from "react";
+import { useDashboardData } from "./data-status";
+import type { NewsCategory } from "../../server/news-feeds";
 const categories = ["All", "Forex", "Commodities", "Stocks", "Crypto"] as const;
 export function NewsPanel({ kind }: { kind: "bank" | "market" }) {
-  const [data, setData] = useState<NewsData | null>(null);
-  const [error, setError] = useState(false);
-  const [attempt, setAttempt] = useState(0);
+  const { data, error, retry } = useDashboardData().news;
   const [category, setCategory] = useState<NewsCategory | "All">("All");
-  useEffect(() => {
-    let active = true;
-    load()
-      .then((value) => {
-        if (active) setData(value);
-      })
-      .catch(() => {
-        if (active) setError(true);
-      });
-    return () => {
-      active = false;
-    };
-  }, [attempt]);
   const all =
     data?.items.filter((item) => kind === "market" || item.kind === "bank") ??
     [];
@@ -47,12 +16,6 @@ export function NewsPanel({ kind }: { kind: "bank" | "market" }) {
     data?.sources.filter(
       (source) => kind === "market" || source.kind === "bank",
     ) ?? [];
-  const retry = () => {
-    pending = null;
-    setData(null);
-    setError(false);
-    setAttempt((v) => v + 1);
-  };
   return (
     <div className="news-panel">
       <div className="dashboard-source">
