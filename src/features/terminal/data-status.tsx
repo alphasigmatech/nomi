@@ -12,6 +12,59 @@ import type { NewsData } from "../../server/news-feeds";
 import type { PositionData } from "../../server/cftc-data";
 import type { StressData } from "../../server/stress-data";
 
+import { codes, type Bank, type Rates } from "../../server/policy";
+type Policy = { data: Rates; saved: Bank[]; checkedAt: string };
+function degraded(path: string, data: unknown) {
+  switch (path) {
+    case "/api/context": {
+      const d = data as ContextData;
+      if (
+        !Array.isArray(d.metrics) ||
+        !Array.isArray(d.curves) ||
+        d.curves.some((c) => !Array.isArray(c.points))
+      )
+        throw Error();
+      return (
+        !!d.errors?.length ||
+        !d.real?.length ||
+        !d.curves.length ||
+        d.metrics.some((m) => m.value == null)
+      );
+    }
+    case "/api/news": {
+      const d = data as NewsData;
+      if (!Array.isArray(d.sources) || !Array.isArray(d.items)) throw Error();
+      return !d.sources.length || d.sources.some((s) => s.status !== "ok");
+    }
+    case "/api/positioning": {
+      const d = data as PositionData;
+      if (!Array.isArray(d.reports)) throw Error();
+      return !d.reports.length || d.reports.some((r) => r.status !== "ok");
+    }
+    case "/api/stress": {
+      const d = data as StressData;
+      if (!Array.isArray(d.observations)) throw Error();
+      return (
+        d.delivery === "snapshot" ||
+        d.status !== "ok" ||
+        d.observations[0]?.value == null
+      );
+    }
+    case "/api/policy": {
+      const d = data as Policy;
+      if (
+        !Array.isArray(d.saved) ||
+        codes.some(
+          (c) =>
+            !Array.isArray(d.data[c]) || !Number.isFinite(d.data[c][0]?.rate),
+        )
+      )
+        throw Error();
+      return !!d.saved.length;
+    }
+  }
+  return false;
+}
 // Each panel and the status strip use the same response, including on retries.
 function useSource<T>(path: string, interval: number) {
   const [state, set] = useState<{
@@ -23,7 +76,15 @@ function useSource<T>(path: string, interval: number) {
   const retry = useCallback(() => increment((n) => n + 1), []);
   useEffect(() => {
     const controller = new AbortController();
-    const started = Date.now();
+    let due = Date.now() + interval;
+    let timer: ReturnType<typeof setTimeout>;
+    const refresh = () => {
+      if (document.visibilityState === "visible" && Date.now() >= due) retry();
+    };
+    const schedule = (ms: number) => {
+      due = Date.now() + ms;
+      timer = setTimeout(refresh, ms);
+    };
     set((s) => ({ ...s, error: false, loading: true }));
     fetch(path, {
       signal: AbortSignal.any([controller.signal, AbortSignal.timeout(20000)]),
@@ -32,25 +93,21 @@ function useSource<T>(path: string, interval: number) {
       .then(async (r) => {
         if (!r.ok) throw Error();
         const data: T = await r.json();
-        if (!controller.signal.aborted)
-          set({ data, error: false, loading: false });
+        if (controller.signal.aborted) return;
+        schedule(degraded(path, data) ? Math.min(300000, interval) : interval);
+        set({ data, error: false, loading: false });
       })
       .catch(() => {
-        if (!controller.signal.aborted)
-          set({ data: null, error: true, loading: false });
+        if (controller.signal.aborted) return;
+        set({ data: null, error: true, loading: false });
+        schedule(60000);
       });
-    const refresh = () => {
-      if (
-        document.visibilityState === "visible" &&
-        Date.now() - started >= interval
-      )
-        retry();
-    };
-    const timer = setInterval(refresh, interval);
+    window.addEventListener("online", retry);
     document.addEventListener("visibilitychange", refresh);
     return () => {
       controller.abort();
-      clearInterval(timer);
+      clearTimeout(timer);
+      window.removeEventListener("online", retry);
       document.removeEventListener("visibilitychange", refresh);
     };
   }, [path, interval, attempt, retry]);
@@ -62,7 +119,8 @@ function useSources() {
   const news = useSource<NewsData>("/api/news", 300000);
   const positioning = useSource<PositionData>("/api/positioning", 3600000);
   const stress = useSource<StressData>("/api/stress", 3600000);
-  return { context, news, positioning, stress };
+  const policy = useSource<Policy>("/api/policy", 3600000);
+  return { context, news, positioning, stress, policy };
 }
 const Sources = createContext<ReturnType<typeof useSources> | null>(null);
 export function DashboardSources({ children }: { children: ReactNode }) {
@@ -74,11 +132,14 @@ export function useDashboardData() {
   if (!data) throw Error("Missing DashboardSources");
   return data;
 }
-const older = (date: string, days: number) =>
-  Date.now() - Date.parse(date) > days * 86400000;
+export function fresh(date: string | null | undefined, days: number) {
+  if (!date) return false;
+  const age = Date.now() - Date.parse(date);
+  return age >= 0 && age <= days * 86400000;
+}
 export function DataStatus() {
-  const { context, news, positioning, stress } = useDashboardData();
-  const feeds = [context, news, positioning, stress];
+  const { context, news, positioning, stress, policy } = useDashboardData();
+  const feeds = [context, news, positioning, stress, policy];
   const loading = feeds.some((feed) => feed.loading);
   const metrics = context.data?.metrics.filter((m) => m.value != null) ?? [];
   const curve = context.data?.curves[0];
@@ -105,6 +166,24 @@ export function DataStatus() {
       total: 1,
       date: curve?.date,
       days: 7,
+    },
+    {
+      name: "Real yields",
+      feed: context,
+      count: context.data?.real?.length ? 1 : 0,
+      total: 1,
+      date: context.data?.real?.[0]?.date,
+      days: 7,
+    },
+    {
+      name: "BIS · policy",
+      feed: policy,
+      count: policy.data ? 4 : 0,
+      total: 4,
+      date:
+        policy.data && codes.map((c) => policy.data!.data[c][0].date).sort()[0],
+      days: 14,
+      snapshot: !!policy.data?.saved.length,
     },
     {
       name: "Official news",
@@ -140,7 +219,7 @@ export function DataStatus() {
           ? "Partial"
           : !row.date
             ? "Undated"
-            : older(row.date, row.days)
+            : !fresh(row.date, row.days)
               ? "Older data"
               : row.snapshot
                 ? "Snapshot"
@@ -160,7 +239,7 @@ export function DataStatus() {
             ? attention
                 .map((r) => r.name.split(" ")[0] + " " + r.state.toLowerCase())
                 .join(" · ")
-            : "5 groups available"}
+            : rows.length + " groups available"}
       </summary>
       <div className="source-grid">
         {rows.map((row) => (
@@ -176,7 +255,7 @@ export function DataStatus() {
               {row.date || "—"}
             </span>
             <span>
-              {row.snapshot ? "Saved" : "Checked"} ·{" "}
+              {row.feed === stress && row.snapshot ? "Saved" : "Checked"} ·{" "}
               {row.feed.data?.checkedAt
                 ? row.feed.data.checkedAt.slice(0, 16).replace("T", " ") +
                   " UTC"
@@ -189,7 +268,8 @@ export function DataStatus() {
         <span>
           Dates show the oldest available observation across series or the
           latest headline. Checks may use cached releases. TradingView widgets
-          load separately and may be delayed.
+          load separately and may be delayed. Failed requests retry after one
+          minute, partial feeds and snapshots after five minutes while visible.
         </span>
         <button
           disabled={loading}

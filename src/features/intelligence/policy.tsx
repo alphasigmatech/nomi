@@ -1,33 +1,11 @@
 "use client";
-import { useEffect, useState } from "react";
-import {
-  spread,
-  banks,
-  codes,
-  type Rates,
-  type Bank,
-} from "../../server/policy";
+import { useDashboardData } from "../terminal/data-status";
+import { spread, banks, codes } from "../../server/policy";
 import type { Profile } from "./tone";
 export function Policy({ symbol }: { symbol: Profile }) {
-  const [feed, set] = useState<{ data: Rates; saved: Bank[] }>(),
-    [failed, fail] = useState(false),
-    [refresh, reload] = useState(0);
-  useEffect(() => {
-    const abort = new AbortController();
-    fail(false);
-    fetch("/api/policy", {
-      signal: AbortSignal.any([abort.signal, AbortSignal.timeout(18000)]),
-    })
-      .then(async (r) => {
-        if (!r.ok) throw Error();
-        const payload = await r.json();
-        if (!abort.signal.aborted) set(payload);
-      })
-      .catch(() => {
-        if (!abort.signal.aborted) fail(true);
-      });
-    return () => abort.abort();
-  }, [refresh]);
+  const {
+    policy: { data: feed, error: failed, retry },
+  } = useDashboardData();
   const other =
     symbol === "EURUSD"
       ? "XM"
@@ -46,7 +24,7 @@ export function Policy({ symbol }: { symbol: Profile }) {
         Published rates can lag decisions. Highlighted banks relate to {symbol}.
       </p>
       {failed ? (
-        <button onClick={() => reload(refresh + 1)}>Retry policy rates</button>
+        <button onClick={retry}>Retry policy rates</button>
       ) : !feed ? (
         <p>Loading policy rates…</p>
       ) : (

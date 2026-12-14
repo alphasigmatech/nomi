@@ -31,7 +31,11 @@ export async function GET() {
   }
   const sourceUpdatedAt =
     metadata.status === "fulfilled" ? parseStressUpdated(metadata.value) : null;
-  const status = observations[0]?.value != null ? "ok" : "unavailable";
+  const status =
+    observations[0]?.date >= snapshot.observations[0].date &&
+    observations[0]?.value != null
+      ? "ok"
+      : "unavailable";
   const fallback =
     status === "unavailable" && snapshot.observations[0]?.value != null;
   const result: StressData = fallback
