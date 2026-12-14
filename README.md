@@ -268,3 +268,13 @@ Overview and Intelligence show a rule-based instrument bias. Two agreeing factor
 Overview and /calendar show indicative weekday FX hours with daylight saving and selected US BLS and BEA releases. Holidays and broker closures can differ. The server checks official schedules with hourly caching. A labelled saved schedule may be used for up to seven days if retrieval fails. Only future releases are shown.
 
 The /alerts inbox is in-app only. It shows public research, release reminders, current session overlaps and changes between observed bias readings. Read state, topic settings and observed bias history are scoped to this browser and account. No background delivery, trading actions or private research data are involved.
+
+### Prediction validation
+
+Overview shows the majority share among directional votes, with at least two votes. Coverage counts usable factors including neutral ones. Neither measures future returns.
+
+The hourly bias workflow samples the public feeds at run time and appends factor signs for seven profiles to the separate public `bias-history` branch. Each row contains a UTC millisecond timestamp and ordered votes (yield where applicable, CFTC where applicable, headline tone). Only directional cases enter validation. The workflow skips duplicate UTC hours and never reconstructs missed runs. GitHub scheduling may be delayed. Keep the v1 rule fixed for this series and start a new version for changed rules.
+
+In Intelligence → Premium, verified IB members with active subscriptions and administrators can compare these records against their own UTC hourly closes. With desktop MT5 and Python's MetaTrader5 package installed, run `python nomi_validation.py XAUUSD --watch` from the downloaded exporter directory, then follow the JSON file or load a snapshot. Check the instrument suffix and UTC alignment first. A fixed offset does not correct DST shifts. The browser keeps prices in memory and recomputes results locally. No MT5 trades, account data or quotes go into the public archive. File following requires a supported browser and an open tab.
+
+Horizons are elapsed time from the next hourly close. Accuracy counts non-overlapping windows with exact endpoints. Flat outcomes miss. The directional probability experiment fits one instrument, direction and horizon at a time. It requires 60 prior outcomes and 40 subsequent forward tests, a Brier score below 0.25, an absolute mean calibration gap at most 0.10 and a 95% Wilson lower bound above 0.50 on forward hits. Shared endpoints unavailable at issue time are excluded from fitting. These initial screens do not establish independent returns, adjust for multiple comparisons or guarantee accuracy. Results depend on the supplied price history and exclude costs.

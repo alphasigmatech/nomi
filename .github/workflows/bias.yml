@@ -1,0 +1,34 @@
+name: Record hourly public bias
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: bias-ledger
+  cancel-in-progress: false
+jobs:
+  record:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Append observed signals to the isolated history branch
+        run: |
+          set -eu
+          git fetch origin refs/heads/bias-history
+          parent=$(git rev-parse FETCH_HEAD)
+          git show "$parent:v1.json" > "$RUNNER_TEMP/v1.json"
+          node scripts/record-bias.mjs "$RUNNER_TEMP/v1.json"
+          blob=$(git hash-object -w "$RUNNER_TEMP/v1.json")
+          if [ "$blob" = "$(git rev-parse "$parent:v1.json")" ]; then exit 0; fi
+          tree=$(printf "100644 blob %s\tv1.json\n100644 blob %s\tvercel.json\n" "$blob" "$(git rev-parse "$parent:vercel.json")" | git mktree)
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          next=$(git commit-tree "$tree" -p "$parent" -m 'Record hourly bias')
+          git push origin "$next:refs/heads/bias-history"

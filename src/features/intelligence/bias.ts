@@ -84,5 +84,10 @@ export function bias(
         : down >= 2
           ? "Bearish"
           : "Insufficient evidence";
-  return { label, factors, up, down };
+  const coverage = factors.filter((f) => f.sign !== null).length;
+  const agreement =
+    up + down >= 2
+      ? Math.round((100 * Math.max(up, down)) / (up + down))
+      : null;
+  return { label, factors, up, down, coverage, agreement };
 }

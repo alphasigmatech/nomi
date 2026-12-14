@@ -84,6 +84,26 @@ export function Pulse({
           </span>
         </div>
         <div>
+          <small>Signal agreement</small>
+          <b>
+            {waiting
+              ? "Checking…"
+              : result.agreement === null
+                ? "—"
+                : result.agreement + "%"}
+          </b>
+          <span>
+            {waiting
+              ? "Gathering evidence"
+              : result.coverage +
+                "/" +
+                result.factors.length +
+                " coverage · " +
+                (result.up + result.down) +
+                " votes"}
+          </span>
+        </div>
+        <div>
           <small>US financial stress</small>
           <b>
             {stress.loading
@@ -149,6 +169,14 @@ export function Pulse({
             </div>
           ))}
         </div>
+        <p>
+          Agreement shows the larger share of bullish or bearish votes when at
+          least two factors vote. It is not a win probability. Coverage includes
+          neutral readings.{" "}
+          <Link href={"/intelligence/premium?symbol=" + symbol}>
+            Prediction validation →
+          </Link>
+        </p>
         <p>
           Two aligned factors are required. Opposing directions give a mixed
           reading. Flat or missing data adds no vote. Headline tone needs three

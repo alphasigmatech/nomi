@@ -38,3 +38,12 @@ snapshot=candles["collect"](feed,".m")
 assert len(snapshot["series"])==33 and snapshot["series"][0]["bars"][-1][1]==140
 assert set(snapshot)=={"format","captured","series"}
 print("PASS candle export, broker suffix, closed bars and output shape")
+
+validation = runpy.run_path("public/nomi_validation.py")
+def hourly(symbol, frame, offset, count):
+    assert (symbol,frame,offset,count)==("XAUUSD.m",3600,1,25000)
+    return [{"time":3600*i,"close":i} for i in (10,11)]
+hourfeed = NS(TIMEFRAME_H1=3600,copy_rates_from_pos=hourly)
+assert validation["collect"](hourfeed,"XAUUSD",".m",120)=={
+    "format":"nomi-hourly-v1","symbol":"XAUUSD","closes":[[32400000,10],[36000000,11]]}
+print("PASS private validation export, offset and UTC close timestamps")

@@ -17,6 +17,7 @@ const checks = [
   ].map((p) => [p, 200]),
   ...[
     "member/preferences",
+    "validation?symbol=XAUUSD",
     "briefs",
     "member/ib",
     "research",

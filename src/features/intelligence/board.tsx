@@ -1,4 +1,5 @@
 "use client";
+import { Validation } from "./validation-panel";
 import { Pulse } from "../intelligence/pulse";
 import { Preview } from "./preview";
 import { Brief } from "./brief";
@@ -28,7 +29,7 @@ const previews = [
     "Model · Weight change · Reason",
   ],
   [
-    "Performance validation",
+    "AI performance validation",
     "Compare historical forecasts against later outcomes and a baseline on unseen periods.",
     "Sample size · Error · Baseline",
   ],
@@ -43,11 +44,12 @@ function Premium() {
   return (
     <>
       <ProfilePicker {...profile} />
+      <Validation symbol={profile.symbol} />
       <Preview symbol={profile.symbol} />
       <strong>Models and automation</strong>
       <p>
-        These four premium features are planned. There are no live forecasts,
-        model results or trading controls here. Nomi cannot place orders.
+        These previews are planned. The validation panel tracks rule-based bias
+        only. Nomi cannot place orders.
       </p>
       <div className="intel-grid">
         {previews.map(([title, info, fields], i) => (

@@ -21,6 +21,7 @@ jobs:
           node scripts/verify-share-text.mjs
           node scripts/verify-intelligence-data.mjs
           node scripts/verify-bias.mjs
+          node scripts/verify-validation.mjs
           node scripts/verify-events.mjs
       - name: Check membership, research and OAuth access rules
         run: |
