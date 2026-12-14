@@ -6,6 +6,8 @@ const checks = [
     "/",
     "/trust",
     "/overview",
+    "/intelligence",
+    "/intelligence/premium",
     "/community",
     "/research",
     "/journal",

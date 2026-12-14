@@ -11,6 +11,7 @@ import {
   useProfile,
   ProfilePicker,
 } from "../intelligence/panels";
+import { LocalCandles, Strength, Regime } from "../intelligence/technical";
 import { Dashboard } from "./dashboard";
 import type { WatchItem } from "./watcher-model";
 
@@ -274,79 +275,96 @@ export function Overview({
     </section>
   );
   return (
-    <Dashboard
-      panels={{
-        drivers: {
-          title: "Fundamental drivers",
-          source: "Treasury / BLS / CFTC / FRED",
-          content: (
-            <>
-              <ProfilePicker {...profile} />
-              <Drivers symbol={profile.symbol} />
-            </>
-          ),
-        },
-        sentiment: {
-          title: "News sentiment",
-          source: "Official headlines",
-          content: (
-            <>
-              <ProfilePicker {...profile} />
-              <Sentiment symbol={profile.symbol} />
-            </>
-          ),
-        },
-        stress: {
-          title: "Financial stress",
-          source: "St. Louis Fed / FRED",
-          content: <StressPanel />,
-        },
-        positioning: {
-          title: "CFTC positioning",
-          source: "CFTC weekly reports",
-          content: <PositioningPanel />,
-        },
-        centralBanks: {
-          title: "Central bank announcements",
-          source: "ECB / Federal Reserve",
-          content: <NewsPanel kind="bank" />,
-        },
-        news: {
-          title: "Market news",
-          source: "Official publisher feeds",
-          content: <NewsPanel kind="market" />,
-        },
-        macro: {
-          title: "Macro indicators",
-          source: "U.S. Bureau of Labor Statistics",
-          content: <OfficialPanel kind="macro" />,
-        },
-        yield: {
-          title: "Yield curve",
-          source: "U.S. Treasury",
-          content: <OfficialPanel kind="yield" />,
-        },
-        snapshot: {
-          title: "Market snapshot",
-          source: "TradingView",
-          content: <OverviewWidget definition={widgets[0]} />,
-        },
-        heatmap: {
-          title: "Sector heatmap",
-          source: "TradingView",
-          content: <OverviewWidget definition={widgets[1]} />,
-        },
-        calendar: {
-          title: "Economic calendar",
-          source: "TradingView",
-          content: <EconomicCalendar />,
-        },
-        shortcuts: {
-          title: "Watcher shortcuts",
-          source: `${items.length} starred symbols`,
-          content: shortcuts,
-        },
-      }}
-    />
+    <LocalCandles>
+      <Dashboard
+        panels={{
+          strength: {
+            title: "Currency strength",
+            source: "Local MT5 candles",
+            content: <Strength />,
+          },
+          regime: {
+            title: "Market regime",
+            source: "Local MT5 candles",
+            content: (
+              <>
+                <ProfilePicker {...profile} />
+                <Regime symbol={profile.symbol} />
+              </>
+            ),
+          },
+          drivers: {
+            title: "Fundamental drivers",
+            source: "Treasury / BLS / CFTC / FRED",
+            content: (
+              <>
+                <ProfilePicker {...profile} />
+                <Drivers symbol={profile.symbol} />
+              </>
+            ),
+          },
+          sentiment: {
+            title: "News sentiment",
+            source: "Official headlines",
+            content: (
+              <>
+                <ProfilePicker {...profile} />
+                <Sentiment symbol={profile.symbol} />
+              </>
+            ),
+          },
+          stress: {
+            title: "Financial stress",
+            source: "St. Louis Fed / FRED",
+            content: <StressPanel />,
+          },
+          positioning: {
+            title: "CFTC positioning",
+            source: "CFTC weekly reports",
+            content: <PositioningPanel />,
+          },
+          centralBanks: {
+            title: "Central bank announcements",
+            source: "ECB / Federal Reserve",
+            content: <NewsPanel kind="bank" />,
+          },
+          news: {
+            title: "Market news",
+            source: "Official publisher feeds",
+            content: <NewsPanel kind="market" />,
+          },
+          macro: {
+            title: "Macro indicators",
+            source: "U.S. Bureau of Labor Statistics",
+            content: <OfficialPanel kind="macro" />,
+          },
+          yield: {
+            title: "Yield curve",
+            source: "U.S. Treasury",
+            content: <OfficialPanel kind="yield" />,
+          },
+          snapshot: {
+            title: "Market snapshot",
+            source: "TradingView",
+            content: <OverviewWidget definition={widgets[0]} />,
+          },
+          heatmap: {
+            title: "Sector heatmap",
+            source: "TradingView",
+            content: <OverviewWidget definition={widgets[1]} />,
+          },
+          calendar: {
+            title: "Economic calendar",
+            source: "TradingView",
+            content: <EconomicCalendar />,
+          },
+          shortcuts: {
+            title: "Watcher shortcuts",
+            source: `${items.length} starred symbols`,
+            content: shortcuts,
+          },
+        }}
+      />
+    </LocalCandles>
   );
 }

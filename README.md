@@ -24,6 +24,14 @@ Apply migrations in filename order. The workspace uses `202612140004` through `2
 
 See the [beta operations guide](docs/setup/beta-operations.md) for deployment checks, recovery drills, moderation and launch dependencies.
 
+## Intelligence
+
+Open `/intelligence` or use **Overview → Choose panels** to enable Fundamental drivers, News sentiment, Currency strength and Market regime. Panel visibility and layout are local browser preferences. The XAUUSD and EURUSD profiles use dated official observations. A headline score requires at least three distinct directional headlines within 48 hours. The rules weight recent items more heavily and invert explicit USD moves. Insufficient coverage produces no score.
+
+For private historical analysis, run the read-only [candle exporter](public/nomi_candles.py) on Windows with a connected MT5 terminal and the MetaTrader5 Python package. Only use prices you may process. Load the JSON on the page where you want to use it. This file is separate from account snapshots. The technical panels share the in-memory file, which never uploads to Nomi. Check the timestamps and broker suffix. Daily bars reflect broker sessions.
+
+The public `/intelligence/premium` page contains descriptive previews only. Predictions, model adaptation, validation and execution are reserved for future premium access. Implementation will require server-side entitlement checks before any protected data or actions are available.
+
 ## Current experience
 
 | Area | Behaviour |
@@ -50,7 +58,7 @@ Overview is a configurable full-width dashboard with Market snapshot, Sector hea
 
 Overview is the default landing view at `/` and is also available at `/overview`. Its market snapshot has tabs for selected index CFDs, forex pairs, spot-metal/energy feeds and crypto. The sector heatmap starts with S&P 500 constituents, grouped by sector, sized by market capitalisation and coloured by daily price change. The economic calendar exposes TradingView’s event details and controls; consult the widget’s dates/times and importance indicators.
 
-Watcher shortcuts include an always-visible Add & star form, so symbols can be added directly on Overview even when stars already exist. Validation, duplicate notices and storage warnings appear beside the form. Watcher shortcuts show up to eight existing Nomi stars. Clicking one opens Watcher with that symbol selected and clears any Watcher filters that could hide it. Empty Watchers offer an add-symbol action. Widget clicks do not create Nomi stars or sync selection across embeds. Each Overview widget has an independent loading state, retry option and direct source link. Coverage and data delays depend on TradingView; no Nomi stress/sentiment scores are calculated.
+Watcher shortcuts include an Add & star form, so symbols can be added directly on Overview even when stars already exist. Validation, duplicate notices and storage warnings appear beside the form. Watcher shortcuts show up to eight existing Nomi stars. Clicking one opens Watcher with that symbol selected and clears any Watcher filters that could hide it. Empty Watchers offer an add-symbol action. Widget clicks do not create Nomi stars or sync selection across embeds. Each Overview widget has an independent loading state, retry option and direct source link. Coverage and data delays depend on TradingView; TradingView embeds are independent of the optional headline sentiment calculation.
 
 ### Header clocks and chart workspace
 

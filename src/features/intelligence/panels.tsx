@@ -214,6 +214,26 @@ export function Sentiment({ symbol }: { symbol: Profile }) {
     );
   if (!news.data || !clock) return <p className="note">Loading headlines…</p>;
   const { result, score, count } = analyse(news.data.items, symbol, clock);
+  const history = new Map<string, (typeof news.data.items)[number]>();
+  for (const item of news.data.items) {
+    if (
+      !item.publishedAt ||
+      !(Date.parse(item.publishedAt) < clock - 48 * 3600000)
+    )
+      continue;
+    if (
+      item.sourceId !== "fed" &&
+      !(symbol === "EURUSD" && item.sourceId === "ecb")
+    )
+      continue;
+    if (
+      !/interest rate|monetary policy|FOMC statement|policy decisions|federal funds|economic projections/i.test(
+        item.title,
+      )
+    )
+      continue;
+    if (!history.has(item.sourceId)) history.set(item.sourceId, item);
+  }
   return (
     <div className="intel-body">
       <div className="intel-label">{symbol} · 48 HOURS</div>
@@ -258,6 +278,23 @@ export function Sentiment({ symbol }: { symbol: Profile }) {
         </div>
       ))}
       {!result.length && <p>No matching releases in the last 48 hours.</p>}
+      {score === null && history.size > 0 && (
+        <>
+          <div className="intel-label">
+            EARLIER POLICY RELEASES · EXCLUDED FROM SCORE
+          </div>
+          {[...history.values()].map((item) => (
+            <div className="intel-story" key={item.id}>
+              <small>
+                {item.source} · {new Date(item.publishedAt!).toUTCString()}
+              </small>
+              <a href={item.url} target="_blank" rel="noreferrer">
+                {item.title} ↗
+              </a>
+            </div>
+          ))}
+        </>
+      )}
       <small>Checked {new Date(news.data.checkedAt).toUTCString()}</small>
       <div className="intel-switch">
         {news.data.sources.map((s) => (

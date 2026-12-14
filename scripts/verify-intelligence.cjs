@@ -47,6 +47,36 @@ const base = process.env.BASE_URL || "http://localhost:3000",
         })),
       });
     }
+    const file = {
+      format: "nomi-candles-v1",
+      captured: "2021-01-01T00:00:00Z",
+      series: [
+        "EURUSD",
+        "USDJPY",
+        "USDCAD",
+        "GBPUSD",
+        "USDCHF",
+        "NZDUSD",
+        "AUDUSD",
+        "XAUUSD",
+      ].map((symbol) => ({
+        symbol,
+        period: "1H",
+        bars: Array.from({ length: 41 }, (_, i) => [
+          1600000000 + i * 3600,
+          100 + i,
+        ]),
+      })),
+    };
+    const load = async (data) =>
+      p
+        .locator(".file-action input")
+        .first()
+        .setInputFiles({
+          name: "fixture.json",
+          mimeType: "application/json",
+          buffer: Buffer.from(JSON.stringify(data)),
+        });
     const button = (name) =>
       p.getByRole("button", { name, exact: true }).first();
     const overflow = async () =>
@@ -71,13 +101,19 @@ const base = process.env.BASE_URL || "http://localhost:3000",
       assert.equal(await p.locator(".premium-teaser").count(), 4);
       assert.equal(await p.locator(".premium-teaser button").count(), 0);
       await overflow();
-      await p.goto(base + "/overview", { waitUntil: "domcontentloaded" });
+      await p.goto(
+        base + (width === 375 ? "/overview#choose-panels" : "/overview"),
+        { waitUntil: "domcontentloaded" },
+      );
       const picker = p.locator("[aria-controls=choose-panels]");
-      await picker.click();
+      if (width === 375) await p.locator("#choose-panels").waitFor();
+      else await picker.click();
       const toggle = (name) => p.getByRole("checkbox", { name, exact: true });
       await toggle("Market snapshot").uncheck();
       await toggle("Fundamental drivers").check();
       await toggle("News sentiment").check();
+      await toggle("Currency strength").check();
+      await toggle("Market regime").check();
       await button("Done").click();
       await p
         .locator("#panel-body-drivers")
@@ -100,6 +136,29 @@ const base = process.env.BASE_URL || "http://localhost:3000",
         .getByText("GOLD / US DOLLAR")
         .waitFor();
       await overflow();
+      await load({ format: "nomi-mt5-v1" });
+      await p
+        .getByText(/Invalid candle file/)
+        .first()
+        .waitFor();
+      await load(file);
+      await p.getByText("1H · Uptrend", { exact: true }).waitFor();
+      await p
+        .getByText(/Older snapshot/)
+        .first()
+        .waitFor();
+      assert.equal(await p.locator(".fx-line").count(), 8);
+      await overflow();
+      await button("4H").click();
+      await p.getByText(/Incomplete or misaligned/).waitFor();
+      await button("1H").click();
+      await p.locator(".fx-line").first().waitFor();
+      await button("Clear candles").click();
+      assert.equal(await p.locator(".fx-line").count(), 0);
+      assert.equal(
+        await p.getByText("1H · Uptrend", { exact: true }).count(),
+        0,
+      );
       await button("Reset layout").click();
       await p.locator("#panel-body-snapshot").waitFor();
       assert.equal(await p.locator("#panel-body-sentiment").count(), 0);

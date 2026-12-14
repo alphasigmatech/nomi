@@ -1,4 +1,5 @@
 "use client";
+import { LocalCandles, Strength, Regime } from "./technical";
 import Link from "next/link";
 import { Workspace } from "../workspace/shell";
 import { DashboardSources, DataStatus } from "../terminal/data-status";
@@ -54,30 +55,40 @@ function Markets() {
   const profile = useProfile();
   return (
     <DashboardSources>
-      <div className="home-line">
-        <ProfilePicker {...profile} />
-        <Link href="/overview">Overview · Choose panels →</Link>
-      </div>
-      <DataStatus />
-      <div className="intel-grid">
-        <section>
-          <h2>Fundamental drivers</h2>
-          <Drivers symbol={profile.symbol} />
-        </section>
-        <section>
-          <h2>News sentiment</h2>
-          <Sentiment symbol={profile.symbol} />
-        </section>
-      </div>
-      <p>
-        Stars mark Watcher favourites. Readings reflect different reporting
-        periods. Check the source date before comparing them.
-      </p>
-      <div className="tools">
-        <Link href="/overview?view=watcher">Open Watcher →</Link>
-        <Link href="/research">Research Hub →</Link>
-        <Link href="/calendar">Economic calendar →</Link>
-      </div>
+      <LocalCandles>
+        <div className="home-line">
+          <ProfilePicker {...profile} />
+          <Link href="/overview#choose-panels">Overview · Choose panels →</Link>
+        </div>
+        <DataStatus />
+        <div className="intel-grid">
+          <section>
+            <h2>Fundamental drivers</h2>
+            <Drivers symbol={profile.symbol} />
+          </section>
+          <section>
+            <h2>News sentiment</h2>
+            <Sentiment symbol={profile.symbol} />
+          </section>
+          <section>
+            <h2>Currency strength</h2>
+            <Strength />
+          </section>
+          <section>
+            <h2>Market regime</h2>
+            <Regime symbol={profile.symbol} />
+          </section>
+        </div>
+        <p>
+          Stars mark Watcher favourites. Readings reflect different reporting
+          periods. Check the source date before comparing them.
+        </p>
+        <div className="tools">
+          <Link href="/overview?view=watcher">Open Watcher →</Link>
+          <Link href="/research">Research Hub →</Link>
+          <Link href="/calendar">Economic calendar →</Link>
+        </div>
+      </LocalCandles>
     </DashboardSources>
   );
 }

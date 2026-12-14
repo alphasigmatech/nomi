@@ -34,3 +34,52 @@ assert.equal(analyse([], "EURUSD", now).score, null);
 console.log(
   "PASS time decay, deduplication, age, currency direction and evidence minimum",
 );
+import {
+  classify,
+  parseHistory,
+  strength,
+} from "../src/features/intelligence/candles.ts";
+const prices = (symbol, slope) => ({
+  symbol,
+  period: "1H",
+  bars: Array.from({ length: 41 }, (_, i) => [
+    1600000000 + i * 3600,
+    100 + i * slope,
+  ]),
+});
+const file = {
+  format: "nomi-candles-v1",
+  captured: new Date().toISOString(),
+  series: [
+    "EURUSD",
+    "USDJPY",
+    "USDCAD",
+    "GBPUSD",
+    "USDCHF",
+    "NZDUSD",
+    "AUDUSD",
+    "XAUUSD",
+  ].map((s, i) => prices(s, i < 2 ? 1 : 0)),
+};
+const data = parseHistory(file);
+const ranking = strength(data, "1H");
+assert.equal(ranking.rows[0].name, "EUR");
+assert.equal(ranking.rows.at(-1).name, "JPY");
+assert.equal(strength(data, "4H"), null);
+assert.equal(classify(data.series[0]).label, "Uptrend");
+assert.equal(classify(prices("EURUSD", -1)).label, "Downtrend");
+assert.equal(classify(data.series[3]).label, "Range");
+const vol = prices("EURUSD", 0.1);
+vol.bars[40][1] = 200;
+assert.equal(classify(vol).label, "Volatile");
+data.series[1].bars[40][0]--;
+assert.equal(strength(data, "1H"), null);
+assert.throws(() =>
+  parseHistory({ ...file, series: [file.series[0], file.series[0]] }),
+);
+assert.throws(() => parseHistory({ ...file, login: "test" }));
+file.series[0].bars.reverse();
+assert.throws(() => parseHistory(file));
+console.log(
+  "PASS basket inversion, missing history, timing, regime and input validation",
+);
