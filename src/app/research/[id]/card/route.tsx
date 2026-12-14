@@ -1,3 +1,4 @@
+import { excerpt } from "../../../../features/research/share-text";
 import { appURL } from "../../../../server/member/supabase";
 import { ImageResponse } from "next/og";
 import { previews } from "../../../../server/member/previews";
@@ -16,12 +17,11 @@ export async function GET(
   const accent = { Bullish: "#57ebae", Bearish: "#ff7d89", Neutral: "#ffca70" }[
     p.sentiment
   ];
-  const label = [p.instrument.slice(0, 24), p.timeframe.slice(0, 12)]
+  const label = [excerpt(p.instrument, 16), excerpt(p.timeframe, 8)]
     .filter(Boolean)
     .join("   /   ");
-  const title = Array.from(p.title);
-  const headline =
-    title.length > 105 ? title.slice(0, 102).join("") + "…" : p.title;
+  const headline = excerpt(p.title, 105);
+  const fontSize = headline.length > 85 ? 48 : headline.length > 55 ? 56 : 68;
   return new ImageResponse(
     <div
       style={{
@@ -93,12 +93,14 @@ export async function GET(
       </div>
       <div
         style={{
-          display: "flex",
-          fontSize: title.length > 85 ? 48 : title.length > 55 ? 56 : 68,
+          display: "block",
+          fontSize,
+          lineClamp: fontSize === 48 ? 4 : 3,
           fontWeight: 700,
           lineHeight: 1.13,
           marginTop: 26,
           wordBreak: "break-word",
+          width: "100%",
           height: 248,
           overflow: "hidden",
         }}

@@ -137,6 +137,51 @@ const feed = createServer(async (req, res) => {
     await page.reload();
     await page.getByText("Copy link").waitFor();
     assert.deepEqual(events, [{ id, action: "view" }]);
+    // Exercise the publisher limits with wide glyphs and a complete first sentence.
+    const long = {
+      ...gold,
+      title: "W".repeat(160),
+      instrument: "W".repeat(80),
+      timeframe: "W".repeat(32),
+      summary: "Gold held. " + "A".repeat(1589),
+    };
+    rows = [long];
+    await page.reload();
+    await page.getByRole("heading", { name: long.title }).waitFor();
+    await fits();
+    const metadata = (selector) =>
+      page.locator(selector).getAttribute("content");
+    assert.equal(
+      await metadata('meta[property="og:description"]'),
+      "Gold held.",
+    );
+    assert.equal(
+      await metadata('meta[property="og:title"]'),
+      "W".repeat(59) + "…",
+    );
+    assert.equal(
+      await metadata('meta[name="twitter:title"]'),
+      "W".repeat(69) + "…",
+    );
+    const params = async (name) =>
+      new URL(await page.getByText(name + " ↗").getAttribute("href"))
+        .searchParams;
+    const canonical = "https://example.org/research/" + id;
+    assert.equal(
+      (await params("WhatsApp")).get("text"),
+      long.title + "\n" + canonical,
+    );
+    assert.equal((await params("Telegram")).get("url"), canonical);
+    assert.equal((await params("Facebook")).get("u"), canonical);
+    const wide = await fetch(base + path);
+    assert.equal(wide.status, 200);
+    const wideBytes = Buffer.from(await wide.arrayBuffer());
+    assert.equal(wideBytes.readUInt32BE(20), 630);
+    if (process.env.CARD_TEST_OUTPUT)
+      require("node:fs").writeFileSync(
+        process.env.CARD_TEST_OUTPUT + ".wide.png",
+        wideBytes,
+      );
     rows = [];
     assert.equal((await fetch(base + path)).status, 404);
     await page.reload();

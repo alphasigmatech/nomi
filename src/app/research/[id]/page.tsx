@@ -1,3 +1,4 @@
+import { socialPreview } from "../../../features/research/share-text";
 import { appURL } from "../../../server/member/supabase";
 import { notFound } from "next/navigation";
 import { previews } from "../../../server/member/previews";
@@ -12,6 +13,7 @@ async function read({ params }: Props) {
 export async function generateMetadata(props: Props) {
   const { rows, id } = await read(props);
   const post = rows?.[0];
+  const preview = socialPreview(post?.title ?? "", post?.summary ?? "");
   const url =
     (process.env.APP_URL ? appURL() : "http://localhost:3000") +
     "/research/" +
@@ -20,21 +22,19 @@ export async function generateMetadata(props: Props) {
   return post
     ? {
         title: post.title + " · Nomi Research",
-        description: post.summary.slice(0, 190),
+        description: preview.openGraph.description,
         alternates: { canonical: url },
         openGraph: {
           type: "article",
           url,
           siteName: "Nomi Research",
-          title: post.title,
-          description: post.summary.slice(0, 190),
+          ...preview.openGraph,
           publishedTime: post.published_at,
           images: [{ url: image, width: 1200, height: 630, alt: post.title }],
         },
         twitter: {
           card: "summary_large_image",
-          title: post.title,
-          description: post.summary.slice(0, 190),
+          ...preview.twitter,
           images: [image],
         },
       }

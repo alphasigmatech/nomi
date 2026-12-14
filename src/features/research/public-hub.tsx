@@ -1,4 +1,5 @@
 "use client";
+import { shareLinks } from "./share-text";
 import Link from "next/link";
 import { useState, useEffect } from "react";
 import { AccountShell } from "../member/account-page";
@@ -336,16 +337,7 @@ function Distribution({ post, url }: { post: Preview; url: string }) {
       setCopy(url);
     }
   }
-  const encoded = encodeURIComponent(url);
-  const links = {
-    Telegram:
-      "https://t.me/share/url?url=" +
-      encoded +
-      "&text=" +
-      encodeURIComponent(title),
-    WhatsApp: "https://wa.me/?text=" + encodeURIComponent(title + " " + url),
-    Facebook: "https://www.facebook.com/sharer/sharer.php?u=" + encoded,
-  };
+  const links = shareLinks(title, url);
   return (
     <section className="desk-box share-panel">
       <div className="eyebrow">SHARE RESEARCH</div>
