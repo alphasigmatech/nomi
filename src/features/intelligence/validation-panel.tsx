@@ -13,7 +13,10 @@ import {
 } from "./validation";
 import type { Profile } from "./tone";
 
-type Ledger = ReturnType<typeof readLedger>;
+type Ledger = ReturnType<typeof readLedger> & {
+  bridge?: Prices;
+  online?: boolean;
+};
 type Handle = { getFile: () => Promise<File> };
 const pct = (n: number) => (100 * n).toFixed(1) + "%";
 const stamp = (t: number) =>
@@ -92,9 +95,11 @@ function Tracker({ symbol }: { symbol: Profile }) {
 }
 function Report({ data, symbol }: { data: Ledger; symbol: string }) {
   const [h, choose] = useState<Horizon>("1H"),
-    [prices, set] = useState<Prices>([]),
+    [manual, set] = useState<Prices>(),
     [error, fail] = useState(""),
     [following, watch] = useState(false);
+  const linked = !!data.bridge && !manual;
+  const prices = manual ?? data.bridge ?? [];
   const generation = useRef(0),
     timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(
@@ -159,6 +164,7 @@ function Report({ data, symbol }: { data: Ledger; symbol: string }) {
   );
   const latest = prices.at(-1)?.[0];
   const eligible =
+    (!linked || data.online) &&
     side !== 0 &&
     latest !== undefined &&
     Math.abs(data.now - latest) < 2 * hour;
@@ -247,10 +253,18 @@ function Report({ data, symbol }: { data: Ledger; symbol: string }) {
       </details>
       <p>
         {latest
-          ? (following ? "Following · " : "Snapshot · ") +
+          ? (linked
+              ? data.online
+                ? "Private bridge · "
+                : "Bridge offline · "
+              : following
+                ? "Following · "
+                : "Snapshot · ") +
             stamp(latest) +
             (data.now - latest > 2 * hour ? " · older closes" : "")
-          : "Waiting for private MT5 hourly closes. Prices stay in this tab."}
+          : linked
+            ? "Bridge waiting for UTC hourly closes."
+            : "Waiting for private MT5 hourly closes. Local files stay in this tab."}
       </p>
       <div className="intel-switch">
         <label className="file-action">
@@ -269,7 +283,21 @@ function Report({ data, symbol }: { data: Ledger; symbol: string }) {
           />
         </label>
         {picker && <button onClick={follow}>Follow local file</button>}
-        {latest && <button onClick={clear}>Clear prices</button>}
+        {latest && (
+          <button onClick={clear}>
+            {linked ? "Hide bridge prices" : "Clear prices"}
+          </button>
+        )}
+        {data.bridge && !linked && (
+          <button
+            onClick={() => {
+              clear();
+              set(undefined);
+            }}
+          >
+            Use private bridge
+          </button>
+        )}
         <a href="/nomi_validation.py" download>
           Download MT5 exporter ↓
         </a>

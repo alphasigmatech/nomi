@@ -120,6 +120,7 @@ function Monitor() {
     <>
       <div className="home-line">
         <span className="home-kicker">MARKET FEEDS / ON DEMAND</span>
+        <a href="/admin/bridge">MT5 Data Bridge →</a>
         <button
           disabled={!refs && !failure}
           onClick={() => {

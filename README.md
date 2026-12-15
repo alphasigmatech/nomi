@@ -284,3 +284,9 @@ Horizons are elapsed time from the next hourly close. Accuracy counts non-overla
 Last evaluated is the browser calculation time in the viewer’s timezone. The calculation runs when inputs change and every minute to age out evidence. Daily Treasury and weekly CFTC releases make the bias delayed even after successful checks. Offline readings and overdue checks (over 10 minutes for news or two hours for applicable Treasury and CFTC feeds) show Snapshot. Partial flags incomplete feeds or older comparisons. An unrelated FRED stress snapshot does not affect this indicator.
 
 Bias history shows the latest shared reading and up to eight changes or sampling gaps over seven days, alongside up to five changes observed in this browser for this profile and account. Missing hours are never interpolated. Shared observations are sampled separately from browser evaluations.
+
+### Private MT5 Data Bridge
+
+Administrators can use [Data Bridge](/admin/bridge) with the [Windows connector](public/nomi_bridge.py). For an independent deployment, apply `supabase/migrations/202612150001_market_bridge.sql` after member setup and set the Python URL to the trusted HTTPS deployment before pairing. No service-role key is required. View the [setup and verification checklist](docs/setup/data-bridge.md).
+
+Only the paired owner can review broker data. The previous statement about prices staying in memory applies to file imports. Opting into the bridge stores quotes and closed bars in a private Supabase schema. The public bias archive and guest dashboards never receive these prices.

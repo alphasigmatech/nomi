@@ -29,6 +29,7 @@ const checks = [
     "community?tab=review",
     "admin/analytics",
     "admin/data",
+    "admin/bridge",
   ].map((p) => ["/api/" + p, 401]),
   [
     "/api/community",

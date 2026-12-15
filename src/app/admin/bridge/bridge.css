@@ -1,0 +1,51 @@
+.bridge {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+  line-height: 1.65;
+}
+.bridge .tile,
+.bridge code {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.bridge code,
+.bridge [data-side="1"] {
+  color: #73ecbd;
+}
+.bridge [data-side="-1"] {
+  color: #ff897f;
+}
+.bridge summary {
+  cursor: pointer;
+  color: #9ed5c7;
+  padding: 10px 0;
+}
+.bridge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 6px;
+  margin: 12px 0;
+}
+.bridge-grid > div {
+  background: #0c1214;
+  padding: 14px;
+  border: 1px solid #253637;
+}
+.bridge-grid strong {
+  display: block;
+  font-size: 16px;
+  margin: 6px 0;
+}
+.bridge p,
+.bridge small {
+  color: #afc0c5;
+}
+.bridge select,
+.bridge button {
+  padding: 10px;
+  background: #152320;
+  color: #a6edd1;
+  border: 1px solid #39564e;
+  cursor: pointer;
+}

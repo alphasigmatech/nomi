@@ -74,6 +74,7 @@ export function Navigation({
         ...(user?.admin
           ? [
               { label: "Data Management", href: "/admin/data" },
+              { label: "Data Bridge", href: "/admin/bridge" },
               { label: "Community analytics", href: "/admin/analytics" },
               { label: "IB Review", href: "/account/admin" },
             ]
