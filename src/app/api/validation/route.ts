@@ -1,3 +1,4 @@
+import { fetchHistory } from "../../../server/bias-history";
 import {
   authenticated,
   MemberError,
@@ -17,12 +18,7 @@ export async function GET(request: Request) {
     if (!symbol || !Object.hasOwn(profiles, symbol))
       throw new MemberError("Unknown instrument.", 400);
     try {
-      const r = await fetch(
-        "https://raw.githubusercontent.com/alphasigmatech/nomi/bias-history/v1.json",
-        { next: { revalidate: 300 }, signal: AbortSignal.timeout(10000) },
-      );
-      if (!r.ok) throw Error();
-      return response(readLedger(await r.json(), symbol, Date.now()));
+      return response(readLedger(await fetchHistory(), symbol, Date.now()));
     } catch {
       throw new MemberError(
         "Forecast history unavailable. Try again later.",

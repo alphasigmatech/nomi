@@ -82,3 +82,47 @@
     flex-wrap: wrap;
   }
 }
+.bias-meta,
+.bias-log {
+  display: flex;
+  gap: 6px 14px;
+  flex-wrap: wrap;
+  align-items: center;
+  padding: 6px 14px;
+  border-top: 1px solid #283536;
+  color: #acc2ca;
+  font-size: 11px;
+}
+.bias-meta .bias-delivery,
+.bias-log em {
+  color: #ffd16d;
+  font-style: normal;
+}
+.pulse .bias-meta button,
+.pulse .bias-log button {
+  padding: 5px 8px;
+  color: #8fefcb;
+  border: 1px solid #34504a;
+  background: #132420;
+  font: inherit;
+  cursor: pointer;
+}
+.bias-meta button {
+  margin-left: auto;
+}
+.bias-log {
+  align-items: flex-start;
+  padding-block: 12px;
+}
+.bias-log > div {
+  flex: 1 1 340px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.bias-log strong {
+  color: #dcefeb;
+}
+.bias-log p {
+  padding: 0;
+  margin: 6px 0;
+}

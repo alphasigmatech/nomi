@@ -172,7 +172,19 @@ export function calibrate(
     estimate: pass ? (wins + 1) / (n + 2) : null,
   };
 }
-export function readLedger(raw: unknown, symbol: string, now: number) {
+export function observations(raw: unknown, symbol: string, now: number) {
+  const readings: { at: number; label: string }[] = [];
+  readLedger(raw, symbol, now, (at, label) => {
+    if (now - at <= 7 * 24 * hour) readings.push({ at, label });
+  });
+  return readings;
+}
+export function readLedger(
+  raw: unknown,
+  symbol: string,
+  now: number,
+  observe?: (at: number, label: string) => void,
+) {
   const d = raw as {
     version: number;
     rows: { at: number; signals: Record<string, (null | number)[]> }[];
@@ -197,6 +209,16 @@ export function readLedger(raw: unknown, symbol: string, now: number) {
     const up = votes.filter((v) => v === 1).length,
       down = votes.filter((v) => v === -1).length;
     latest = up >= 2 && !down ? 1 : down >= 2 && !up ? -1 : 0;
+    observe?.(
+      at,
+      latest === 1
+        ? "Bullish"
+        : latest === -1
+          ? "Bearish"
+          : up && down
+            ? "Mixed"
+            : "Insufficient evidence",
+    );
     if (latest === 1 || latest === -1) calls.push({ at, side: latest });
     last = at;
   }
