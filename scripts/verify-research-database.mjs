@@ -43,6 +43,8 @@ alter table auth.users add column created_at timestamptz default now(), add colu
 update auth.users set raw_app_meta_data='{"nomi_role":"admin"}' where id='${admin}';`);
 await db.exec(await readFile('supabase/migrations/202612140002_research_distribution.sql','utf8'));
 await db.exec(await readFile('supabase/migrations/202612140003_research_links.sql','utf8'));
+await db.exec(await readFile('supabase/migrations/202612160003_research_tags.sql','utf8'));
+assert.deepEqual((await db.query("select public.initial_research_tags('Mapping','BTC March replay') as tags")).rows[0].tags,['Technical','Replay']);
 const resolve=async()=> (await db.query('select public.resolve_research_link(public.research_link_code($1)) as id',[post.id])).rows[0].id;
 const previews=async()=> (await db.query("select * from public.list_research_previews()")).rows;
 const post={id:null,version:0,title:'Market note',instrument:'EURUSD',category:'Forex',kind:'Analysis',status:'draft',content:'SECRET'};
@@ -52,6 +54,12 @@ const chart=async()=>(await db.query("select public.read_research_chart($1) as i
 const guest=async()=>db.exec("reset role; select set_config('request.jwt.claim.sub','',false),set_config('request.jwt.claims','{}',false); set role anon");
 await asUser(member);await assert.rejects(store);
 await asUser(admin,'admin');await store();
+const tags=async()=> (await db.query('select tags from public.research_posts where id=$1',[post.id])).rows[0].tags;
+assert.deepEqual(await tags(),['Market Outlook']);
+post.tags=['Bogus'];await assert.rejects(store);
+assert.deepEqual(await tags(),['Market Outlook']);
+post.tags=['Technical','Replay'];await store();
+assert.deepEqual(await tags(),['Replay','Technical']);
 assert.equal((await previews()).length,0);
 post.status='published';card.approved=false;await store();
 assert.equal((await previews()).length,0);

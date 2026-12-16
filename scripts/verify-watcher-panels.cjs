@@ -13,7 +13,9 @@ const stub = require("./tradingview-stub.cjs");
     await page.route("https://s3.tradingview.com/external-embedding/*", (r) =>
       r.fulfill({ contentType: "application/javascript", body: stub }),
     );
-    await page.goto((process.env.BASE_URL || "http://localhost:3000")+"/overview");
+    await page.goto(
+      (process.env.BASE_URL || "http://localhost:3000") + "/overview",
+    );
     const open = () => page.locator('[data-view="watcher"]').click();
     await open();
     assert.equal(await page.locator("#symbol-input").count(), 0);
@@ -135,7 +137,7 @@ const stub = require("./tradingview-stub.cjs");
       r.fulfill({ json: { preferences: null, version: 0 } }),
     );
     let locked = false;
-    await page.route("**/api/research?symbol=XAUUSD", (r) =>
+    await page.route("**/api/research?page=0&symbol=XAUUSD", (r) =>
       locked
         ? r.fulfill({ status: 403, json: { error: "Locked" } })
         : r.fulfill({
@@ -143,6 +145,8 @@ const stub = require("./tradingview-stub.cjs");
               posts: [
                 {
                   id: "gold",
+                  instrument: "XAUUSD",
+                  tags: ["Fundamental"],
                   title: "Gold note",
                   kind: "Analysis",
                   published_at: new Date().toISOString(),
@@ -156,6 +160,61 @@ const stub = require("./tradingview-stub.cjs");
     await open();
     await page.getByText("Gold note", { exact: false }).click();
     await page.getByText("Member text").waitFor();
+    const panel = page.locator(".watcher-tools");
+    const filter = panel.getByLabel("Filter by research tag");
+    await page.route("**/api/research?page=0", (r) =>
+      r.fulfill({ json: { posts: [] } }),
+    );
+    await page.route("**/api/research?page=0&tag=Replay", (r) =>
+      r.fulfill({
+        json: {
+          posts: [
+            {
+              id: "btc",
+              instrument: "BTCUSD",
+              title: "Historical test",
+              kind: "Mapping",
+              tags: ["Technical", "Replay"],
+              content: "Replay body",
+              published_at: new Date().toISOString(),
+              version: 2,
+              has_research_chart: true,
+            },
+          ],
+        },
+      }),
+    );
+    await page.route("**/api/research/chart/btc?v=2", (r) =>
+      r.fulfill({
+        contentType: "image/svg+xml",
+        body: '<svg xmlns="http://www.w3.org/2000/svg" width="100" height="60"/>',
+      }),
+    );
+    await panel.getByRole("button", { name: "All Research" }).click();
+    await panel.getByText("No published research yet.").waitFor();
+    await filter.selectOption("Replay");
+    await panel.getByText("Historical test", { exact: false }).click();
+    assert.deepEqual(await panel.locator("[data-tag]").allTextContents(), [
+      "Technical",
+      "Replay",
+    ]);
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 950 });
+      await panel.getByRole("button", { name: /Expand chart/ }).click();
+      await panel
+        .getByRole("dialog")
+        .locator("img")
+        .evaluate((img) => img.decode());
+      await page.keyboard.press("Escape");
+      assert(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+      );
+    }
+    await filter.selectOption("");
+    await panel.getByRole("button", { name: "Selected Symbol" }).click();
+    await panel.getByText("Gold note", { exact: false }).waitFor();
     const chats = [];
     let needsVerification = true;
     await page.route("**/api/watcher/chat", (r) => {

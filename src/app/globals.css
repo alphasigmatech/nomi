@@ -2830,3 +2830,22 @@ header #member {
 .research-key.key-risk { color: #ff898e; }
 .research-key.key-event { color: #ffcb6b; }
 .research-key.key-value { color: #88caff; }
+
+.research-tags, .note-filters { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin:8px 0; min-width:0; }
+.research-tags [data-tag="Technical"] { --tag:#60efba; }
+.research-tags [data-tag="Fundamental"] { --tag:#88caff; }
+.research-tags [data-tag="Economic Event"] { --tag:#ffae6a; }
+.research-tags [data-tag="Market Outlook"] { --tag:#cfa5ff; }
+.research-tags [data-tag="Signal"] { --tag:#ff898e; }
+.research-tags [data-tag="Replay"] { --tag:#cfdae1; }
+.research-tags [data-tag="News"] { --tag:#ffdc74; }
+.research-tags [data-tag] { font:600 11px/1.5 monospace; color:var(--tag); border:1px solid color-mix(in srgb,var(--tag) 36%,transparent); background:color-mix(in srgb,var(--tag) 8%,transparent); padding:3px 7px; margin:0; }
+.research-tags button[aria-pressed=false] { background:transparent; color:var(--muted); border-color:var(--line); }
+.note-filters button, .note-filters select { font-size:12px; padding:7px; width:auto; }
+.note-filters button[aria-pressed=true] { border-color:var(--green); color:var(--green); }
+.note-chart { display:block; padding:0 0 6px; width:100%; color:var(--green); }
+.note-chart img, .note-modal img { display:block; width:100%; }
+.note-modal { background:#0b1114; border:1px solid var(--line); padding:8px; width:min(96vw,1400px); max-height:94dvh; margin:auto; }
+.note-modal::backdrop { background:#000c; }
+.note-modal button { position:sticky; top:0; display:block; margin:0 0 6px auto; }
+.note-modal img { min-width:720px; }

@@ -1,3 +1,4 @@
+import { researchTags } from "../../../features/research/tags";
 import { z } from "zod";
 import { blankCard } from "../../../features/research/card";
 import {
@@ -27,6 +28,16 @@ export async function GET(request: Request) {
     const symbol = params.get("symbol")?.toUpperCase();
     if (symbol && !/^[A-Z0-9._!/-]{1,80}$/.test(symbol))
       throw new MemberError("Invalid instrument.", 400);
+    const page = Number(params.get("page") ?? 0);
+    const watcher = !admin && params.has("page");
+    const tag = params.get("tag");
+    if (
+      !Number.isSafeInteger(page) ||
+      page < 0 ||
+      page > 100000 ||
+      (tag && !researchTags.some((t) => t === tag))
+    )
+      throw new MemberError("Invalid research filter.", 400);
     let query = client
       .from("research_posts")
       .select(
@@ -34,8 +45,13 @@ export async function GET(request: Request) {
           ? "*,research_cards(revision,summary,sentiment,timeframe,approved,featured,public_chart,has_chart)"
           : "*,has_research_chart",
       )
-      .order(symbol ? "published_at" : "updated_at", { ascending: false })
-      .limit(symbol ? 5 : 100);
+      .order(symbol || watcher ? "published_at" : "updated_at", {
+        ascending: false,
+      })
+      .order("id", { ascending: false });
+    if (watcher) query = query.range(page * 10, page * 10 + 10);
+    else query = query.limit(symbol ? 5 : 100);
+    if (tag) query = query.contains("tags", [tag]);
     if (symbol)
       query = query.or(
         `instrument.ilike.${symbol},instrument.ilike.*:${symbol}`,
@@ -53,6 +69,8 @@ export async function GET(request: Request) {
     }
     const { data, error } = await query;
     if (error) throw error;
+    if (watcher)
+      return response({ posts: data.slice(0, 10), more: data.length > 10 });
     if (!admin) return response({ posts: data });
     return response({
       posts: data.map((row: any) => {
@@ -96,6 +114,13 @@ export async function POST(request: Request) {
         "Complete all research fields within their limits.",
         400,
       );
+    const tags = z
+      .array(z.enum(researchTags))
+      .min(1)
+      .max(7)
+      .optional()
+      .safeParse(p.tags);
+    if (!tags.success) throw new MemberError("Invalid research tags.", 400);
     const card = z
       .object({
         summary: z.string().trim().max(1600),
@@ -125,6 +150,7 @@ export async function POST(request: Request) {
         category: p.category,
         instrument: p.instrument,
         kind: p.kind,
+        ...(tags.data ? { tags: tags.data } : {}),
         content: p.content,
         status: p.status,
       },

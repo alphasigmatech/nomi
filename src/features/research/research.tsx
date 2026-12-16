@@ -1,4 +1,5 @@
 "use client";
+import { ResearchTags, researchTags } from "./tags";
 import { ResearchText } from "./research-text";
 import { Automation } from "./automation";
 import { researchPath } from "./short-link";
@@ -10,6 +11,7 @@ import { memberAPI, useMember, APIError } from "../member/member-provider";
 import { blankCard, type Card } from "./card";
 import { CardEditor } from "./card-editor";
 type Post = {
+  tags?: string[];
   card?: Card;
   has_research_chart?: boolean;
   id: string;
@@ -54,6 +56,7 @@ function Article({ post }: { post: Draft }) {
       <div className="eyebrow">
         {post.category} / {post.instrument} / {post.kind}
       </div>
+      <ResearchTags tags={post.tags} />
       <h1>{post.title || "Untitled research"}</h1>
       {post.card && (
         <>
@@ -65,7 +68,9 @@ function Article({ post }: { post: Draft }) {
             {post.card.featured ? "· FEATURED" : ""}
           </div>
           <p className="research-copy">
-            <ResearchText>{post.card.summary || "No public summary"}</ResearchText>
+            <ResearchText>
+              {post.card.summary || "No public summary"}
+            </ResearchText>
           </p>
         </>
       )}
@@ -90,7 +95,9 @@ function Article({ post }: { post: Draft }) {
       )}
       <div className="eyebrow">MEMBER RESEARCH</div>
       <div className="research-copy">
-        <ResearchText>{post.content || "Your research preview appears here."}</ResearchText>
+        <ResearchText>
+          {post.content || "Your research preview appears here."}
+        </ResearchText>
       </div>
     </article>
   );
@@ -346,6 +353,7 @@ function Hub() {
                           {p.category} / {p.instrument} / {p.kind}
                         </span>
                         <strong>{p.title}</strong>
+                        <ResearchTags tags={p.tags} />
                         <small>
                           Published {date(p.published_at)} · Updated{" "}
                           {date(p.updated_at)}
@@ -808,6 +816,36 @@ export function ResearchPublisher() {
                         onChange={(e) => change("instrument", e.target.value)}
                       />
                     </label>
+                    <fieldset className="research-tags">
+                      <legend>Research tags · select one or more</legend>
+                      {researchTags.map((tag) => {
+                        const selected = draft.tags ?? [];
+                        const active = selected.includes(tag);
+                        return (
+                          <button
+                            type="button"
+                            key={tag}
+                            data-tag={tag}
+                            aria-pressed={active}
+                            onClick={() => {
+                              const tags = active
+                                ? selected.filter((t) => t !== tag)
+                                : [...selected, tag];
+                              setDraft({
+                                ...draft,
+                                tags: tags.length ? tags : undefined,
+                              });
+                              setDirty(true);
+                            }}
+                          >
+                            {tag}
+                          </button>
+                        );
+                      })}
+                      {!draft.tags?.length && (
+                        <small>Automatic tags on save</small>
+                      )}
+                    </fieldset>
                     <CardEditor
                       card={draft.card ?? blankCard}
                       patch={patch}
