@@ -18,6 +18,8 @@ export type Feed = {
   series: Record<string, Bar[]>;
 };
 export const windows = [
+  [300, 1, "5m → 5m"],
+  [900, 1, "15m → 15m"],
   [900, 4, "15m → 1h"],
   [3600, 4, "1h → 4h"],
   [14400, 6, "4h → 1d"],

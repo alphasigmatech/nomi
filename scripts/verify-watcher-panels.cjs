@@ -136,6 +136,33 @@ const stub = require("./tradingview-stub.cjs");
     await page.route("**/api/member/preferences", (r) =>
       r.fulfill({ json: { preferences: null, version: 0 } }),
     );
+    await page.route("**/api/predictions?symbol=XAUUSD", (r) =>
+      r.fulfill({
+        json: {
+          now: Date.now(),
+          online: false,
+          rows: ["M5", "M15", "1H", "4H", "1D", "1W"].map((horizon) => ({
+            horizon,
+            model: null,
+            call:
+              horizon === "M5"
+                ? {
+                    title: "Gold forecast",
+                    id: "test",
+                    published_at: new Date().toISOString(),
+                    forecast: {
+                      direction: "Bullish",
+                      horizon,
+                      entry: 100,
+                      target: 105,
+                      invalidation: 95,
+                    },
+                  }
+                : null,
+          })),
+        },
+      }),
+    );
     let locked = false;
     await page.route("**/api/research?page=0&symbol=XAUUSD", (r) =>
       locked
@@ -161,6 +188,11 @@ const stub = require("./tradingview-stub.cjs");
     await page.getByText("Gold note", { exact: false }).click();
     await page.getByText("Member text").waitFor();
     const panel = page.locator(".watcher-tools");
+    await panel.getByRole("button", { name: /M5 Bullish/ }).click();
+    await panel.getByText("Target 105").waitFor();
+    await panel.getByRole("button", { name: /M15/ }).click();
+    await panel.getByText("No active research call for M15.").waitFor();
+    assert.equal(await panel.locator("button.prediction-row").count(), 6);
     const filter = panel.getByLabel("Filter by research tag");
     await page.route("**/api/research?page=0", (r) =>
       r.fulfill({ json: { posts: [] } }),

@@ -1,3 +1,4 @@
+import { periods, levelsValid } from "../../../features/research/forecast";
 import { researchTags } from "../../../features/research/tags";
 import { z } from "zod";
 import { blankCard } from "../../../features/research/card";
@@ -121,6 +122,32 @@ export async function POST(request: Request) {
       .optional()
       .safeParse(p.tags);
     if (!tags.success) throw new MemberError("Invalid research tags.", 400);
+    const price = z.number().positive().finite().optional();
+    const call = z
+      .strictObject({
+        horizon: z.enum(
+          Object.keys(periods) as [
+            keyof typeof periods,
+            ...(keyof typeof periods)[],
+          ],
+        ),
+        direction: z.enum(["Bullish", "Bearish"]),
+        entry: price,
+        target: price,
+        invalidation: price,
+      })
+      .refine(levelsValid)
+      .nullish()
+      .safeParse(p.forecast);
+    if (
+      !call.success ||
+      (call.data &&
+        (tags.data?.includes("Replay") || /\breplay\b/i.test(p.title)))
+    )
+      throw new MemberError(
+        "Check prediction levels and direction. Replays cannot issue predictions.",
+        400,
+      );
     const card = z
       .object({
         summary: z.string().trim().max(1600),
@@ -150,6 +177,7 @@ export async function POST(request: Request) {
         category: p.category,
         instrument: p.instrument,
         kind: p.kind,
+        forecast: call.data,
         ...(tags.data ? { tags: tags.data } : {}),
         content: p.content,
         status: p.status,

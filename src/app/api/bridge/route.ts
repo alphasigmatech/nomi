@@ -25,6 +25,7 @@ const schema = z.discriminatedUnion("kind", [
     kind: z.literal("bars"),
     symbol: z.enum(symbols),
     period: z.union([
+      z.literal(300),
       z.literal(900),
       z.literal(3600),
       z.literal(14400),

@@ -10,7 +10,10 @@ import { AccountShell } from "../member/account-page";
 import { memberAPI, useMember, APIError } from "../member/member-provider";
 import { blankCard, type Card } from "./card";
 import { CardEditor } from "./card-editor";
+import type { Forecast } from "./forecast";
+import { ForecastView, ForecastEditor } from "./forecast-view";
 type Post = {
+  forecast?: Forecast | null;
   tags?: string[];
   card?: Card;
   has_research_chart?: boolean;
@@ -27,6 +30,7 @@ type Post = {
 };
 type Draft = Omit<Post, "id" | "updated_at" | "published_at"> & {
   id: string | null;
+  published_at?: string | null;
 };
 const categories = ["Forex", "Commodities", "Stocks", "Crypto"];
 const kinds = ["Analysis", "Signal", "Mapping"];
@@ -57,6 +61,9 @@ function Article({ post }: { post: Draft }) {
         {post.category} / {post.instrument} / {post.kind}
       </div>
       <ResearchTags tags={post.tags} />
+      {post.forecast && (
+        <ForecastView call={post.forecast} issued={post.published_at} />
+      )}
       <h1>{post.title || "Untitled research"}</h1>
       {post.card && (
         <>
@@ -846,6 +853,15 @@ export function ResearchPublisher() {
                         <small>Automatic tags on save</small>
                       )}
                     </fieldset>
+                    <ForecastEditor
+                      value={draft.forecast}
+                      locked={!!draft.published_at}
+                      replay={!!draft.tags?.includes("Replay")}
+                      change={(forecast) => {
+                        setDraft({ ...draft, forecast });
+                        setDirty(true);
+                      }}
+                    />
                     <CardEditor
                       card={draft.card ?? blankCard}
                       patch={patch}

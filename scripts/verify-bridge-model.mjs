@@ -38,5 +38,5 @@ for (const [period, steps] of windows) {
   );
 }
 console.log(
-  "PASS seven technical horizons, validation thresholds, stale and sparse feeds",
+  "PASS nine technical horizons, validation thresholds, stale and sparse feeds",
 );

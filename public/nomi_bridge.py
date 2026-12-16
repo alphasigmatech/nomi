@@ -11,7 +11,7 @@ from urllib import request, error
 
 URL = "https://nomi-pied.vercel.app/api/bridge"
 SYMBOLS = ("XAUUSD", "EURUSD", "GBPUSD", "USDJPY", "BTCUSD", "XAGUSD", "USOIL")
-FRAMES = {900:"M15",3600:"H1",14400:"H4",86400:"D1",604800:"W1"}
+FRAMES = {300:"M5",900:"M15",3600:"H1",14400:"H4",86400:"D1",604800:"W1"}
 
 
 class NoRedirect(request.HTTPRedirectHandler):

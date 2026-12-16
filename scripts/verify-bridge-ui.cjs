@@ -93,7 +93,7 @@ const base = process.env.BASE_URL || "http://localhost:3000",
         paired = true;
         offline = false;
         await click("Refresh");
-        await p.getByText("MT5 connected").waitFor();
+        await p.getByText("MT5 connected",{exact:true}).waitFor();
         await p.getByText("Collecting validation data").waitFor();
         assert.ok(
           await p.evaluate(

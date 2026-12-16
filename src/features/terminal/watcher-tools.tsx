@@ -1,3 +1,4 @@
+import { Predictions } from "./predictions";
 import { researchTags, ResearchTags } from "../research/tags";
 import { ResearchText } from "../research/research-text";
 import Link from "next/link";
@@ -128,6 +129,7 @@ function Research({
     );
   return (
     <>
+      <Predictions symbol={symbol} />
       <div className="note-filters">
         <button
           aria-pressed={!all}

@@ -22,6 +22,7 @@ jobs:
           node scripts/verify-intelligence-data.mjs
           node scripts/verify-bias.mjs
           node scripts/verify-validation.mjs
+          node scripts/verify-predictions.mjs
           node scripts/verify-events.mjs
           node scripts/verify-automation.mjs
           node scripts/verify-consensus.mjs

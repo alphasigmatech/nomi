@@ -24,6 +24,7 @@ async function login(id, oauth = false) {
   await db.exec("set role authenticated");
 }
 await migrate("202612150001_market_bridge");
+await migrate("202612160004_scalping");
 const control = async (action) =>
   (await db.query("select nomi_bridge_admin($1) result", [action])).rows[0]
     .result;
@@ -63,6 +64,7 @@ const packet = {
   bars: [[3600, 2, 4, 1, 3, 13]],
 };
 await push(packet);
+await push({...packet,period:300});
 await push(packet);
 await assert.rejects(() => push({ ...packet, bars: [[3600, 2, 2, 1, 3, 13]] }));
 await assert.rejects(() =>

@@ -2849,3 +2849,17 @@ header #member {
 .note-modal::backdrop { background:#000c; }
 .note-modal button { position:sticky; top:0; display:block; margin:0 0 6px auto; }
 .note-modal img { min-width:720px; }
+
+.outlook-grid { border-bottom:1px solid var(--line); padding-bottom:12px; margin-bottom:12px; }
+.outlook-grid strong { font-size:12px; text-transform:uppercase; letter-spacing:.04em; }
+.outlook-grid small,.call-editor small,.call-line small { color:var(--muted); }
+.outlook-grid .prediction-row { width:100%; display:grid; grid-template-columns: .85fr 1fr 1fr .8fr; padding:7px 2px; text-align:left; font-size:12px; color:inherit; border:0; border-bottom:1px solid var(--line); background:transparent; }
+.outlook-grid div.prediction-row { color:var(--muted);font-size:11px; }
+.outlook-grid .prediction-row span:last-child { text-align:right; }
+.outlook-grid button.prediction-row:is(:hover,[aria-expanded=true]) { background:#132d26; }
+.prediction-detail { padding:10px; background:#0b1214; overflow-wrap:anywhere; }
+.call-line { display:flex; flex-wrap:wrap; gap:6px 12px; margin:8px 0; }
+.call-up {color:#60efba}
+.call-down {color:#ff898e}
+.call-editor { display:grid; gap:10px; grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr)); min-width:0; }
+.call-editor small {grid-column:1/-1}
