@@ -29,6 +29,7 @@ const stub = require("./tradingview-stub.cjs");
       );
       await page.reload();
       await open();
+      await page.locator(".watcher-card-grid").waitFor();
     };
     await seed([{ symbol: "FX:EURUSD", category: "Forex" }]);
     assert.equal(await page.locator("#detail h2").textContent(), "FX:EURUSD");

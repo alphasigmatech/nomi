@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { categories, type Category, type WatchItem } from "./watcher-model";
 
-import { WatchQuoteCells, type WatchQuote } from "./watch-quote";
 import { useMember } from "../member/member-provider";
 
 type Instrument = { name: string; symbol: string };
@@ -77,7 +76,6 @@ function MarketCard({
   loaded,
   onToggleStar,
   onOpenChart,
-  quote,
   compact = false,
   selected = false,
   reorderHandle,
@@ -86,7 +84,6 @@ function MarketCard({
   category: Category;
   starred: boolean;
   compact?: boolean;
-  quote?: WatchQuote;
   selected?: boolean;
   reorderHandle?: ReactNode;
 } & Omit<MarketCardActions, "items">) {
@@ -148,7 +145,7 @@ function MarketCard({
       container.replaceChildren();
     };
   }, [instrument.symbol, instrument.name, attempt, compact]);
-  const [, ticker] = instrument.symbol.split(":");
+  const [feed, ticker] = instrument.symbol.split(":");
   return (
     <article
       className={`market-card${selected ? " selected" : ""}`}
@@ -156,9 +153,6 @@ function MarketCard({
     >
       <button
         className="market-card-open"
-        title={
-          compact ? instrument.symbol + " · " + instrument.name : undefined
-        }
         data-symbol={instrument.symbol}
         aria-current={selected ? "true" : undefined}
         aria-label={`Open ${instrument.symbol} chart`}
@@ -169,7 +163,12 @@ function MarketCard({
         {compact ? (
           <>
             <b title={instrument.symbol}>{ticker}</b>
-            <WatchQuoteCells quote={quote} />
+            <span title={instrument.name}>
+              {instrument.name === instrument.symbol
+                ? category
+                : instrument.name}
+            </span>
+            <small title={feed}>{feed}</small>
           </>
         ) : (
           <>
@@ -302,11 +301,9 @@ export function WatcherCards({
   selected,
   onReorder,
   compact,
-  quotes,
   ...actions
 }: MarketCardActions & {
   compact: boolean;
-  quotes?: ReadonlyMap<string, WatchQuote>;
   selected: string | null;
   onReorder: (source: string, target: string) => void;
 }) {
@@ -347,9 +344,8 @@ export function WatcherCards({
         <div className="watch-row watch-columns">
           <span />
           <span>Symbol</span>
-          <span title="Intraday prices">Trend</span>
-          <span title="Latest available price">Last</span>
-          <span title="Change from previous close">Chg %</span>
+          <span>Instrument</span>
+          <span>Feed</span>
         </div>
       )}
       <span className="watcher-order-status" role="status">
@@ -457,7 +453,6 @@ export function WatcherCards({
                 <MarketCard
                   key={compact ? "list" : "card"}
                   compact={compact}
-                  quote={quotes?.get(item.symbol)}
                   instrument={
                     instruments[item.category].find(
                       (instrument) => instrument.symbol === item.symbol,
@@ -556,11 +551,6 @@ export function WatcherCards({
           ];
         })}
       </div>
-      {compact && !quotes && (
-        <p className="watch-feed-note">
-          — No list feed connected. See Cards for prices.
-        </p>
-      )}
     </>
   );
 }

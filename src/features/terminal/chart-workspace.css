@@ -452,11 +452,10 @@ main.watcher-layout .watcher-filters :is(input, select),
 .watch-row {
   display: grid;
   align-items: center;
-  grid-template-columns: 26px minmax(56px, 1fr) minmax(36px, 0.9fr) minmax(
-      54px,
-      1.1fr
-    ) minmax(47px, 0.9fr) 28px;
-  font-variant-numeric: tabular-nums;
+  grid-template-columns: 26px minmax(68px, 1fr) minmax(60px, 1.6fr) minmax(
+      48px,
+      0.8fr
+    ) 30px;
   gap: 4px;
   padding-right: 4px;
   min-height: 38px;
@@ -476,10 +475,7 @@ main.watcher-layout .watcher-filters :is(input, select),
   font-size: 11px;
   color: #a5b4bd;
 }
-.watch-row > :nth-child(3) {
-  text-align: center;
-}
-.watch-row > :is(:nth-child(4), :nth-child(5)) {
+.watch-row :nth-child(4) {
   text-align: right;
 }
 .watch-row .market-card-star {
@@ -534,25 +530,4 @@ main.watcher-layout .watcher-filters :is(input, select),
   .watch-row:not(.watch-columns) {
     min-height: 44px;
   }
-}
-
-.watch-feed-note {
-  color: var(--muted);
-  font-size: 10px;
-  line-height: 1.4;
-  margin: 0;
-  padding: 6px 10px;
-  background: #101618;
-  border-bottom: 1px solid var(--line);
-}
-.watch-spark {
-  display: block;
-  width: 100%;
-  height: 18px;
-}
-.watch-row [data-direction="up"] {
-  color: var(--green);
-}
-.watch-row [data-direction="down"] {
-  color: #ff656e;
 }

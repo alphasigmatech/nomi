@@ -44,16 +44,14 @@ const base = process.env.BASE_URL || "http://localhost:3000",
     assert.deepEqual(await headers.allTextContents(), [
       "",
       "Symbol",
-      "Trend",
-      "Last",
-      "Chg %",
+      "Instrument",
+      "Feed",
     ]);
-    assert.deepEqual(await rows.first().locator("span").allTextContents(), [
-      "—",
-      "—",
-      "—",
-    ]);
-    await p.locator(".watch-feed-note").waitFor();
+    assert.deepEqual(
+      await rows.first().locator("b,span,small").allTextContents(),
+      ["GBPUSD", "British Pound / US Dollar", "FX"],
+    );
+    assert.equal(await p.locator(".watch-feed-note").count(), 0);
     const active = p.locator(".market-card.selected");
     assert.equal(await active.getAttribute("data-market-symbol"), "FX:GBPUSD");
     assert.equal(await p.locator(".watcher-card-grid iframe").count(), 0);
@@ -64,7 +62,7 @@ const base = process.env.BASE_URL || "http://localhost:3000",
       );
       const cells = await rows
         .first()
-        .locator("b,span")
+        .locator("b,span,small")
         .evaluateAll((nodes) =>
           nodes.map((n) => n.getBoundingClientRect().left),
         );
