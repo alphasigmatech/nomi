@@ -1,4 +1,5 @@
 "use client";
+import { Automation } from "./automation";
 import { researchPath } from "./short-link";
 import { Engagement } from "./engagement";
 import Link from "next/link";
@@ -697,6 +698,7 @@ export function ResearchPublisher() {
               {message}
             </p>
           )}
+          <Automation />
           <div className="research-workspace">
             <section className="panel">
               <h2>

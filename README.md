@@ -290,3 +290,13 @@ Bias history shows the latest shared reading and up to eight changes or sampling
 Administrators can use [Data Bridge](/admin/bridge) with the [Windows connector](public/nomi_bridge.py). For an independent deployment, apply `supabase/migrations/202612150001_market_bridge.sql` after member setup and set the Python URL to the trusted HTTPS deployment before pairing. No service-role key is required. View the [setup and verification checklist](docs/setup/data-bridge.md).
 
 Only the paired owner can review broker data. The previous statement about prices staying in memory applies to file imports. Opting into the bridge stores quotes and closed bars in a private Supabase schema. The public bias archive and guest dashboards never receive these prices.
+
+### Scheduled XAUUSD research
+
+Apply the two 20261216 migrations in order. Before deploying to another domain, change the fixed HTTPS worker URL in the scheduler migration. Supabase Cron and pg_net run every 15 minutes. The job starts paused. A database owner can run `select nomi_editor.dispatch(true)` while paused for a nonpublishing connection test. The admin publisher at /research/admin controls automatic publication, session and release schedules, and public summary visibility. Changes affect future jobs. Archive an existing report through the publisher.
+
+The worker uses the Vercel AI Gateway and official Treasury, BLS and BEA inputs. A typed model decision selects a constrained yield thesis and risk. Nomi renders the facts and scenario language. Stale yields, rejected model outputs and gateway failures skip publication and can retry within the window. No broker credentials, private MT5 data or member records are sent to the model. Summaries use macro facts only. Full reports use existing premium access rules.
+
+Session windows start at 07:00 local time in Kuala Lumpur, London and New York on weekdays, plus Sunday 20:00 Kuala Lumpur. Event windows start 24 hours and one hour before supported releases. CPI and payroll updates require a verified previous-month observation within 12 hours of release. Historical gold returns, consensus surprise probabilities, trading signals and chart overlays are outside this pilot. Direction scoring uses the first available later-dated Treasury observation received within five observation-date days, excluding uncertain calls. Repeated outlooks may be correlated.
+
+Run `node scripts/verify-automation.mjs` with Node 24. This exercises the schedule and publication transaction in PGlite with stubbed cron and HTTP transport.
