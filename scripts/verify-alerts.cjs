@@ -13,6 +13,13 @@ const base = process.env.BASE_URL || "http://localhost:3000",
   });
   try {
     const p = await b.newPage();
+    // The inbox now opens over market pages. Isolate third-party frames only.
+    await p.route("https://s3.tradingview.com/external-embedding/*", (r) =>
+      r.fulfill({
+        contentType: "application/javascript",
+        body: require("./tradingview-stub.cjs"),
+      }),
+    );
     p.setDefaultTimeout(live ? 22000 : 7000);
     const errors = [];
     p.on("pageerror", (e) => errors.push(e.message));
