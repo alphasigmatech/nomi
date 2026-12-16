@@ -28,6 +28,7 @@ const stub = require("./tradingview-stub.cjs");
     const reopen = async () => {
       await p.reload();
       await p.locator('[data-view="watcher"]').click();
+      await p.locator(".watcher-card-grid").waitFor();
     };
     await reopen();
     const order = () =>

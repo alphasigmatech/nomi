@@ -62,6 +62,7 @@ const stub = require("./tradingview-stub.cjs");
     assert.equal(await p.locator("#detail h2").textContent(), chart);
     await p.reload();
     await p.locator('[data-view="watcher"]').click();
+    await p.locator(".watcher-card-grid").waitFor();
     assert.deepEqual(await saved(), await order());
     await drag("FX:GBPUSD", "OANDA:XAUUSD");
     assert.deepEqual(await saved(), [

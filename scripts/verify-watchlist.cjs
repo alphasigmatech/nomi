@@ -40,11 +40,35 @@ const base = process.env.BASE_URL || "http://localhost:3000",
     await add("GBPUSD");
     await rows.nth(1).waitFor();
     assert.equal(await rows.count(), 2);
+    const headers = p.locator(".watch-columns span");
+    assert.deepEqual(await headers.allTextContents(), [
+      "",
+      "Symbol",
+      "Trend",
+      "Last",
+      "Chg %",
+    ]);
+    assert.deepEqual(await rows.first().locator("span").allTextContents(), [
+      "—",
+      "—",
+      "—",
+    ]);
+    await p.locator(".watch-feed-note").waitFor();
     const active = p.locator(".market-card.selected");
     assert.equal(await active.getAttribute("data-market-symbol"), "FX:GBPUSD");
     assert.equal(await p.locator(".watcher-card-grid iframe").count(), 0);
-    for (const width of [1440, 1024, 375]) {
+    for (const width of [1440, 1024, 375, 320]) {
       await p.setViewportSize({ width, height: 880 });
+      const columns = await headers.evaluateAll((nodes) =>
+        nodes.slice(1).map((n) => n.getBoundingClientRect().left),
+      );
+      const cells = await rows
+        .first()
+        .locator("b,span")
+        .evaluateAll((nodes) =>
+          nodes.map((n) => n.getBoundingClientRect().left),
+        );
+      assert.deepEqual(cells, columns);
       assert.ok((await rows.first().boundingBox()).height <= 46);
       assert(
         await p
@@ -55,6 +79,7 @@ const base = process.env.BASE_URL || "http://localhost:3000",
     await click("Open OANDA:XAUUSD chart");
     await p.locator('[data-chart-symbol="OANDA:XAUUSD"]').waitFor();
     await click("Cards");
+    assert.equal(await headers.count(), 0);
     await p.locator(".watcher-card-grid iframe").nth(1).waitFor();
     assert.equal(
       await active.getAttribute("data-market-symbol"),
