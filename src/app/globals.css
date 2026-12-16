@@ -2824,3 +2824,9 @@ header #member {
  .desk h1 {margin-bottom:16px;}
 }
 .section-nav :focus-visible,header a:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+
+.research-key { font-weight: 700; }
+.research-key.key-positive { color: #60efba; }
+.research-key.key-risk { color: #ff898e; }
+.research-key.key-event { color: #ffcb6b; }
+.research-key.key-value { color: #88caff; }

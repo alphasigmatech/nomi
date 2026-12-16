@@ -1,4 +1,5 @@
 "use client";
+import { ResearchText } from "./research-text";
 import { Automation } from "./automation";
 import { researchPath } from "./short-link";
 import { Engagement } from "./engagement";
@@ -64,7 +65,7 @@ function Article({ post }: { post: Draft }) {
             {post.card.featured ? "· FEATURED" : ""}
           </div>
           <p className="research-copy">
-            {post.card.summary || "No public summary"}
+            <ResearchText>{post.card.summary || "No public summary"}</ResearchText>
           </p>
         </>
       )}
@@ -89,7 +90,7 @@ function Article({ post }: { post: Draft }) {
       )}
       <div className="eyebrow">MEMBER RESEARCH</div>
       <div className="research-copy">
-        {post.content || "Your research preview appears here."}
+        <ResearchText>{post.content || "Your research preview appears here."}</ResearchText>
       </div>
     </article>
   );

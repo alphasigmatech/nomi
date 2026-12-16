@@ -1,4 +1,5 @@
 "use client";
+import { ResearchText } from "./research-text";
 import { shareLinks } from "./share-text";
 import Link from "next/link";
 import { useState, useEffect } from "react";
@@ -32,7 +33,7 @@ function Story({ post: p, full = false }: { post: Preview; full?: boolean }) {
       </div>
       {full ? <h1>{p.title}</h1> : <h3>{p.title}</h3>}
       <small>NOMI RESEARCH　/　{date(p.published_at)}</small>
-      <p>{p.summary}</p>
+      <p><ResearchText>{p.summary}</ResearchText></p>
       {p.has_chart && (
         <img
           loading="lazy"
@@ -299,7 +300,7 @@ function MemberText({ id, publicChart }: { id: string; publicChart: boolean }) {
       {result.has_research_chart && !publicChart && (
         <img src={"/api/research/chart/" + id} alt="Member chart" />
       )}
-      <div className="research-copy">{result.content}</div>
+      <div className="research-copy"><ResearchText>{result.content}</ResearchText></div>
     </section>
   );
 }

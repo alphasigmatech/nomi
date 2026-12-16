@@ -1,3 +1,4 @@
+import { ResearchText } from "../research/research-text";
 import Link from "next/link";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { memberAPI, APIError, useMember } from "../member/member-provider";
@@ -96,7 +97,7 @@ function Research({
               </span>{" "}
               {note.title}
             </summary>
-            <div className="research-copy">{note.content}</div>
+            <div className="research-copy"><ResearchText>{note.content}</ResearchText></div>
           </details>
         ))
       )}
