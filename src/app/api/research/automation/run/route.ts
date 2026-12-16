@@ -8,6 +8,7 @@ import {
   MemberError,
 } from "../../../../../server/member/supabase";
 import {
+  localOutlook,
   compose,
   schedule,
   evidence,
@@ -20,6 +21,7 @@ import {
   type Agency,
 } from "../../../../../server/event-calendar";
 import { GET as context } from "../../../context/route";
+import { realYields } from "../../../../../server/official-data";
 export const maxDuration = 60;
 
 const calendars: CalendarSource[] = (Object.keys(schedules) as Agency[]).map(
@@ -64,7 +66,14 @@ async function analyse(slot: Slot, inputs: ReturnType<typeof evidence>) {
       ],
     }),
   });
-  if (!r.ok) throw Error("gateway " + r.status);
+  if (!r.ok) {
+    if (
+      r.status === 403 &&
+      (await r.text()).includes("customer_verification_required")
+    )
+      throw Error("gateway verification");
+    throw Error("gateway " + r.status);
+  }
   return JSON.parse((await r.json()).choices[0].message.content);
 }
 
@@ -99,6 +108,22 @@ export async function POST(request: Request) {
         messages.push(Object.keys(schedules)[i] + " schedule unavailable");
         return [];
       });
+      if (job.events && feeds[0]?.status === "rejected") {
+        try {
+          const r = await fetch(
+            "https://raw.githubusercontent.com/alphasigmatech/nomi/research-calendar/calendar.json",
+            { cache: "no-store", signal: AbortSignal.timeout(4500) },
+          );
+          const snapshot = await r.json();
+          const age = Date.now() - snapshot.checkedAt;
+          if (!r.ok || !Number.isFinite(age) || age < 0 || age > 6 * 3600000)
+            throw Error();
+          events.push(...parseCalendar(snapshot.raw, "BLS"));
+          messages[0] = "BLS via verified calendar cache";
+        } catch {
+          /* Leave BLS unavailable and continue with independent sources. */
+        }
+      }
       const slots = schedule(now, events, job.sessions, inputs.metrics).filter(
         (s) => !job.recent.includes(s.key),
       );
@@ -108,17 +133,47 @@ export async function POST(request: Request) {
           label: "Connection check",
           expires: now + 60000,
         });
+      let history: Promise<ReturnType<typeof localOutlook>> | undefined;
+      async function fallback() {
+        const year = Number(inputs.latest.date.slice(0, 4));
+        const rows = await Promise.all(
+          [year, year - 1].map(async (y) => {
+            const r = await fetch(
+              "https://home.treasury.gov/resource-center/data-chart-center/interest-rates/pages/xml?data=daily_treasury_real_yield_curve&field_tdr_date_value=" +
+                y,
+              {
+                next: { revalidate: 21600 },
+                signal: AbortSignal.timeout(6500),
+              },
+            );
+            return r.ok
+              ? realYields(await r.text(), inputs.latest.date, 260)
+              : [];
+          }),
+        );
+        return localOutlook(rows.flat().slice(0, 260), inputs);
+      }
       await Promise.all(
         slots.slice(0, 6).map(async (slot) => {
           try {
-            const post = compose(
-              slot,
-              inputs,
-              await analyse(slot, inputs),
-              Date.now(),
-            );
+            let local = false;
+            const analysis = await analyse(slot, inputs).catch((e) => {
+              if (!(e instanceof Error) || !e.message.startsWith("gateway"))
+                throw e;
+              messages.push(e.message + " · using local model");
+              local = true;
+              return (history ??= fallback());
+            });
+            const post = compose(slot, inputs, analysis, Date.now());
+            if (local)
+              post.content +=
+                "\n\nLocal model · 25 historical Treasury patterns nearest to the last three daily yield changes. A weak vote gives an uncertain outlook. Experimental, with no calibrated probability.";
             if (job.enabled) posts.push(post);
-            else messages.push("AI and Treasury checks passed");
+            else
+              messages.push(
+                (local ? "Local model" : "AI Gateway") +
+                  " and Treasury checks passed",
+              );
           } catch (e) {
             const reason =
               e instanceof Error && /^gateway( \d{3})?$/.test(e.message)

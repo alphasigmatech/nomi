@@ -1,7 +1,12 @@
 import { PGlite } from "@electric-sql/pglite";
 import { readFile } from "node:fs/promises";
 import assert from "node:assert/strict";
-import { schedule, evidence, compose } from "../src/server/research-engine.ts";
+import {
+  schedule,
+  evidence,
+  compose,
+  localOutlook,
+} from "../src/server/research-engine.ts";
 const now = Date.parse("2026-07-06T11:15Z");
 const release = {
   title: "Consumer Price Index",
@@ -144,4 +149,18 @@ await assert.rejects(() => finish(pending));
 await db.close();
 console.log(
   "PASS schedule, freshness, scenarios, release verification, role isolation, atomic publication, duplicate and pause guards",
+);
+const history = Array.from({ length: 120 }, (_, i) => ({
+  date: new Date(Date.parse("2026-07-03") - i * 86400000)
+    .toISOString()
+    .slice(0, 10),
+  value: 2 - i * 0.02,
+}));
+assert.equal(localOutlook(history, input).yields, "higher");
+assert.throws(() => localOutlook(history.slice(0, 8), input));
+assert.throws(() => localOutlook(history.slice(1), input));
+const flat = history.map((r) => ({ ...r, value: 2 }));
+assert.equal(
+  localOutlook(flat, { latest: flat[0], prior: flat[1], metrics: [] }).yields,
+  "uncertain",
 );

@@ -1,0 +1,31 @@
+name: Refresh official research calendar
+on:
+  schedule:
+    - cron: '8 */3 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency: nomi-calendar
+jobs:
+  calendar:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Save verified public BLS calendar separately from app builds
+        run: |
+          set -eu
+          node scripts/refresh-release-calendar.mjs "$RUNNER_TEMP/calendar.json"
+          blob=$(git hash-object -w "$RUNNER_TEMP/calendar.json")
+          config=$(printf '{"git":{"deploymentEnabled":false}}' | git hash-object -w --stdin)
+          tree=$(printf "100644 blob %s\tcalendar.json\n100644 blob %s\tvercel.json\n" "$blob" "$config" | git mktree)
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          parent=()
+          if git fetch origin refs/heads/research-calendar; then parent=(-p FETCH_HEAD); fi
+          next=$(git commit-tree "$tree" "${parent[@]}" -m 'Refresh official BLS calendar')
+          git push origin "$next:refs/heads/research-calendar"

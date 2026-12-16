@@ -255,3 +255,45 @@ export function compose(
     forecast: choice.yields,
   };
 }
+
+// A conservative nearest-neighbour baseline for gateway outages. Only closed
+// historical examples with a known subsequent move can vote.
+export function localOutlook(rows: ContextData["real"], inputs: Evidence) {
+  if (
+    !rows ||
+    rows.length < 100 ||
+    rows[0].date !== inputs.latest.date ||
+    rows[0].value !== inputs.latest.value ||
+    rows[1].date !== inputs.prior.date ||
+    rows[1].value !== inputs.prior.value
+  )
+    throw Error("Insufficient matching history");
+  const moves = rows
+    .slice(1)
+    .map((o, i) => Math.round(100 * (rows[i].value - o.value)));
+  const peers = moves
+    .slice(4, -2)
+    .map((_, n) => {
+      const i = n + 4;
+      return {
+        distance: [0, 1, 2].reduce(
+          (sum, j) => sum + (moves[j] - moves[i + j]) ** 2,
+          0,
+        ),
+        result: moves[i - 1],
+      };
+    })
+    .sort((a, b) => a.distance - b.distance)
+    .slice(0, 25);
+  const vote = peers.reduce((n, p) => n + Math.sign(p.result), 0);
+  const direction = !moves[0] || Math.abs(vote) < 10 ? 0 : Math.sign(vote);
+  return {
+    yields: direction > 0 ? "higher" : direction < 0 ? "lower" : "uncertain",
+    reasoning: !direction
+      ? "mixed"
+      : direction === Math.sign(moves[0])
+        ? "continuation"
+        : "reversal",
+    focus: "dollar",
+  };
+}

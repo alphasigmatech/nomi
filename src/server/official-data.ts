@@ -115,7 +115,7 @@ export function parseTreasury(xml: string, today: string): Curve[] {
   return curves.sort((a, b) => b.date.localeCompare(a.date));
 }
 
-export function realYields(xml: string, today: string) {
+export function realYields(xml: string, today: string, limit = 2) {
   const rows = new Map<string, number>();
   for (const rec of xml.split("<entry>").slice(1)) {
     const date = rec.match(/<d:NEW_DATE[^>]*>(\d{4}-\d\d-\d\d)T/)?.[1];
@@ -135,5 +135,5 @@ export function realYields(xml: string, today: string) {
   return [...rows]
     .map(([date, value]) => ({ date, value }))
     .sort((a, b) => b.date.localeCompare(a.date))
-    .slice(0, 2);
+    .slice(0, limit);
 }
