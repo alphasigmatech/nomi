@@ -47,7 +47,7 @@ const stub = require("./tradingview-stub.cjs");
         .boundingBox();
       await p.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
       await p.mouse.down();
-      await p.mouse.move(z.x + z.width / 2, z.y + 70, { steps: 8 });
+      await p.mouse.move(z.x + z.width / 2, z.y + z.height / 2, { steps: 8 });
       if (cancel) await p.keyboard.press("Escape");
       await p.mouse.up();
     }

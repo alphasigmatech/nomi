@@ -1,4 +1,4 @@
-/* A saved split of 50 gives the chart 70% and the rail 30%. */
+/* A saved split of 50 gives the chart 75% and the rail 25%. */
 main.terminal.watcher-layout {
   --chart-width: min(var(--watcher-split), calc(100% - 298px));
   grid-template-columns: var(--chart-width) minmax(0, 1fr);
@@ -376,5 +376,158 @@ main.watcher-layout .watcher-filters select {
   }
   main.watcher-layout .watcher-resize-width {
     display: none;
+  }
+}
+
+/* Compact Watcher rail */
+main.watcher-layout .watcher-favourites > h2 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  background: #141b1e;
+  border-top: 2px solid var(--green);
+}
+.watcher-favourites .favourites-toggle {
+  font-size: 12px;
+  white-space: nowrap;
+}
+.watch-switch {
+  display: flex;
+  margin-left: auto;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.watch-switch button,
+.watch-reset {
+  border: 0;
+  background: transparent;
+  color: #a1b0b9;
+  padding: 5px 8px;
+  font-size: 11px;
+  min-height: 26px;
+}
+.watch-switch button[aria-pressed="true"],
+.watch-switch button:hover,
+.watch-reset:hover {
+  background: #18352a;
+  color: var(--green);
+}
+.watch-reset {
+  font-size: 17px;
+  padding: 2px 5px;
+}
+.watcher-favourites .watcher-filters {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  background: #101619;
+}
+main.watcher-layout .watcher-filters :is(input, select),
+.watch-add {
+  height: 32px;
+  border-radius: 3px;
+  padding-block: 4px;
+}
+.watch-add {
+  width: 32px;
+  background: #163426;
+  color: var(--green);
+  font-size: 19px;
+  line-height: 1;
+  padding: 0;
+  border: 1px solid #285b43;
+}
+.watch-add:hover {
+  background: var(--green);
+  color: #081810;
+}
+.watcher-favourites[data-compact="true"] .watcher-card-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 0;
+  gap: 0;
+}
+.watch-row {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 26px minmax(68px, 1fr) minmax(60px, 1.6fr) minmax(
+      48px,
+      0.8fr
+    ) 30px;
+  gap: 4px;
+  padding-right: 4px;
+  min-height: 38px;
+  font-size: 12px;
+}
+.watch-row :is(b, span, small) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.watch-row b {
+  font-size: 13px;
+  letter-spacing: 0.25px;
+}
+.watch-row span,
+.watch-row small {
+  font-size: 11px;
+  color: #a5b4bd;
+}
+.watch-row :nth-child(4) {
+  text-align: right;
+}
+.watch-row .market-card-star {
+  font-size: 15px;
+}
+.watch-columns {
+  position: sticky;
+  top: 49px;
+  z-index: 3;
+  background: #11181c;
+  border-bottom: 1px solid var(--line);
+  min-height: 27px;
+  text-transform: uppercase;
+  letter-spacing: 0.65px;
+}
+.watch-columns span {
+  font-size: 10px;
+}
+.watcher-favourites[data-compact="true"] .watcher-category-divider {
+  background: #192125;
+  font-size: 10px;
+  letter-spacing: 1px;
+  gap: 6px;
+  padding: 0;
+  color: #aebfc7;
+}
+.watcher-favourites[data-compact="true"] .watcher-category-divider::after {
+  display: none;
+}
+.watcher-favourites[data-compact="true"] .market-card {
+  background: #0e1316;
+  border-bottom: 1px solid #1d282d;
+}
+.watcher-favourites[data-compact="true"] .market-card:hover {
+  background: #171f23;
+}
+.watcher-favourites[data-compact="true"] .market-card.selected {
+  background: #112a21;
+  box-shadow: inset 3px 0 var(--green);
+}
+.watch-row .watcher-drag-handle {
+  color: #596a73;
+  padding: 0;
+  width: 26px;
+  min-height: 32px;
+}
+.watch-row .watcher-drag-handle:hover,
+.market-card.selected .watch-row b {
+  color: var(--green);
+}
+@media (pointer: coarse) {
+  .watch-row:not(.watch-columns) {
+    min-height: 44px;
   }
 }

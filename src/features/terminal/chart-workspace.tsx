@@ -1,5 +1,11 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import {
+  useImperativeHandle,
+  type Ref,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { TradingViewChart } from "./tradingview-chart";
 import { instruments } from "./market-cards";
 import {
@@ -93,7 +99,9 @@ export function ChartWorkspace({
   owner,
   loaded,
   toggle,
+  addPicker,
 }: {
+  addPicker: Ref<(query: string) => void>;
   symbol: string;
   items: WatchItem[];
   select: (symbol: string) => void;
@@ -142,8 +150,11 @@ export function ChartWorkspace({
       warning(true);
     }
   }
-  function open() {
-    search("");
+  const [adding, setAdding] = useState(false);
+  useImperativeHandle(addPicker, () => (query: string) => open(query, true));
+  function open(initial = "", add = false) {
+    setAdding(add);
+    search(initial);
     finder.current?.showModal();
     field.current?.focus();
   }
@@ -193,6 +204,7 @@ export function ChartWorkspace({
     catalogue.find((i) => i.symbol === symbol) ??
     (custom?.symbol === symbol ? custom : undefined);
   function choose(item: WatchItem) {
+    if (adding && !items.some((i) => i.symbol === item.symbol)) toggle(item);
     setCustom(item);
     select(item.symbol);
     finder.current?.close();
@@ -210,7 +222,7 @@ export function ChartWorkspace({
         <h2>
           <button
             className="chart-pick"
-            onClick={open}
+            onClick={() => open()}
             title="Search instruments (/)"
           >
             <svg
@@ -379,7 +391,7 @@ export function ChartWorkspace({
         aria-label="Find an instrument"
       >
         <div>
-          <strong>Find an instrument</strong>
+          <strong>{adding ? "Add to Watchlist" : "Find an instrument"}</strong>
           <button
             onClick={() => finder.current?.close()}
             aria-label="Close instrument search"
@@ -413,7 +425,9 @@ export function ChartWorkspace({
                   <option key={c}>{c}</option>
                 ))}
               </select>
-              <button>Open {q}</button>
+              <button>
+                {adding ? "Add" : "Open"} {q}
+              </button>
             </div>
           )}
         </form>
@@ -422,14 +436,20 @@ export function ChartWorkspace({
             <button key={i.symbol} onClick={() => choose(i)}>
               <b>{i.symbol}</b>
               <span>{i.name}</span>
-              <small>{i.category}</small>
+              <small>
+                {adding && items.some((item) => item.symbol === i.symbol)
+                  ? "★ Saved"
+                  : i.category}
+              </small>
             </button>
           ))}
           {!matches.length && !validSymbol(q) && !exact && (
             <p>Try a full symbol such as NASDAQ:AAPL.</p>
           )}
           {exact && !matches.length && !validSymbol(q) && (
-            <button onClick={() => choose(exact)}>Open {exact.symbol}</button>
+            <button onClick={() => choose(exact)}>
+              {adding ? "Add" : "Open"} {exact.symbol}
+            </button>
           )}
         </div>
       </dialog>

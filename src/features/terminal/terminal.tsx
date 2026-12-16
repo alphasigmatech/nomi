@@ -62,6 +62,23 @@ export default function Terminal() {
   const [watchCategory, setWatchCategory] = useState<Category | "All">("All");
   const [selected, setSelected] = useState<string | null>(null);
   const [notice, setNotice] = useState("");
+  const addPicker = useRef<((query: string) => void) | null>(null);
+  const [compact, setCompact] = useState(true);
+  useEffect(() => {
+    try {
+      setCompact(localStorage.getItem("nomi-watch-view") !== "cards");
+    } catch {
+      /* Optional preference. */
+    }
+  }, []);
+  function changeView(list: boolean) {
+    setCompact(list);
+    try {
+      localStorage.setItem("nomi-watch-view", list ? "list" : "cards");
+    } catch {
+      /* Session only. */
+    }
+  }
   const [minimized, setMinimized] = useState(false);
   useEffect(() => {
     try {
@@ -211,7 +228,7 @@ export default function Terminal() {
       <main
         style={
           {
-            "--watcher-split": `${size.split + 20}%`,
+            "--watcher-split": `${size.split + 25}%`,
             "--watcher-list-height": `${size.listHeight}px`,
             "--watcher-chart-height": `${size.chartHeight}px`,
           } as CSSProperties
@@ -254,6 +271,7 @@ export default function Terminal() {
           <aside className="detail-column" aria-label="Watcher chart display">
             <section className="panel watcher-monitor">
               <ChartWorkspace
+                addPicker={addPicker}
                 key={member.user?.id ?? "guest"}
                 owner={member.user?.id ?? "guest"}
                 symbol={activeSymbol}
@@ -324,6 +342,7 @@ export default function Terminal() {
               <section
                 className="panel watcher-favourites"
                 data-minimized={minimized}
+                data-compact={compact}
               >
                 <h2>
                   <button
@@ -336,10 +355,29 @@ export default function Terminal() {
                     }
                   >
                     <span aria-hidden="true">{minimized ? "+" : "−"}</span>{" "}
-                    FAVOURITES · {items.length}
+                    WATCHLIST <span>{items.length}</span>
                   </button>
-                  <button className="hint" onClick={reset}>
-                    Reset sizes
+                  <div className="watch-switch">
+                    <button
+                      aria-pressed={compact}
+                      onClick={() => changeView(true)}
+                    >
+                      List
+                    </button>
+                    <button
+                      aria-pressed={!compact}
+                      onClick={() => changeView(false)}
+                    >
+                      Cards
+                    </button>
+                  </div>
+                  <button
+                    className="watch-reset"
+                    aria-label="Reset sizes"
+                    title="Reset sizes"
+                    onClick={reset}
+                  >
+                    ↺
                   </button>
                 </h2>
                 <div
@@ -359,7 +397,12 @@ export default function Terminal() {
                         aria-label="Find starred symbols"
                         value={filter}
                         onChange={(e) => setFilter(e.target.value)}
-                        placeholder="Search your Watcher"
+                        type="search"
+                        placeholder="Find or add symbol"
+                        onKeyDown={(e) => {
+                          if (e.key === "Enter" && loaded)
+                            addPicker.current?.(filter);
+                        }}
                       />
                     </label>
                     <label>
@@ -377,6 +420,15 @@ export default function Terminal() {
                         ))}
                       </select>
                     </label>
+                    <button
+                      className="watch-add"
+                      disabled={!loaded}
+                      aria-label="Add to Watchlist"
+                      title="Add symbol"
+                      onClick={() => addPicker.current?.(filter)}
+                    >
+                      +
+                    </button>
                   </div>
                   {!loaded ? (
                     <p className="empty">Loading your Watcher…</p>
@@ -389,7 +441,7 @@ export default function Terminal() {
                       </b>
                       {items.length
                         ? "Change your search or category filter."
-                        : "Star market cards in Screener to add favourites."}
+                        : "Use + to add a symbol or star a market in Screener."}
                       {!items.length && (
                         <button
                           className="panel-action"
@@ -401,6 +453,7 @@ export default function Terminal() {
                     </div>
                   ) : (
                     <WatcherCards
+                      compact={compact}
                       items={visible}
                       selected={activeSymbol}
                       loaded={loaded}

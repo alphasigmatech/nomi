@@ -76,12 +76,14 @@ function MarketCard({
   loaded,
   onToggleStar,
   onOpenChart,
+  compact = false,
   selected = false,
   reorderHandle,
 }: {
   instrument: Instrument;
   category: Category;
   starred: boolean;
+  compact?: boolean;
   selected?: boolean;
   reorderHandle?: ReactNode;
 } & Omit<MarketCardActions, "items">) {
@@ -142,7 +144,8 @@ function MarketCard({
       script.onerror = null;
       container.replaceChildren();
     };
-  }, [instrument.symbol, instrument.name, attempt]);
+  }, [instrument.symbol, instrument.name, attempt, compact]);
+  const [feed, ticker] = instrument.symbol.split(":");
   return (
     <article
       className={`market-card${selected ? " selected" : ""}`}
@@ -155,10 +158,24 @@ function MarketCard({
         aria-label={`Open ${instrument.symbol} chart`}
         onClick={() => onOpenChart(instrument.symbol)}
       />
-      <div className="market-card-heading">
+      <div className={compact ? "watch-row" : "market-card-heading"}>
         {reorderHandle}
-        <h3 title={instrument.name}>{instrument.name}</h3>
-        <span>1D</span>
+        {compact ? (
+          <>
+            <b title={instrument.symbol}>{ticker}</b>
+            <span title={instrument.name}>
+              {instrument.name === instrument.symbol
+                ? category
+                : instrument.name}
+            </span>
+            <small title={feed}>{feed}</small>
+          </>
+        ) : (
+          <>
+            <h3 title={instrument.name}>{instrument.name}</h3>
+            <span>1D</span>
+          </>
+        )}
         <button
           className="market-card-star"
           disabled={!loaded}
@@ -170,10 +187,12 @@ function MarketCard({
           {starred ? "★" : "☆"}
         </button>
       </div>
-      <div className="market-card-chart">
-        <div ref={host} className="tradingview-widget-container" />
-      </div>
-      {status !== "ready" && (
+      {!compact && (
+        <div className="market-card-chart">
+          <div ref={host} className="tradingview-widget-container" />
+        </div>
+      )}
+      {!compact && status !== "ready" && (
         <div className="market-card-status" role="status">
           {status === "loading" ? (
             "Loading chart…"
@@ -281,8 +300,10 @@ export function WatcherCards({
   items,
   selected,
   onReorder,
+  compact,
   ...actions
 }: MarketCardActions & {
+  compact: boolean;
   selected: string | null;
   onReorder: (source: string, target: string) => void;
 }) {
@@ -319,10 +340,14 @@ export function WatcherCards({
   };
   return (
     <>
-      <p className="note">
-        Drag ⋮⋮ on a category to move its section, or on a card to reorder
-        within it. Arrow keys also work.
-      </p>
+      {compact && (
+        <div className="watch-row watch-columns">
+          <span />
+          <span>Symbol</span>
+          <span>Instrument</span>
+          <span>Feed</span>
+        </div>
+      )}
       <span className="watcher-order-status" role="status">
         {announcement}
       </span>
@@ -426,6 +451,8 @@ export function WatcherCards({
                 data-reorder-category={category}
               >
                 <MarketCard
+                  key={compact ? "list" : "card"}
+                  compact={compact}
                   instrument={
                     instruments[item.category].find(
                       (instrument) => instrument.symbol === item.symbol,
