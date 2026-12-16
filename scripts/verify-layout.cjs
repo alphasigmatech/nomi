@@ -49,10 +49,10 @@ const stub = require("./tradingview-stub.cjs");
         .boundingBox();
       if (width > 850) {
         assert.ok(
-          Math.abs(chart.width - rail.width) < 20,
-          `Default split should be balanced at ${width}`,
+          chart.width > rail.width * 1.8 && rail.width >= 280,
+          `Chart should lead with a usable favourites rail at ${width}`,
         );
-        assert.ok(chart.x > rail.x);
+        assert.ok(chart.x < rail.x);
       } else
         assert.ok(
           chart.y < rail.y,

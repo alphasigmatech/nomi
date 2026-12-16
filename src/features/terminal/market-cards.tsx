@@ -6,7 +6,7 @@ import { categories, type Category, type WatchItem } from "./watcher-model";
 import { useMember } from "../member/member-provider";
 
 type Instrument = { name: string; symbol: string };
-const instruments: Record<Category, Instrument[]> = {
+export const instruments: Record<Category, Instrument[]> = {
   Forex: [
     { name: "Euro / US Dollar", symbol: "FX:EURUSD" },
     { name: "British Pound / US Dollar", symbol: "FX:GBPUSD" },

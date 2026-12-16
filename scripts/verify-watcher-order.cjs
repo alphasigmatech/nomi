@@ -34,6 +34,7 @@ const stub = require("./tradingview-stub.cjs");
           (n) => n.symbol,
         ),
       );
+    await p.locator(".watcher-card-grid").waitFor();
     assert.equal(await p.locator(".watcher-card-grid").count(), 1);
     assert.equal(await p.locator(".watcher-category-divider").count(), 2);
     const chart = await p.locator("#detail h2").textContent();

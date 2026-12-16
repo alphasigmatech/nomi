@@ -4,17 +4,34 @@ import { useEffect, useRef, useState } from "react";
 
 import { legacySymbols, validSymbol } from "./watcher-model";
 
-export function TradingViewChart({ symbol }: { symbol: string }) {
+type ChartProps = {
+  symbol: string;
+  interval: string;
+  style: string;
+  timezone: string;
+  drawings: boolean;
+};
+export function TradingViewChart({ symbol, ...options }: ChartProps) {
   // Remount the integration when selecting a ticker, including clearing its status.
   const mapped = validSymbol(symbol) ? symbol : legacySymbols[symbol]?.symbol;
   return mapped ? (
-    <ChartEmbed key={mapped} symbol={mapped} />
+    <ChartEmbed
+      key={JSON.stringify([mapped, options])}
+      symbol={mapped}
+      {...options}
+    />
   ) : (
     <p role="status">No TradingView chart is configured for {symbol}.</p>
   );
 }
 
-function ChartEmbed({ symbol }: { symbol: string }) {
+function ChartEmbed({
+  symbol,
+  interval,
+  style,
+  timezone,
+  drawings,
+}: ChartProps) {
   const host = useRef<HTMLDivElement>(null);
   const [status, setStatus] = useState<"loading" | "ready" | "unavailable">(
     "loading",
@@ -55,16 +72,18 @@ function ChartEmbed({ symbol }: { symbol: string }) {
     script.textContent = JSON.stringify({
       autosize: true,
       symbol,
-      interval: "D",
-      timezone: "Etc/UTC",
+      interval,
+      timezone,
       theme: "dark",
-      style: "1",
+      style,
       locale: "en",
       allow_symbol_change: false,
-      hide_side_toolbar: true,
+      hide_side_toolbar: !drawings,
+      backgroundColor: "#0c1115",
+      gridColor: "rgba(42, 52, 60, 0.48)",
       calendar: false,
       details: false,
-      save_image: false,
+      save_image: true,
       support_host: "https://www.tradingview.com",
     });
     container.append(widget, script);
@@ -76,7 +95,7 @@ function ChartEmbed({ symbol }: { symbol: string }) {
       script.onerror = null;
       container.replaceChildren();
     };
-  }, [symbol, attempt]);
+  }, [symbol, attempt, interval, style, timezone, drawings]);
 
   return (
     <section
@@ -84,7 +103,6 @@ function ChartEmbed({ symbol }: { symbol: string }) {
       aria-label="TradingView chart"
       data-chart-symbol={symbol}
     >
-      <div className="chart-source">CHART FEED / {symbol}</div>
       {status === "loading" && (
         <p className="chart-status" role="status">
           Loading TradingView chart…
@@ -112,13 +130,9 @@ function ChartEmbed({ symbol }: { symbol: string }) {
           rel="noopener noreferrer"
           target="_blank"
         >
-          View {symbol} on TradingView →
+          {symbol} on TradingView ↗
         </a>
       </div>
-      <p className="chart-disclaimer">
-        Chart data is supplied by TradingView and may be delayed or unavailable
-        for this venue. Nomi does not import or redistribute these prices.
-      </p>
     </section>
   );
 }

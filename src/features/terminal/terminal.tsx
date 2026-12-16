@@ -16,7 +16,7 @@ import {
   type Category,
   type WatchItem,
 } from "./watcher-model";
-import { TradingViewChart } from "./tradingview-chart";
+import { ChartWorkspace } from "./chart-workspace";
 
 import { Screener } from "./screener";
 import { useWatcherSizing, WatcherResizeHandle } from "./watcher-sizing";
@@ -185,31 +185,33 @@ export default function Terminal() {
           <span className="muted">
             {view === "overview"
               ? "MARKET CONTEXT · YOUR WATCHER"
-              : "YOUR STARRED SYMBOLS"}
+              : "WATCHER  /  CHART WORKSPACE"}
           </span>
         )}
       </div>
-      <div className="statusline">
-        <strong>
-          {view === "overview"
-            ? "MARKET OVERVIEW"
-            : view === "screener"
-              ? "TRADINGVIEW MARKET EXPLORER"
-              : "NOMI WATCHER"}
-        </strong>
-        <span>
-          {view === "overview"
-            ? "Snapshot · Sectors · Events · Starred symbols"
-            : view === "screener"
-              ? "Embedded market data · independent of Nomi Watcher"
-              : `${items.length} starred symbols · no automatic imports`}
-        </span>
-        <span>PREVIEW · DATA MAY BE DELAYED</span>
-      </div>
+      {view !== "watcher" && (
+        <div className="statusline">
+          <strong>
+            {view === "overview"
+              ? "MARKET OVERVIEW"
+              : view === "screener"
+                ? "TRADINGVIEW MARKET EXPLORER"
+                : "NOMI WATCHER"}
+          </strong>
+          <span>
+            {view === "overview"
+              ? "Snapshot · Sectors · Events · Starred symbols"
+              : view === "screener"
+                ? "Embedded market data · independent of Nomi Watcher"
+                : `${items.length} starred symbols · no automatic imports`}
+          </span>
+          <span>PREVIEW · DATA MAY BE DELAYED</span>
+        </div>
+      )}
       <main
         style={
           {
-            "--watcher-split": `${size.split}%`,
+            "--watcher-split": `${size.split + 20}%`,
             "--watcher-list-height": `${size.listHeight}px`,
             "--watcher-chart-height": `${size.chartHeight}px`,
           } as CSSProperties
@@ -248,6 +250,38 @@ export default function Terminal() {
             </p>
           </section>
         </aside>
+        {view === "watcher" && (
+          <aside className="detail-column" aria-label="Watcher chart display">
+            <section className="panel watcher-monitor">
+              <ChartWorkspace
+                key={member.user?.id ?? "guest"}
+                owner={member.user?.id ?? "guest"}
+                symbol={activeSymbol}
+                items={items}
+                select={setSelected}
+                loaded={loaded}
+                toggle={({ symbol, category }) => {
+                  if (items.some((i) => i.symbol === symbol)) remove(symbol);
+                  else {
+                    save([...items, { symbol, category }]);
+                    setFilter("");
+                    setWatchCategory("All");
+                  }
+                }}
+              />
+              <WatcherResizeHandle
+                axis="height"
+                label="Resize chart height"
+                value={size.chartHeight}
+                min={420}
+                max={1600}
+                onChange={(chartHeight) =>
+                  setSize((old) => ({ ...old, chartHeight }))
+                }
+              />
+            </section>
+          </aside>
+        )}
         <div className="workspace-content">
           {view === "overview" ? (
             <DashboardSources>
@@ -371,7 +405,13 @@ export default function Terminal() {
                       selected={activeSymbol}
                       loaded={loaded}
                       onToggleStar={(item) => remove(item.symbol)}
-                      onOpenChart={setSelected}
+                      onOpenChart={(symbol) => {
+                        setSelected(symbol);
+                        if (window.matchMedia("(max-width:850px)").matches)
+                          document
+                            .querySelector(".watcher-monitor")
+                            ?.scrollIntoView({ block: "start" });
+                      }}
                       onReorder={(source, target) =>
                         save(reorderWatchlist(items, source, target))
                       }
@@ -406,29 +446,6 @@ export default function Terminal() {
             max={70}
             onChange={(split) => setSize((old) => ({ ...old, split }))}
           />
-        )}
-        {view === "watcher" && (
-          <aside className="detail-column" aria-label="Watcher chart display">
-            <section className="panel watcher-monitor">
-              <h2>
-                INSTRUMENT MONITOR <span className="hint">TRADINGVIEW</span>
-              </h2>
-              <div id="detail">
-                <h2>{activeSymbol}</h2>
-                <TradingViewChart symbol={activeSymbol} />
-              </div>
-              <WatcherResizeHandle
-                axis="height"
-                label="Resize chart height"
-                value={size.chartHeight}
-                min={420}
-                max={1600}
-                onChange={(chartHeight) =>
-                  setSize((old) => ({ ...old, chartHeight }))
-                }
-              />
-            </section>
-          </aside>
         )}
       </main>
       <footer>
