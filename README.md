@@ -302,3 +302,9 @@ Session windows start at 07:00 local time in Kuala Lumpur, London and New York o
 Run `node scripts/verify-automation.mjs` with Node 24. This exercises the schedule and publication transaction in PGlite with stubbed cron and HTTP transport.
 
 If the gateway rejects access, the worker can use a local nearest-neighbour classifier based on up to 260 real yield observations. It needs 100 observations and the same latest two readings as the briefing. It compares the three most recent moves with 25 historical patterns and abstains when the net vote is below 10. This experimental baseline has no calibrated confidence. The research-calendar workflow refreshes a public copy of the BLS schedule every three hours (with a New York Fed calendar fallback for selected BLS releases) for direct-source outages. The worker rejects copies over six hours old.
+
+### Economic event briefs
+
+For supported US releases, the scheduled worker checks Myfxbook's public calendar once per due batch. It uses individual consensus and previous figures for attributed analysis. No raw calendar is stored. A matching US series, USD currency, official release timestamp, expected unit and an empty actual are required. Missing or stale results leave the scenarios qualitative. The calendar markup is an external dependency. Commercial redistribution permissions have not been verified. The Events setting controls these scheduled checks and reports.
+
+Run `node scripts/verify-consensus.mjs` to check the time and unit matching and compact brief format.

@@ -1,11 +1,11 @@
 import type { ContextData } from "./official-data";
+import type { Consensus } from "./consensus";
 import type { Release } from "./event-calendar";
 import { z } from "zod";
 
 const hour = 3600000;
 const date = (t: number) => new Date(t).toISOString().slice(0, 10);
-const clock = (t: number) =>
-  new Date(t).toISOString().slice(0, 16).replace("T", " ") + " UTC";
+
 const sessionTimes = [
   ["Asia", "Asia/Kuala_Lumpur", 7],
   ["London", "Europe/London", 7],
@@ -17,6 +17,7 @@ export type Slot = {
   label: string;
   expires: number;
   event?: Release;
+  consensus?: Consensus;
   actual?: string;
 };
 export type CalendarSource = () => Promise<Release[]>;
@@ -153,7 +154,7 @@ export function compose(
 ) {
   if (now >= slot.expires) throw Error("Expired window");
   const choice = decision.parse(raw);
-  const { latest, prior, metrics } = inputs;
+  const { latest, prior } = inputs;
   const move = Math.round((latest.value - prior.value) * 100);
   const expected =
     choice.reasoning === "mixed" || !move
@@ -162,92 +163,86 @@ export function compose(
         ? "higher"
         : "lower";
   if (choice.yields !== expected) throw Error("Conflicting outlook");
+  const myt = (t: number) =>
+    new Intl.DateTimeFormat("en-GB", {
+      timeZone: "Asia/Kuala_Lumpur",
+      day: "numeric",
+      month: "short",
+      hour: "2-digit",
+      minute: "2-digit",
+      hour12: true,
+    }).format(t) + " MYT";
   const risk = {
-    dollar:
-      "Watch the dollar. A stronger dollar can pressure gold even when real yields fall. If they diverge, wait for confirmation.",
-    haven:
-      "Watch for safe-haven demand. If gold rises alongside real yields, the usual rate relationship may be breaking down.",
-    policy:
-      "Watch policy expectations. A shift in the expected path of US rates can reverse the first move in gold.",
+    dollar: "If the dollar and yields diverge, wait for confirmation.",
+    haven: "If gold rises with yields, safe-haven demand may dominate.",
+    policy: "A shift in rate expectations could reverse the first move.",
   }[choice.focus];
-  const thesis = {
-    higher:
-      "Higher real yields would raise the cost of holding gold. A stronger dollar would reinforce downside pressure. Falling yields would invalidate this view.",
-    lower:
-      "Lower real yields would reduce the cost of holding gold. Dollar weakness would reinforce upside potential. Rising yields would invalidate this view.",
-    uncertain:
-      "There is no clear yield direction. Watch for a sustained move in real yields and confirmation from the dollar before taking a directional view.",
+  const outlook = {
+    higher: "Rising real yields could weigh on gold.",
+    lower: "Falling real yields could support gold.",
+    uncertain: "No clear yield direction. Watch the dollar for confirmation.",
   }[choice.yields];
   const release = slot.event;
-  const summary =
-    "Automated XAUUSD briefing · " +
-    clock(now) +
-    ". US Treasury ten-year real yield " +
+  const rate =
+    "US Treasury · 10Y real yield " +
     latest.value.toFixed(2) +
-    "% on " +
-    latest.date +
-    " (" +
+    "% (" +
     (move > 0 ? "+" : "") +
     move +
-    " bp versus " +
-    prior.date +
-    ")." +
-    (release
-      ? " " +
-        release.agency +
-        " release scheduled for " +
-        clock(Date.parse(release.at)) +
-        "."
-      : "");
-  const inflation =
+    " bp) · " +
+    latest.date;
+  const q =
     release &&
-    /Price Index|Income and Outlays|Employment Cost/.test(release.title);
-  const scenarios = release
-    ? [
-        "Before the release · " + release.title + " · " + release.agency,
-        "Conditional scenarios only. No verified consensus or probability estimate is available.",
-        (inflation ? "Hotter inflation" : "Stronger activity") +
-          " than expected — If US yields and the dollar rise together, watch for pressure on gold. A reversal in either weakens that case.",
-        (inflation ? "Cooler inflation" : "Weaker activity") +
-          " than expected — Falling yields and a softer dollar could support gold. A dollar rebound weakens that case.",
-        "In line or mixed — Check revisions and underlying components. If signals conflict, wait for a clearer reaction.",
-        "This preparation expires at " + clock(Date.parse(release.at)) + ".",
-      ]
-    : [];
-  const content = [
-    summary,
-    ...(slot.actual
-      ? [
-          slot.actual +
-            ". Latest official observation, subject to revision. No verified consensus comparison. Check the dollar and yields before interpreting the market reaction.",
-        ]
-      : []),
-    ...metrics.map(
-      (m) =>
-        "BLS · " +
-        m.label +
-        " · " +
-        m.value +
-        " " +
-        m.unit +
-        " (" +
-        m.date +
-        ")",
-    ),
-    "AI outlook · Next US Treasury observation dated after " +
-      date(now) +
-      " UTC compared with " +
-      latest.date +
+    slot.consensus &&
+    slot.consensus.checked <= now &&
+    now - slot.consensus.checked < 900000
+      ? slot.consensus
+      : undefined;
+  const benchmark = q
+    ? q.label +
+      " · Forecast " +
+      q.forecast +
+      (q.previous ? " | Previous " + q.previous : "")
+    : "";
+  const summary = release
+    ? myt(Date.parse(release.at)) +
       " · " +
-      choice.yields,
-    thesis,
-    risk,
-    ...scenarios,
-    "Automated research · US Treasury daily real yield curve and available BLS releases. Daily readings can lag markets. No live gold price or trade signal.",
-  ].join("\n\n");
+      release.agency +
+      " · " +
+      (q
+        ? benchmark + " · Myfxbook"
+        : "Watch the dollar and yields after the release.")
+    : (slot.actual ?? rate);
+  const inflation =
+    release && /Price|Income and Outlays|Employment Cost/.test(release.title);
+  const content = release
+    ? [
+        summary,
+        (q
+          ? "Above " + q.forecast
+          : inflation
+            ? "Hotter inflation"
+            : "Stronger than expected") +
+          " → Gold could fall if the dollar and yields rise.",
+        (q
+          ? "Below " + q.forecast
+          : inflation
+            ? "Cooler inflation"
+            : "Weaker than expected") + " → Gold could rise if both weaken.",
+        "Mixed → Check revisions and the first 15-minute close.",
+        q ? "Forecast checked " + myt(q.checked) : "Consensus unavailable.",
+      ].join("\n\n")
+    : [
+        summary,
+        slot.actual ? rate : "",
+        "Next real yield reading · " + choice.yields + ". " + outlook,
+        risk,
+      ]
+        .filter(Boolean)
+        .join("\n\n");
   return {
     key: slot.key,
-    title: "XAUUSD · " + slot.label + " · " + clock(now),
+    title: "XAUUSD · " + slot.label + (release ? "" : " · " + myt(now)),
     summary,
     content,
     expires: new Date(slot.expires).toISOString(),

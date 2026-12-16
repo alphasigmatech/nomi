@@ -24,6 +24,7 @@ jobs:
           node scripts/verify-validation.mjs
           node scripts/verify-events.mjs
           node scripts/verify-automation.mjs
+          node scripts/verify-consensus.mjs
       - name: Check membership, research and OAuth access rules
         run: |
           npm run test:member-database

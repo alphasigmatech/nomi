@@ -1,3 +1,4 @@
+import { loadForecasts, indicator } from "../../../../../server/consensus";
 import { createClient } from "@supabase/supabase-js";
 import { getVercelOidcToken } from "@vercel/oidc";
 import { z } from "zod";
@@ -133,6 +134,19 @@ export async function POST(request: Request) {
           label: "Connection check",
           expires: now + 60000,
         });
+      const pending = slots
+        .slice(0, 6)
+        .flatMap((s) => (s.event && indicator(s.event) ? [s.event] : []));
+      if (pending.length) {
+        try {
+          const quotes = await loadForecasts(pending);
+          for (const slot of slots)
+            if (slot.event) slot.consensus = quotes.get(slot.event);
+          messages.push("Myfxbook " + quotes.size + "/" + pending.length);
+        } catch {
+          messages.push("Myfxbook unavailable");
+        }
+      }
       let history: Promise<ReturnType<typeof localOutlook>> | undefined;
       async function fallback() {
         const year = Number(inputs.latest.date.slice(0, 4));
@@ -165,9 +179,10 @@ export async function POST(request: Request) {
               return (history ??= fallback());
             });
             const post = compose(slot, inputs, analysis, Date.now());
-            if (local)
-              post.content +=
-                "\n\nLocal model · 25 historical Treasury patterns nearest to the last three daily yield changes. A weak vote gives an uncertain outlook. Experimental, with no calibrated probability.";
+            if (!slot.event)
+              post.content += local
+                ? "\n\nExperimental · Local yield model"
+                : "\n\nAI-assisted outlook";
             if (job.enabled) posts.push(post);
             else
               messages.push(

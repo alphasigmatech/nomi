@@ -1,5 +1,6 @@
 export const schedules = {
   BLS: "https://www.bls.gov/schedule/news_release/bls.ics",
+  Census: "https://www.census.gov/retail/release_schedule.html",
   BEA: "https://www.bea.gov/news/schedule/ics/online-calendar-subscription.ics",
 };
 export type Agency = keyof typeof schedules;
@@ -17,6 +18,35 @@ const eastern = new Intl.DateTimeFormat("en-US", {
   hourCycle: "h23",
 });
 export function parseCalendar(raw: string, agency: Agency) {
+  if (agency === "Census") {
+    const table = raw
+      .split("Advance Monthly Retail Trade Report</strong>")[1]
+      ?.split("</table>")[0];
+    if (!table?.includes("Release Date at 8:30 am"))
+      throw Error("Unknown Census schedule");
+    raw = Array.from(
+      table.matchAll(
+        /<td[^>]*>([A-Z][a-z]+) (20\d{2})<\/td>\s*<td[^>]*>([A-Z][a-z]+ \d{1,2}, 20\d{2})<\/td>/g,
+      ),
+      (m) => {
+        const released = Date.parse(m[3] + " 00:00 UTC");
+        if (!Number.isFinite(released)) return "";
+        const day = new Date(released)
+          .toISOString()
+          .slice(0, 10)
+          .replaceAll("-", "");
+        return (
+          "BEGIN:VEVENT\nDTSTART;TZID=America/New_York:" +
+          day +
+          "T083000\nSUMMARY:Advance Retail Sales, " +
+          m[1] +
+          " " +
+          m[2] +
+          "\nEND:VEVENT"
+        );
+      },
+    ).join("\n");
+  }
   const unique = new Map<string, Release>();
   for (const block of raw
     .replace(/\r/g, "")
@@ -31,7 +61,7 @@ export function parseCalendar(raw: string, agency: Agency) {
       .trim();
     if (
       !title ||
-      !/^(Consumer Price Index|Producer Price Index|Employment Situation|Employment Cost Index|Job Openings and Labor Turnover Survey|U.S. Import and Export Price Indexes|GDP \([^)]+\)|Gross Domestic Product|Personal Income and Outlays|U.S. International Trade in Goods and Services)(,|$)/.test(
+      !/^(Advance Retail Sales|Consumer Price Index|Producer Price Index|Employment Situation|Employment Cost Index|Job Openings and Labor Turnover Survey|U.S. Import and Export Price Indexes|GDP \([^)]+\)|Gross Domestic Product|Personal Income and Outlays|U.S. International Trade in Goods and Services)(,|$)/.test(
         title,
       )
     )
