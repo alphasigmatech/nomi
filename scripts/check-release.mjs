@@ -2,10 +2,10 @@
 import assert from "node:assert/strict";
 const origin = "https://nomi-pied.vercel.app";
 const checks = [
+  ["/alerts", 307],
   ...[
     "/",
     "/trust",
-    "/alerts",
     "/overview",
     "/intelligence",
     "/intelligence/premium",

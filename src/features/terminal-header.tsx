@@ -1,5 +1,5 @@
 "use client";
-import { AlertLink } from "./alerts";
+import { AlertButton } from "./alerts";
 import Link from "next/link";
 import { WorldClock } from "./terminal/world-clock";
 import { Navigation, type MarketView } from "./navigation";
@@ -32,7 +32,7 @@ export function TerminalHeader({
           <i /> MARKET DATA
         </div>
         <WorldClock />
-        <AlertLink />
+        <AlertButton />
         <Link id="member" className="member-link" href="/account">
           {member.user ? "Account" : "Sign in / Join"}
         </Link>

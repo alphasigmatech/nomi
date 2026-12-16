@@ -267,7 +267,7 @@ Overview and Intelligence show a rule-based instrument bias. Two agreeing factor
 
 Overview and /calendar show indicative weekday FX hours with daylight saving and selected US BLS and BEA releases. Holidays and broker closures can differ. The server checks official schedules with hourly caching. A labelled saved schedule may be used for up to seven days if retrieval fails. Only future releases are shown.
 
-The /alerts inbox is in-app only. It shows public research, release reminders, current session overlaps and changes between observed bias readings. Read state, topic settings and observed bias history are scoped to this browser and account. No background delivery, trading actions or private research data are involved.
+The Alerts button opens an in-app inbox over the current workspace. Press Escape or click outside to dismiss it. Old /alerts bookmarks open the inbox on Overview. It shows public research, release reminders, current session overlaps and changes between observed bias readings. Read state, topic settings and observed bias history are scoped to this browser and account. No background delivery, trading actions or private research data are involved.
 
 ### Prediction validation
 

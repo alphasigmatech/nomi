@@ -54,13 +54,45 @@ const base = process.env.BASE_URL || "http://localhost:3000",
       );
     }
     await p.goto(base + "/alerts", { waitUntil: "domcontentloaded" });
+    const popup = p.locator("#alert-inbox");
+    const trigger = p.locator("header .alert-link");
+    await popup.waitFor();
+    assert.equal(new URL(p.url()).pathname, "/overview");
+    await p.keyboard.press("Escape");
+    await popup.waitFor({ state: "hidden" });
+    await p.goto(base + "/overview?view=watcher", {
+      waitUntil: "domcontentloaded",
+    });
+    await p.locator("#detail h2").waitFor();
+    const ticker = await p.locator("#detail h2").innerText();
+    const current = p.url();
+    await trigger.click();
+    await popup.waitFor();
+    await p.mouse.click(4, 4);
+    await popup.waitFor({ state: "hidden" });
+    await trigger.click();
+    await popup.getByRole("button", { name: "Close alerts" }).click();
+    await popup.waitFor({ state: "hidden" });
+    assert.equal(p.url(), current);
+    assert.equal(await p.locator("#detail h2").innerText(), ticker);
+    await trigger.click();
     const click = (name) =>
-      p.getByRole("button", { name, exact: true }).click();
+      popup.getByRole("button", { name, exact: true }).click();
     await p.locator(".alert-options summary").click();
     for (const width of [1440, 375]) {
       await p.setViewportSize({ width, height: 860 });
       await p.getByLabel("Release reminder").selectOption("168");
       await p.locator(".inbox-row").first().waitFor();
+      await p.waitForFunction(() => {
+        const el = document.querySelector("#alert-inbox"),
+          rect = el.getBoundingClientRect();
+        return (
+          rect.x >= 0 &&
+          rect.right <= innerWidth &&
+          rect.bottom <= innerHeight &&
+          el.scrollWidth <= el.clientWidth
+        );
+      });
       assert.ok(
         await p.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
@@ -80,6 +112,7 @@ const base = process.env.BASE_URL || "http://localhost:3000",
     await click("Mark all read");
     await p.getByText("0 unread", { exact: true }).waitFor();
     await p.reload({ waitUntil: "domcontentloaded" });
+    await trigger.click();
     await p.locator(".inbox-row[data-read=true]").first().waitFor();
     await p.getByText("Checking for updates…").waitFor({ state: "hidden" });
     await click("Unread only");
@@ -108,12 +141,14 @@ const base = process.env.BASE_URL || "http://localhost:3000",
       });
       await mock("member/preferences", { preferences: null, version: 0 });
       await p.reload({ waitUntil: "domcontentloaded" });
+      await trigger.click();
       await p
         .locator(".inbox-row[data-read=false]")
         .filter({ hasText: "Sample gold note" })
         .waitFor();
       await p.unroute("**/api/member");
       await p.reload({ waitUntil: "domcontentloaded" });
+      await trigger.click();
       await p
         .locator(".inbox-row[data-read=true]")
         .filter({ hasText: "Sample gold note" })

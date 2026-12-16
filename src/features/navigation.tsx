@@ -64,7 +64,6 @@ export function Navigation({
       label: "Account",
       items: [
         { label: "Nomi home", href: "/" },
-        { label: "Alerts", href: "/alerts" },
         { label: "My dashboard", href: "/dashboard" },
         { label: "Membership", href: "/account" },
         { label: "IB Registration", href: "/account/ib" },
